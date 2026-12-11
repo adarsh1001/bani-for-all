@@ -81,6 +81,14 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   with gesture progress. Keep transitions short: a leaving screen catches taps
   while it animates.
 
+- Search: results from 3 letters (`MIN_QUERY_LENGTH`). With an empty box, search
+  shows **Recent**: the last 10 shabads opened from search (`HistoryRepository`,
+  its own DataStore file, most recent first, deduplicated by shabad). Only opened
+  shabads are stored, never search terms. Entries are Shabad OS shabad and line
+  IDs; lines missing after a data update are skipped. Search reopens in the
+  last-used input mode (Gurmukhi keypad or English), saved in settings
+  (`search_mode`); the input isn't drawn until it's loaded, to avoid a flip.
+
 ## Gotchas
 
 - compileSdk is 37.2 (newer Compose needs 37.1+). targetSdk 37.
@@ -100,8 +108,17 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   line-spacing setting also spaces out separate gurbani lines. `GurbaniLine` has
   no vertical padding, so every gap (wrapped or between lines) is equal and set
   only by line spacing.
-- The search "English" tab currently returns nothing: `first_letters_latn` is
-  empty until transliteration exists (see the roadmap).
+- English search maps each English letter to a set of Gurmukhi letters
+  (`FirstLetters.LATIN_TO_GURMUKHI`, documented in `docs/english-search-mapping.txt`;
+  keep them in sync) and runs ONE SQLite `GLOB` query over the Gurmukhi
+  `first_letters` column, e.g. `[ਟਠਤਥ][ਕਖ]`. Don't generate letter combinations
+  and query each: they multiply (4 options per letter). Both searches ignore a
+  leading ੴ when ranking. The `first_letters_latn` column is unused (always empty).
+  Search performance is settled (Dec 2026): the query reads all 141k lines (any
+  "match anywhere" search must), about 19 ms median and 36 ms worst on a laptop,
+  where reading the rows alone takes 12 ms. A covering index and an in-memory
+  matcher were measured and rejected as not worth it; FTS can't do the letter
+  groups. Don't re-optimize without a measured problem.
 
 ## Roadmap (not implemented yet)
 
@@ -110,14 +127,10 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
    so the pipeline must build its Python binding from `packages/gurmukhi`, which
    needs a Rust toolchain via rustup. The `build_db.py` hook already exists
    (`load_transliterator`). Fill `lines.translit`.
-2. **Roman (English) search.** Fill `lines.first_letters_latn`. This doesn't
-   strictly need transliteration: map each word's first Gurmukhi letter to Latin
-   (with vowels taken from the actual first letter) and normalize ambiguous letters
-   like v/w in both the index and the query.
-3. **Translations.** Check each translator's copyright and license first. Shabad
+2. **Translations.** Check each translator's copyright and license first. Shabad
    OS lists sources (e.g. Sahib Singh, Bhai Vir Singh, Manmohan Singh) without
    clearing them, and v1 deliberately ships none.
-4. **Bookmarks in folders,** for saving searched shabads. Store them in a
+3. **Bookmarks in folders,** for saving searched shabads. Store them in a
    **separate** user database (or DataStore), never in the bundled `gurbani.db`,
    which is replaced on data updates. Reference shabads by their stable Shabad OS
    IDs (shabad = line-group ID, plus line ID).

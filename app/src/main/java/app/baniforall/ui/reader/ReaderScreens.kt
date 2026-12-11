@@ -56,7 +56,15 @@ fun BaniReaderScreen(baniId: String, onBack: () -> Unit) {
 fun ShabadScreen(shabadId: String, highlightLineId: String?, onBack: () -> Unit) {
     val repo = repository()
     val vm = viewModel {
-        ReaderViewModel { ReaderContent(titleGuru = null, titleLatn = null, lines = repo.shabadLines(shabadId)) }
+        ReaderViewModel {
+            val lines = repo.shabadLines(shabadId)
+            ReaderContent(
+                titleGuru = null,
+                titleLatn = repo.shabadSourceName(shabadId),
+                lines = lines,
+                subtitle = angLabel(lines.mapNotNull { it.page }),
+            )
+        }
     }
     val state by vm.state.collectAsStateWithLifecycle()
     ReaderContentScreen(state, highlightLineId, onBack)
@@ -85,15 +93,22 @@ private fun ReaderContentScreen(state: ReaderState, highlightLineId: String?, on
             TopAppBar(
                 title = {
                     val content = (state as? ReaderState.Loaded)?.content
-                    if (content?.titleGuru != null) {
-                        Column {
+                    when {
+                        // A bani: Gurmukhi name, English name underneath.
+                        content?.titleGuru != null -> Column {
                             Text(content.titleGuru, style = GurmukhiSmallStyle)
                             content.titleLatn?.let {
                                 Text(it, style = MaterialTheme.typography.labelMedium)
                             }
                         }
-                    } else {
-                        Text("Shabad")
+                        // A shabad: its source, with the Ang underneath (as in search results).
+                        content?.titleLatn != null -> Column {
+                            Text(content.titleLatn)
+                            content.subtitle?.let {
+                                Text(it, style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
+                        else -> Text("Shabad")
                     }
                 },
                 navigationIcon = {
@@ -148,4 +163,12 @@ private fun ReaderContentScreen(state: ReaderState, highlightLineId: String?, on
     if (showSettings && current != null) {
         ReaderSettingsSheet(current, onDismiss = { showSettings = false })
     }
+}
+
+/** "Ang 37", or "Ang 37–38" for a shabad spanning pages; null if pages are unknown. */
+private fun angLabel(pages: List<Int>): String? {
+    if (pages.isEmpty()) return null
+    val first = pages.min()
+    val last = pages.max()
+    return if (first == last) "Ang $first" else "Ang $first–$last"
 }

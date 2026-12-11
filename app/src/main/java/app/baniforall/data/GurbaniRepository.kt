@@ -55,17 +55,29 @@ class GurbaniRepository(private val context: Context) {
 
     suspend fun shabadLines(shabadId: String): List<LineEntity> = dao().shabadLines(shabadId)
 
+    suspend fun shabadSourceName(shabadId: String): String? = dao().shabadSourceName(shabadId)
+
+    /**
+     * The given lines as search results, in the given order. Lines missing from
+     * the data (e.g. retired by a later Shabad OS update) are skipped.
+     */
+    suspend fun linesAsHits(lineIds: List<String>): List<SearchHit> {
+        if (lineIds.isEmpty()) return emptyList()
+        val byId = dao().hitsByLineIds(lineIds).associateBy { it.id }
+        return lineIds.mapNotNull { byId[it] }
+    }
+
     suspend fun dataVersion(): String? = dao().dataInfo("shabados_commit")
 
     /**
-     * First-letter search. Gurmukhi input searches the Gurmukhi first letters;
-     * anything else is treated as Latin (transliteration) first letters.
+     * First-letter search. Gurmukhi input is matched directly; English input is
+     * mapped to the Gurmukhi letters each English letter can stand for (see
+     * FirstLetters.latinToGlob). Both search the same Gurmukhi first letters.
      */
     suspend fun search(query: String, limit: Int = 100): List<SearchHit> {
         val gurmukhi = FirstLetters.normalizeGurmukhi(query)
         if (gurmukhi.isNotEmpty()) return dao().searchGurmukhi(gurmukhi, limit)
-        val latin = FirstLetters.normalizeLatin(query)
-        if (latin.isNotEmpty()) return dao().searchLatin(latin, limit)
-        return emptyList()
+        val pattern = FirstLetters.latinToGlob(query) ?: return emptyList()
+        return dao().searchLatin(pattern, limit)
     }
 }

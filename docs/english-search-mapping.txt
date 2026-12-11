@@ -1,0 +1,60 @@
+ENGLISH FIRST-LETTER SEARCH: LETTER MAPPING
+===========================================
+
+In the English search tab, you type the first English letter of each word. Each
+English letter matches ANY of the Gurmukhi letters listed for it. One letter per
+word, so digraphs like "kh", "ch", "th" are typed as their first letter:
+"khasam" -> k, "charan" -> c, "thakur" -> t.
+
+Search ignores nukta (ਸ਼ is searched as ਸ, ਖ਼ as ਖ, and so on), and independent
+vowels are searched by their carrier letter (ਅ ੲ ੳ), so the vowel rows below map
+to carriers.
+
+Implemented in app/src/main/java/app/baniforall/data/FirstLetters.kt
+(LATIN_TO_GURMUKHI). Keep this file and that map in sync.
+
+
+CONSONANTS
+----------
+English  Gurmukhi        Example words (English spelling -> Gurmukhi)
+-------  --------        ---------------------------------------------
+b        ਬ ਭ             bani ਬਾਣੀ, bhagat ਭਗਤ
+c        ਚ ਛ             charan ਚਰਣ, chhod ਛੋਡਿ
+d        ਡ ਢ ਦ ਧ         dar ਡਰ, dhaah ਢਾਹਿ, daya ਦਇਆ, dhan ਧਨੁ
+f        ਫ               fir / phir ਫਿਰਿ, farmaan ਫ਼ਰਮਾਨ
+g        ਗ ਘ             gur ਗੁਰ, ghar ਘਰਿ
+h        ਹ               har ਹਰਿ
+j        ਜ ਝ             jap ਜਪੁ, jhooth ਝੂਠੁ
+k        ਕ ਖ             kartaa ਕਰਤਾ, khasam ਖਸਮੁ
+l        ਲ               laagai ਲਾਗੈ
+m        ਮ               man ਮਨੁ
+n        ਨ ਣ ਙ ਞ         naanak ਨਾਨਕ (ਣ ਙ ਞ almost never start a word)
+p        ਪ ਫ             prabh ਪ੍ਰਭ, phir ਫਿਰਿ
+q        ਕ               qudrat ਕੁਦਰਤਿ
+r        ਰ ੜ             raam ਰਾਮ (ੜ almost never starts a word)
+s        ਸ               sat ਸਤਿ, shabad ਸ਼ਬਦ
+t        ਟ ਠ ਤ ਥ         tek ਟੇਕ, thaakur ਠਾਕੁਰ, too ਤੂ, thaan ਥਾਨ
+v        ਵ               vaheguru ਵਾਹਿਗੁਰੂ
+w        ਵ               waheguru ਵਾਹਿਗੁਰੂ  (v and w are interchangeable)
+y        ਯ               yaar ਯਾਰ
+z        ਜ               zor ਜ਼ੋਰ  (ਜ਼ is searched as ਜ)
+
+
+VOWELS (word-initial)
+---------------------
+a        ਅ  (= ਅ ਆ ਐ ਔ)    akaal ਅਕਾਲ, aape ਆਪੇ, aisaa ਐਸਾ, aukhee ਔਖੀ
+e        ੲ  (= ਇ ਈ ਏ)      ek ਏਕ, eh ਏਹ
+i        ੲ  (= ਇ ਈ ਏ)      ik ਇਕ, eesar/isar ਈਸਰ
+o        ੳ  (= ਉ ਊ ਓ)      oh ਓਹੁ, oochaa ਊਚਾ
+u        ੳ  (= ਉ ਊ ਓ)      utam ਉਤਮ, oochaa/uchaa ਊਚਾ
+
+e and i are interchangeable, as are o and u: the search data doesn't keep which
+vowel a word starts with, only its carrier, and English spellings vary anyway
+(ek/ik, oochaa/uchaa).
+
+
+NOT MAPPED
+----------
+x        matches nothing
+ੴ        not reachable from English search (it only opens shabads, before the
+         first line of text)

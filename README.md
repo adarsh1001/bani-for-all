@@ -14,9 +14,10 @@ Sohila Sahib and more) in one tap.
 
 - **Fully offline.** The app has no internet permission at all, and the build
   fails if one ever sneaks in (see `app/build.gradle.kts`).
-- **First-letter search** with an on-screen Gurmukhi keypad (ੳ ਅ ੲ ਸ ਹ …).
-  The **English** search tab is a work in progress: roman-letter search isn't
-  implemented yet, so it returns no results for now.
+- **First-letter search** with an on-screen Gurmukhi keypad (ੳ ਅ ੲ ਸ ਹ …), or
+  in English letters: type the first English letter of each word, e.g. `snkp` for
+  ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ. One English letter covers every Gurmukhi letter it can
+  stand for (`k` = ਕ or ਖ); see [`docs/english-search-mapping.txt`](docs/english-search-mapping.txt).
 - **Daily banis** in reading order: Japji Sahib, Jaap Sahib, Tav Prasad Savaiye,
   Benti Chaupai Sahib, Anand Sahib, Rehras Sahib, Sohila Sahib, plus Aarti, Asa
   Ki Vaar, Salok Mehla 9, Shabad Hazare, Sukhmani Sahib and Ardaas. Where banis
@@ -27,8 +28,7 @@ Sohila Sahib and more) in one tap.
 - Up-to-date gurbani text from the [Shabad OS](https://github.com/shabados/shabados)
   database, displayed exactly as published.
 
-Planned: transliteration, roman (English-letter) search, translations, and
-bookmarking shabads into folders.
+Planned: transliteration, translations, and bookmarking shabads into folders.
 
 Requires Android 12 or newer. Built with Kotlin, Jetpack Compose, Material 3 and Room.
 

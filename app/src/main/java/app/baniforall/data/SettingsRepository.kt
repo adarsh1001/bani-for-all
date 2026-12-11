@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -45,6 +46,7 @@ class SettingsRepository(private val context: Context) {
         val fontWeight = intPreferencesKey("font_weight")
         val amoledBlack = booleanPreferencesKey("amoled_black")
         val lineSpacing = floatPreferencesKey("line_spacing")
+        val searchMode = stringPreferencesKey("search_mode")
     }
 
     /** Emits the current settings, then again whenever they change. */
@@ -59,6 +61,16 @@ class SettingsRepository(private val context: Context) {
 
     /** Pure black background in dark mode, for AMOLED screens. */
     val amoledBlack: Flow<Boolean> = context.dataStore.data.map { it[Keys.amoledBlack] ?: false }
+
+    /**
+     * The search input last used ("Gurmukhi" or "Latin"), so search reopens in the
+     * same mode. Null until the user has switched modes at least once.
+     */
+    val searchMode: Flow<String?> = context.dataStore.data.map { it[Keys.searchMode] }
+
+    suspend fun setSearchMode(mode: String) {
+        context.dataStore.edit { it[Keys.searchMode] = mode }
+    }
 
     suspend fun setAmoledBlack(enabled: Boolean) {
         context.dataStore.edit { it[Keys.amoledBlack] = enabled }

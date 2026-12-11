@@ -2,6 +2,7 @@ package app.baniforall
 
 import android.app.Application
 import app.baniforall.data.GurbaniRepository
+import app.baniforall.data.HistoryRepository
 import app.baniforall.data.SettingsRepository
 
 /**
@@ -12,4 +13,5 @@ import app.baniforall.data.SettingsRepository
 class BaniApp : Application() {
     val repository by lazy { GurbaniRepository(this) }
     val settings by lazy { SettingsRepository(this) }
+    val history by lazy { HistoryRepository(this) }
 }

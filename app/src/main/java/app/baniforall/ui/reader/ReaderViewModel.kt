@@ -8,7 +8,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-data class ReaderContent(val titleGuru: String?, val titleLatn: String?, val lines: List<LineEntity>)
+/**
+ * What the reader shows. Banis have a Gurmukhi title with the English name under
+ * it; shabads have their source as the title and the Ang as [subtitle].
+ */
+data class ReaderContent(
+    val titleGuru: String?,
+    val titleLatn: String?,
+    val lines: List<LineEntity>,
+    val subtitle: String? = null,
+)
 
 sealed interface ReaderState {
     data object Loading : ReaderState

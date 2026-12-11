@@ -6,12 +6,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.baniforall.BaniApp
 import app.baniforall.data.GurbaniRepository
+import app.baniforall.data.HistoryRepository
 import app.baniforall.data.ReaderSettings
 import app.baniforall.data.SettingsRepository
 
 /** The app-wide repository, for creating ViewModels inside composables. */
 @Composable
 fun repository(): GurbaniRepository = (LocalContext.current.applicationContext as BaniApp).repository
+
+@Composable
+fun historyRepository(): HistoryRepository = (LocalContext.current.applicationContext as BaniApp).history
 
 @Composable
 fun settingsRepository(): SettingsRepository = (LocalContext.current.applicationContext as BaniApp).settings
