@@ -1,0 +1,70 @@
+package app.baniforall.ui.navigation
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import app.baniforall.ui.home.HomeScreen
+import app.baniforall.ui.reader.BaniReaderScreen
+import app.baniforall.ui.reader.ShabadScreen
+import app.baniforall.ui.search.SearchScreen
+import app.baniforall.ui.settings.SettingsScreen
+
+/**
+ * The app's screens and how to move between them. The back stack is just a list
+ * of route keys: add a key to open a screen, remove the last one to go back.
+ */
+@Composable
+fun BaniNavHost() {
+    val backStack = rememberNavBackStack(HomeRoute)
+    val darkTheme = isSystemInDarkTheme()
+
+    NavDisplay(
+        backStack = backStack,
+        onBack = { backStack.removeLastOrNull() },
+        // Decorators give each screen its own saved UI state and its own
+        // ViewModels, which are cleared when the screen leaves the back stack.
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        // Our own animations (see Transitions.kt); the library's defaults are
+        // long, slow fades that leave the old screen catching taps.
+        transitionSpec = { forwardTransition() },
+        popTransitionSpec = { backTransition() },
+        predictivePopTransitionSpec = { swipeEdge ->
+            predictiveBackTransition(swipeEdge, darkTheme)
+        },
+        entryProvider = entryProvider {
+            entry<HomeRoute> {
+                HomeScreen(
+                    onOpenBani = { backStack.add(BaniRoute(it)) },
+                    onOpenSearch = { backStack.add(SearchRoute) },
+                    onOpenSettings = { backStack.add(SettingsRoute) },
+                )
+            }
+            entry<SettingsRoute> {
+                SettingsScreen(onBack = { backStack.removeLastOrNull() })
+            }
+            entry<SearchRoute> {
+                SearchScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                    onOpenShabad = { shabadId, lineId -> backStack.add(ShabadRoute(shabadId, lineId)) },
+                )
+            }
+            entry<BaniRoute> { route ->
+                BaniReaderScreen(baniId = route.baniId, onBack = { backStack.removeLastOrNull() })
+            }
+            entry<ShabadRoute> { route ->
+                ShabadScreen(
+                    shabadId = route.shabadId,
+                    highlightLineId = route.highlightLineId,
+                    onBack = { backStack.removeLastOrNull() },
+                )
+            }
+        },
+    )
+}

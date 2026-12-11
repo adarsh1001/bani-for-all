@@ -1,0 +1,15 @@
+package app.baniforall
+
+import android.app.Application
+import app.baniforall.data.GurbaniRepository
+import app.baniforall.data.SettingsRepository
+
+/**
+ * Created once when the app process starts, before any screen. It holds
+ * app-wide objects so every screen shares one repository (and one database).
+ * This is hand-written dependency injection; a library like Hilt automates it.
+ */
+class BaniApp : Application() {
+    val repository by lazy { GurbaniRepository(this) }
+    val settings by lazy { SettingsRepository(this) }
+}

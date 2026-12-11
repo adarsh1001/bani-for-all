@@ -1,0 +1,25 @@
+package app.baniforall.ui.components
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.baniforall.BaniApp
+import app.baniforall.data.GurbaniRepository
+import app.baniforall.data.ReaderSettings
+import app.baniforall.data.SettingsRepository
+
+/** The app-wide repository, for creating ViewModels inside composables. */
+@Composable
+fun repository(): GurbaniRepository = (LocalContext.current.applicationContext as BaniApp).repository
+
+@Composable
+fun settingsRepository(): SettingsRepository = (LocalContext.current.applicationContext as BaniApp).settings
+
+/**
+ * The current reader settings, or null for the moment before they are read
+ * from disk. Waiting for them avoids a visible jump from the default text size.
+ */
+@Composable
+fun readerSettings(): State<ReaderSettings?> =
+    settingsRepository().reader.collectAsStateWithLifecycle(initialValue = null)

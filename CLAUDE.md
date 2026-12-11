@@ -1,0 +1,106 @@
+# Bani For All
+
+Offline, open-source (MIT) Android app for reading gurbani: first-letter shabad
+search and one-tap daily banis. Kotlin, Jetpack Compose, Material 3 (Material You),
+Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
+(Dec 2026).
+
+## Workflow rules
+
+- **Never run a Gradle build without asking first.** That includes `assemble*`,
+  `install*` and `compile*`, and also `tools/build-db/build_db.py`. The owner
+  batches edits before testing. When edits are done, summarize them and ask.
+- The owner tests by installing an APK on their phone, usually the **release**
+  build (it's smoother than debug). Paths:
+  `app/build/outputs/apk/release/app-release.apk`, `app/build/outputs/apk/debug/app-debug.apk`.
+- After a build, confirm the APK has the change (e.g. the dex is newer than the
+  edited source). Identical APK sizes between builds are common and misleading.
+- Build environment (the shell may not have it set):
+  `export JAVA_HOME=$HOME/opt/android-studio/jbr ANDROID_HOME=$HOME/Android/Sdk`
+
+## Hard constraints
+
+- **Fully offline.** No network permissions. The manifest strips them, and
+  `checkXNoNetwork` in `app/build.gradle.kts` fails the build if any appear.
+- **MIT-compatible dependencies only.** Apache-2.0, MIT, BSD and OFL are fine;
+  no GPL. Check the license before adding any library, font or data.
+- **Gurbani text is never altered.** Shabad OS's terms forbid adding, deleting or
+  altering words. Display-only choices (hiding vishraam marks, display names) are fine.
+- **Never assemble or compose banis.** Use only banis exactly as Shabad OS defines them.
+- **SGPC (Rehat Maryada) versions** where banis differ by tradition. The Taksal
+  RHRT and CPDT are hidden (`GurbaniRepository.HIDDEN_BANIS`). Nitnem's Chaupai is
+  BNCP (Benti Chaupai Sahib), as is.
+- **Variable fonts only get a weight setting.** Never simulate bolding (e.g. stroke tricks).
+
+## Data pipeline (`tools/build-db/build_db.py`)
+
+- Source: TOML files in the `shabados/shabados` monorepo (`database/collections`),
+  pinned in `tools/build-db/shabados.lock.json`. The owner wants the **latest**
+  data. Never use the archived `shabados/database` releases (4.8.7 is from 2022).
+- `--update` moves the pin to the latest main. Without it, the script rebuilds
+  from the pin. It uses a sparse clone in `~/.cache/bani-for-all/shabados`.
+- The schema comes from Room's export (`app/schemas/.../1.json`), so the bundled
+  DB matches Room exactly. The script also sets `user_version` and the identity
+  hash. **After changing `data/db/Entities.kt`: compile the app first (to export
+  the schema), then rebuild the data.**
+- Output: `app/src/main/assets/db/gurbani.db` plus `gurbani.version`, a content
+  hash. Builds are deterministic. On launch, `DatabaseInstaller` copies the asset
+  to `gurbani-<version>.db` and deletes older copies, so new data replaces old
+  data on app update. User data must therefore **never** go in this database.
+- Converts Sant Lipi markup to standard Unicode, using Shabad OS's `gurmukhi`
+  library table plus one rule of ours. It reports `unconverted_markup`, which
+  should stay 0.
+- Where a line has 2 primary readings (681 Dasam Granth lines, DGDG vs DDTK), it
+  takes the first listed.
+- First-letter rules must stay identical in `build_db.py` and `data/FirstLetters.kt`.
+
+## Display decisions
+
+- Font: Noto Sans Gurmukhi (variable, OFL), chosen "for now". Rejected: Sant Lipi
+  (too fancy), Lohit (worse). Open Gurbani Akhar and Satluj (as used by STTM) have
+  **no license**, so they can't be used without the holders' permission. Other OFL
+  options (all on Google Fonts): Google Sans, Noto Serif Gurmukhi, Tiro, Mukta
+  Mahee, Anek, Baloo Paaji 2.
+- Bani display-name overrides are in `GurbaniRepository.display()`: "Rehras Sahib"
+  (no "(S.)"), "Japji Sahib", "Tav Prasad Savaiye" (no "(Sravag Sudh)"). All other
+  names come from Shabad OS.
+- Home banis are a curated list in `HomeViewModel`: Nitnem, Evening, Night, then
+  More banis, with Ardaas always last.
+- Reader settings (Aa sheet): size, thickness (real font weight 300-800), line
+  spacing (lineHeight multiplier), vishraam colors. App settings screen: AMOLED
+  black (dark mode only; sets the `background` and `surface` roles to black).
+- Predictive back (`ui/navigation/Transitions.kt`): the current page slides out
+  through the edge the swipe started from, and the previous page slides in from the
+  opposite side (parallax), linear, `SPEED = 2`. Navigation 3 scrubs one timeline
+  with gesture progress. Keep transitions short: a leaving screen catches taps
+  while it animates.
+
+## Gotchas
+
+- compileSdk is 37.2 (newer Compose needs 37.1+). targetSdk 37.
+- Navigation 3: `rememberSaveableStateHolderNavEntryDecorator` lives in
+  `androidx.navigation3.runtime`. The swipe edge in `predictivePopTransitionSpec`
+  is 0 = left, 1 = right.
+- **Release builds are signed with the debug key, temporarily**, so they can be
+  installed for testing. A real upload key is needed before any Play Store release.
+- The search "English" tab currently returns nothing: `first_letters_latn` is
+  empty until transliteration exists (see the roadmap).
+
+## Roadmap (not implemented yet)
+
+1. **Transliteration.** Use Shabad OS's `gurmukhi` library (MIT, Rust;
+   `transcribe(text, Script.Latin)`). It isn't published to PyPI, Maven or npm,
+   so the pipeline must build its Python binding from `packages/gurmukhi`, which
+   needs a Rust toolchain via rustup. The `build_db.py` hook already exists
+   (`load_transliterator`). Fill `lines.translit`.
+2. **Roman (English) search.** Fill `lines.first_letters_latn`. This doesn't
+   strictly need transliteration: map each word's first Gurmukhi letter to Latin
+   (with vowels taken from the actual first letter) and normalize ambiguous letters
+   like v/w in both the index and the query.
+3. **Translations.** Check each translator's copyright and license first. Shabad
+   OS lists sources (e.g. Sahib Singh, Bhai Vir Singh, Manmohan Singh) without
+   clearing them, and v1 deliberately ships none.
+4. **Bookmarks in folders,** for saving searched shabads. Store them in a
+   **separate** user database (or DataStore), never in the bundled `gurbani.db`,
+   which is replaced on data updates. Reference shabads by their stable Shabad OS
+   IDs (shabad = line-group ID, plus line ID).

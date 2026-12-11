@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder: an open book. The visible area of an adaptive icon is the
+     central 66dp circle of this 108dp canvas. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,42 C48,37 40,35 32,35 L32,69 C40,69 48,71 54,75 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,42 C60,37 68,35 76,35 L76,69 C68,69 60,71 54,75 Z" />
+    <path
+        android:fillColor="#1E3A8A"
+        android:pathData="M53,42 L55,42 L55,75 L53,75 Z" />
+</vector>

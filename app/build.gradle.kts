@@ -1,0 +1,122 @@
+import com.android.build.api.artifact.SingleArtifact
+
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
+}
+
+android {
+    namespace = "app.baniforall"
+    // The SDK we compile against. Compose needs 37.1+; 37.2 is the newest stable.
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
+
+    defaultConfig {
+        applicationId = "app.baniforall"
+        minSdk = 31 // Android 12: Material You dynamic color is always available
+        targetSdk = 37
+        versionCode = 1
+        versionName = "0.1.0"
+    }
+
+    buildTypes {
+        release {
+            // TEMPORARY, for testing on our own phone: sign release builds with
+            // the local debug key so they can be installed directly. A Play Store
+            // release needs a real upload key instead (not set up yet).
+            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose = true
+    }
+}
+
+room {
+    // Room writes the database schema here as JSON. The data pipeline in
+    // tools/build-db reads it, so the bundled database matches exactly.
+    schemaDirectory("$projectDir/schemas")
+}
+
+dependencies {
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    implementation(libs.androidx.sqlite.bundled)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.kotlinx.serialization.core)
+    // Installs the performance profiles that Compose ships with, so the app runs
+    // pre-compiled code from the first launch, even when not installed from Play.
+    implementation(libs.androidx.profileinstaller)
+    ksp(libs.androidx.room.compiler)
+
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.material.icons.extended)
+    implementation(libs.compose.ui.tooling.preview)
+    debugImplementation(libs.compose.ui.tooling)
+}
+
+// ---------------------------------------------------------------------------
+// Offline guarantee: fail the build if any network permission ends up in the
+// merged manifest. A library could add one, and it would otherwise be merged in
+// without anyone noticing.
+// ---------------------------------------------------------------------------
+abstract class CheckNoNetworkPermission : DefaultTask() {
+    @get:InputFile
+    abstract val mergedManifest: RegularFileProperty
+
+    @get:OutputFile
+    abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun check() {
+        val manifest = mergedManifest.get().asFile.readText()
+        val forbidden = listOf(
+            "android.permission.INTERNET",
+            "android.permission.ACCESS_NETWORK_STATE",
+            "android.permission.ACCESS_WIFI_STATE",
+        )
+        val found = forbidden.filter { "\"$it\"" in manifest }
+        if (found.isNotEmpty()) {
+            throw GradleException(
+                "Network permission(s) found in the merged manifest: $found. " +
+                    "Bani For All must stay fully offline. Remove them with " +
+                    "tools:node=\"remove\" in AndroidManifest.xml."
+            )
+        }
+        report.get().asFile.writeText("No network permissions.\n")
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val suffix = variant.name.replaceFirstChar { it.uppercase() }
+        val check = tasks.register<CheckNoNetworkPermission>("check${suffix}NoNetwork") {
+            mergedManifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
+            report.set(layout.buildDirectory.file("reports/no-network/${variant.name}.txt"))
+        }
+        tasks.matching { it.name in setOf("assemble$suffix", "install$suffix", "bundle$suffix") }
+            .configureEach { dependsOn(check) }
+    }
+}

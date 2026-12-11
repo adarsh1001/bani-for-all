@@ -1,0 +1,81 @@
+package app.baniforall.data
+
+import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+/** How gurbani is displayed. Saved on the device and kept across launches. */
+data class ReaderSettings(
+    /** Gurmukhi font size in sp. Transliteration scales with it. */
+    val gurmukhiSize: Float = DEFAULT_SIZE,
+    /** Color the word before each vishraam (pause) mark. */
+    val vishraamColors: Boolean = true,
+    /** Gurmukhi font weight, 300 (light) to 800 (extra bold). The font is variable. */
+    val fontWeight: Int = DEFAULT_WEIGHT,
+    /** Line height as a multiple of the text size. Also sets the gap between lines. */
+    val lineSpacing: Float = DEFAULT_LINE_SPACING,
+) {
+    companion object {
+        const val DEFAULT_SIZE = 28f
+        const val MIN_SIZE = 18f
+        const val MAX_SIZE = 48f
+        const val DEFAULT_WEIGHT = 500
+        const val MIN_WEIGHT = 300
+        const val MAX_WEIGHT = 800
+        const val DEFAULT_LINE_SPACING = 1.55f
+        const val MIN_LINE_SPACING = 1.2f
+        const val MAX_LINE_SPACING = 2.4f
+    }
+}
+
+// DataStore is Android's small key-value store for settings: a file in the app's
+// private storage, read and written asynchronously.
+private val Context.dataStore by preferencesDataStore(name = "settings")
+
+class SettingsRepository(private val context: Context) {
+    private object Keys {
+        val gurmukhiSize = floatPreferencesKey("gurmukhi_size")
+        val vishraamColors = booleanPreferencesKey("vishraam_colors")
+        val fontWeight = intPreferencesKey("font_weight")
+        val amoledBlack = booleanPreferencesKey("amoled_black")
+        val lineSpacing = floatPreferencesKey("line_spacing")
+    }
+
+    /** Emits the current settings, then again whenever they change. */
+    val reader: Flow<ReaderSettings> = context.dataStore.data.map { prefs ->
+        ReaderSettings(
+            gurmukhiSize = prefs[Keys.gurmukhiSize] ?: ReaderSettings.DEFAULT_SIZE,
+            vishraamColors = prefs[Keys.vishraamColors] ?: true,
+            fontWeight = prefs[Keys.fontWeight] ?: ReaderSettings.DEFAULT_WEIGHT,
+            lineSpacing = prefs[Keys.lineSpacing] ?: ReaderSettings.DEFAULT_LINE_SPACING,
+        )
+    }
+
+    /** Pure black background in dark mode, for AMOLED screens. */
+    val amoledBlack: Flow<Boolean> = context.dataStore.data.map { it[Keys.amoledBlack] ?: false }
+
+    suspend fun setAmoledBlack(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.amoledBlack] = enabled }
+    }
+
+    suspend fun setGurmukhiSize(size: Float) {
+        context.dataStore.edit { it[Keys.gurmukhiSize] = size }
+    }
+
+    suspend fun setLineSpacing(spacing: Float) {
+        context.dataStore.edit { it[Keys.lineSpacing] = spacing }
+    }
+
+    suspend fun setFontWeight(weight: Int) {
+        context.dataStore.edit { it[Keys.fontWeight] = weight }
+    }
+
+    suspend fun setVishraamColors(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.vishraamColors] = enabled }
+    }
+}

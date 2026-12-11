@@ -1,0 +1,53 @@
+package app.baniforall.ui.theme
+
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import app.baniforall.R
+
+/**
+ * Noto Sans Gurmukhi: Google's standard Gurmukhi typeface (SIL Open Font
+ * License). It is a *variable* font: one file that can be drawn at any weight
+ * from thin to black, which is what the reader's "Thickness" setting adjusts.
+ */
+const val DEFAULT_GURMUKHI_WEIGHT = 500
+
+private val families = mutableMapOf<Int, FontFamily>()
+
+/** The Gurmukhi font at a given weight (100 thin, 400 regular, 700 bold, 900 black). */
+@OptIn(ExperimentalTextApi::class)
+fun gurmukhiFont(weight: Int): FontFamily = families.getOrPut(weight) {
+    FontFamily(
+        Font(
+            resId = R.font.noto_sans_gurmukhi,
+            weight = FontWeight(weight),
+            variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
+        )
+    )
+}
+
+val GurmukhiFont = gurmukhiFont(DEFAULT_GURMUKHI_WEIGHT)
+
+/** The default Material 3 type scale; Gurmukhi styles are below. */
+val BaniTypography = Typography()
+
+/** Text style for a line of gurbani in the reader. */
+val GurbaniTextStyle = TextStyle(
+    fontFamily = GurmukhiFont,
+    fontWeight = FontWeight(DEFAULT_GURMUKHI_WEIGHT),
+    fontSize = 24.sp,
+    lineHeight = 38.sp,
+)
+
+/** Smaller Gurmukhi, e.g. in titles and the search box. */
+val GurmukhiSmallStyle = TextStyle(
+    fontFamily = GurmukhiFont,
+    fontWeight = FontWeight(DEFAULT_GURMUKHI_WEIGHT),
+    fontSize = 19.sp,
+    lineHeight = 30.sp,
+)
