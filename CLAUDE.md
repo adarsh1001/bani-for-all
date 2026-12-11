@@ -81,8 +81,14 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 - Navigation 3: `rememberSaveableStateHolderNavEntryDecorator` lives in
   `androidx.navigation3.runtime`. The swipe edge in `predictivePopTransitionSpec`
   is 0 = left, 1 = right.
-- **Release builds are signed with the debug key, temporarily**, so they can be
-  installed for testing. A real upload key is needed before any Play Store release.
+- **Release signing:** the key is `~/keys/bani-for-all.jks` (alias `bani-for-all`),
+  with credentials in `~/.gradle/gradle.properties` (`baniforall.*`). Neither is
+  ever committed. Without them, release builds fall back to the debug key. Every
+  public APK must be signed with this key, or users can't update.
+- **Releases:** GitHub pre-releases, tagged `vX.Y.Z`, with the APK attached
+  (`gh release create ... --prerelease`). Bump `versionCode` and `versionName` in
+  `app/build.gradle.kts` for every release; Android won't update to an equal or
+  lower `versionCode`.
 - The search "English" tab currently returns nothing: `first_letters_latn` is
   empty until transliteration exists (see the roadmap).
 

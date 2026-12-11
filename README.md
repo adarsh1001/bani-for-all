@@ -15,6 +15,8 @@ Sohila Sahib and more) in one tap.
 - **Fully offline.** The app has no internet permission at all, and the build
   fails if one ever sneaks in (see `app/build.gradle.kts`).
 - **First-letter search** with an on-screen Gurmukhi keypad (ੳ ਅ ੲ ਸ ਹ …).
+  The **English** search tab is a work in progress: roman-letter search isn't
+  implemented yet, so it returns no results for now.
 - **Daily banis** in reading order: Japji Sahib, Jaap Sahib, Tav Prasad Savaiye,
   Benti Chaupai Sahib, Anand Sahib, Rehras Sahib, Sohila Sahib, plus Aarti, Asa
   Ki Vaar, Salok Mehla 9, Shabad Hazare, Sukhmani Sahib and Ardaas. Where banis

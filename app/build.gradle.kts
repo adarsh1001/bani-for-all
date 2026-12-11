@@ -23,12 +23,25 @@ android {
         versionName = "0.1.0"
     }
 
+    // Release signing. The key and its passwords live outside the repository, in
+    // ~/.gradle/gradle.properties (baniforall.storeFile, .storePassword,
+    // .keyAlias, .keyPassword). Without them, release builds fall back to the
+    // debug key, so anyone can still build and test the project.
+    val releaseStoreFile = providers.gradleProperty("baniforall.storeFile").orNull
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = file(releaseStoreFile)
+                storePassword = providers.gradleProperty("baniforall.storePassword").get()
+                keyAlias = providers.gradleProperty("baniforall.keyAlias").get()
+                keyPassword = providers.gradleProperty("baniforall.keyPassword").get()
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TEMPORARY, for testing on our own phone: sign release builds with
-            // the local debug key so they can be installed directly. A Play Store
-            // release needs a real upload key instead (not set up yet).
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
