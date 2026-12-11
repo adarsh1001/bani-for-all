@@ -19,8 +19,8 @@ android {
         applicationId = "app.baniforall"
         minSdk = 31 // Android 12: Material You dynamic color is always available
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.1.2"
     }
 
     // Release signing. The key and its passwords live outside the repository, in
