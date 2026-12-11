@@ -70,8 +70,11 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 - Home banis are a curated list in `HomeViewModel`: Nitnem, Evening, Night, then
   More banis, with Ardaas always last.
 - Reader settings (Aa sheet): size, thickness (real font weight 300-800), line
-  spacing (lineHeight multiplier), vishraam colors. App settings screen: AMOLED
-  black (dark mode only; sets the `background` and `surface` roles to black).
+  spacing (lineHeight multiplier), vishraam colors. Defaults, chosen by the owner:
+  size 36, weight 450, line spacing 1.4, vishraam colors off. App settings screen:
+  AMOLED black (dark mode only; sets the `background` and `surface` roles to
+  black, and `surfaceContainerHigh`, used by the home cards, to the darker
+  `surfaceContainerLow`, the settings panel's tone).
 - Predictive back (`ui/navigation/Transitions.kt`): the current page slides out
   through the edge the swipe started from, and the previous page slides in from the
   opposite side (parallax), linear, `SPEED = 2`. Navigation 3 scrubs one timeline
@@ -94,7 +97,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   lower `versionCode`.
 - Compose trims line-height space above the first and below the last line of a
   text block by default. `GurbaniLine` uses `LineHeightStyle.Trim.None` so the
-  line-spacing setting also spaces out separate gurbani lines.
+  line-spacing setting also spaces out separate gurbani lines. `GurbaniLine` has
+  no vertical padding, so every gap (wrapped or between lines) is equal and set
+  only by line spacing.
 - The search "English" tab currently returns nothing: `first_letters_latn` is
   empty until transliteration exists (see the roadmap).
 

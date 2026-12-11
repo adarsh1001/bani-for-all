@@ -89,19 +89,6 @@ fun ReaderSettingsSheet(settings: ReaderSettings, onDismiss: () -> Unit) {
                 Icon(Icons.Default.FormatLineSpacing, contentDescription = null, modifier = Modifier.size(28.dp))
             }
 
-            // Two sample lines, so changes (spacing especially) are visible even
-            // when the sheet covers the text.
-            for (sample in listOf("ਆਦਿ ਸਚੁ; ਜੁਗਾਦਿ ਸਚੁ ॥", "ਹੈ ਭੀ ਸਚੁ; ਨਾਨਕ ਹੋਸੀ ਭੀ ਸਚੁ ॥੧॥")) {
-                GurbaniLine(
-                    gurmukhi = sample,
-                    translit = null,
-                    size = settings.gurmukhiSize,
-                    vishraamColors = settings.vishraamColors,
-                    fontWeight = settings.fontWeight,
-                    lineSpacing = settings.lineSpacing,
-                )
-            }
-
             Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

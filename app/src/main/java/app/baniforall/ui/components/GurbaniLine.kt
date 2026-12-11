@@ -39,7 +39,7 @@ fun GurbaniLine(
     translit: String?,
     modifier: Modifier = Modifier,
     size: Float = ReaderSettings.DEFAULT_SIZE,
-    vishraamColors: Boolean = true,
+    vishraamColors: Boolean = ReaderSettings.DEFAULT_VISHRAAM_COLORS,
     fontWeight: Int = ReaderSettings.DEFAULT_WEIGHT,
     lineSpacing: Float = ReaderSettings.DEFAULT_LINE_SPACING,
     centered: Boolean = true,
@@ -56,7 +56,10 @@ fun GurbaniLine(
         modifier
             .fillMaxWidth()
             .then(if (highlighted) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+            // No vertical padding: the space between lines comes only from line
+            // height (see below), so the gap after a line ending in ॥ is exactly
+            // the same as the gap inside a wrapped line.
+            .padding(horizontal = 16.dp),
         horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start,
     ) {
         Text(
@@ -120,7 +123,7 @@ fun withoutVishraams(line: String): String =
 private fun GurbaniLinePreview() {
     BaniTheme {
         Column {
-            GurbaniLine(gurmukhi = "ਆਦਿ ਸਚੁ; ਜੁਗਾਦਿ ਸਚੁ ॥", translit = "ād sach jugād sach ||")
+            GurbaniLine(gurmukhi = "ਆਦਿ ਸਚੁ; ਜੁਗਾਦਿ ਸਚੁ ॥", translit = "ād sach jugād sach ||", vishraamColors = true)
             GurbaniLine(gurmukhi = "ਆਦਿ ਸਚੁ; ਜੁਗਾਦਿ ਸਚੁ ॥", translit = null, vishraamColors = false)
         }
     }

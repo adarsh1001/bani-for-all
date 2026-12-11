@@ -28,10 +28,16 @@ fun BaniTheme(
 ) {
     val context = LocalContext.current
     val colorScheme = when {
-        darkTheme && amoledBlack -> dynamicDarkColorScheme(context).copy(
-            background = Color.Black,
-            surface = Color.Black,
-        )
+        darkTheme && amoledBlack -> dynamicDarkColorScheme(context).let { dark ->
+            dark.copy(
+                background = Color.Black,
+                surface = Color.Black,
+                // Cards (e.g. the home bani tiles) use surfaceContainerHigh. On
+                // pure black that reads as too light, so use the darker tone the
+                // reader's settings panel uses (surfaceContainerLow).
+                surfaceContainerHigh = dark.surfaceContainerLow,
+            )
+        }
         darkTheme -> dynamicDarkColorScheme(context)
         else -> dynamicLightColorScheme(context)
     }

@@ -14,20 +14,21 @@ data class ReaderSettings(
     /** Gurmukhi font size in sp. Transliteration scales with it. */
     val gurmukhiSize: Float = DEFAULT_SIZE,
     /** Color the word before each vishraam (pause) mark. */
-    val vishraamColors: Boolean = true,
+    val vishraamColors: Boolean = DEFAULT_VISHRAAM_COLORS,
     /** Gurmukhi font weight, 300 (light) to 800 (extra bold). The font is variable. */
     val fontWeight: Int = DEFAULT_WEIGHT,
     /** Line height as a multiple of the text size. Also sets the gap between lines. */
     val lineSpacing: Float = DEFAULT_LINE_SPACING,
 ) {
     companion object {
-        const val DEFAULT_SIZE = 28f
+        const val DEFAULT_SIZE = 36f
+        const val DEFAULT_VISHRAAM_COLORS = false
         const val MIN_SIZE = 18f
         const val MAX_SIZE = 48f
-        const val DEFAULT_WEIGHT = 500
+        const val DEFAULT_WEIGHT = 450
         const val MIN_WEIGHT = 300
         const val MAX_WEIGHT = 800
-        const val DEFAULT_LINE_SPACING = 1.55f
+        const val DEFAULT_LINE_SPACING = 1.4f
         const val MIN_LINE_SPACING = 1.2f
         const val MAX_LINE_SPACING = 2.4f
     }
@@ -50,7 +51,7 @@ class SettingsRepository(private val context: Context) {
     val reader: Flow<ReaderSettings> = context.dataStore.data.map { prefs ->
         ReaderSettings(
             gurmukhiSize = prefs[Keys.gurmukhiSize] ?: ReaderSettings.DEFAULT_SIZE,
-            vishraamColors = prefs[Keys.vishraamColors] ?: true,
+            vishraamColors = prefs[Keys.vishraamColors] ?: ReaderSettings.DEFAULT_VISHRAAM_COLORS,
             fontWeight = prefs[Keys.fontWeight] ?: ReaderSettings.DEFAULT_WEIGHT,
             lineSpacing = prefs[Keys.lineSpacing] ?: ReaderSettings.DEFAULT_LINE_SPACING,
         )
