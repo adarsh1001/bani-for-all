@@ -15,6 +15,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   `app/build/outputs/apk/release/app-release.apk`, `app/build/outputs/apk/debug/app-debug.apk`.
 - After a build, confirm the APK has the change (e.g. the dex is newer than the
   edited source). Identical APK sizes between builds are common and misleading.
+- **Commit finished fixes, but never publish a GitHub release unless the owner
+  asks.** Fixes accumulate on `main` and ship together in the next release.
+  Local release builds for testing are fine.
 - Build environment (the shell may not have it set):
   `export JAVA_HOME=$HOME/opt/android-studio/jbr ANDROID_HOME=$HOME/Android/Sdk`
 
@@ -89,6 +92,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   (`gh release create ... --prerelease`). Bump `versionCode` and `versionName` in
   `app/build.gradle.kts` for every release; Android won't update to an equal or
   lower `versionCode`.
+- Compose trims line-height space above the first and below the last line of a
+  text block by default. `GurbaniLine` uses `LineHeightStyle.Trim.None` so the
+  line-spacing setting also spaces out separate gurbani lines.
 - The search "English" tab currently returns nothing: `first_letters_latn` is
   empty until transliteration exists (see the roadmap).
 

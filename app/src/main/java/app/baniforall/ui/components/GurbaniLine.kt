@@ -15,6 +15,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
@@ -66,6 +67,15 @@ fun GurbaniLine(
                 fontSize = size.sp,
                 // Line height is plain text layout: works the same for any font.
                 lineHeight = (size * lineSpacing).sp,
+                // By default Compose trims the extra line-height space above the
+                // first line and below the last line of a text block, so spacing
+                // would only change *inside* wrapped lines. Keeping it (Trim.None)
+                // and centering each line in its line height means the gap between
+                // separate gurbani lines grows just as much.
+                lineHeightStyle = LineHeightStyle(
+                    alignment = LineHeightStyle.Alignment.Center,
+                    trim = LineHeightStyle.Trim.None,
+                ),
             ),
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = align,
