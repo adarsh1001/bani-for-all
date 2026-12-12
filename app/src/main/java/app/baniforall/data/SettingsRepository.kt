@@ -35,6 +35,9 @@ data class ReaderSettings(
     }
 }
 
+/** Light or dark colors. AUTO follows the phone's dark theme setting. */
+enum class ThemeMode { AUTO, LIGHT, DARK }
+
 // DataStore is Android's small key-value store for settings: a file in the app's
 // private storage, read and written asynchronously.
 private val Context.dataStore by preferencesDataStore(name = "settings")
@@ -47,6 +50,7 @@ class SettingsRepository(private val context: Context) {
         val amoledBlack = booleanPreferencesKey("amoled_black")
         val lineSpacing = floatPreferencesKey("line_spacing")
         val searchMode = stringPreferencesKey("search_mode")
+        val themeMode = stringPreferencesKey("theme_mode")
     }
 
     /** Emits the current settings, then again whenever they change. */
@@ -57,6 +61,15 @@ class SettingsRepository(private val context: Context) {
             fontWeight = prefs[Keys.fontWeight] ?: ReaderSettings.DEFAULT_WEIGHT,
             lineSpacing = prefs[Keys.lineSpacing] ?: ReaderSettings.DEFAULT_LINE_SPACING,
         )
+    }
+
+    /** Light, dark or the phone's setting (the default). */
+    val themeMode: Flow<ThemeMode> = context.dataStore.data.map { prefs ->
+        prefs[Keys.themeMode]?.let { saved -> ThemeMode.entries.firstOrNull { it.name == saved } } ?: ThemeMode.AUTO
+    }
+
+    suspend fun setThemeMode(mode: ThemeMode) {
+        context.dataStore.edit { it[Keys.themeMode] = mode.name }
     }
 
     /** Pure black background in dark mode, for AMOLED screens. */

@@ -21,6 +21,13 @@ android {
         targetSdk = 37
         versionCode = 5
         versionName = "0.1.4"
+
+        // The Shabad OS commit the bundled gurbani is built from, for the About
+        // screen. The data pipeline builds from this same pin.
+        val shabadOsLock = groovy.json.JsonSlurper()
+            .parse(rootProject.file("tools/build-db/shabados.lock.json")) as Map<*, *>
+        buildConfigField("String", "SHABAD_OS_COMMIT", "\"${shabadOsLock["commit"]}\"")
+        buildConfigField("String", "SHABAD_OS_DATE", "\"${shabadOsLock["date"]}\"")
     }
 
     // Release signing. The key and its passwords live outside the repository, in
@@ -55,6 +62,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true // version and data pin, shown on the About screen
     }
 }
 

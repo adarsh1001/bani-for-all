@@ -24,7 +24,7 @@ Sohila Sahib and more) in one tap.
   differ by tradition, the SGPC (Sikh Rehat Maryada) version is used.
 - **Comfortable reading:** adjustable text size, thickness and line spacing;
   optional vishraam (pause) coloring; Material You colors from your wallpaper;
-  AMOLED black mode.
+  light, dark or automatic theme; AMOLED black mode.
 - Up-to-date gurbani text from the [Shabad OS](https://github.com/shabados/shabados)
   database, displayed exactly as published.
 

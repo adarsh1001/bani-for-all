@@ -31,6 +31,14 @@ Unicode, using the conversion table from Shabad OS's `gurmukhi` library
 full text in `licenses/MIT-ShabadOS-gurmukhi.txt`). The letters are unchanged;
 only how they are encoded changes.
 
+## GitHub mark (Octicons)
+
+The GitHub logo on the About screen (`res/drawable/ic_github.xml`) comes from
+GitHub's Octicons (https://github.com/primer/octicons, `mark-github-24.svg`).
+MIT License, Copyright (c) 2026 GitHub Inc.; full text in
+`licenses/MIT-Octicons.txt`. It is used only to link to GitHub, as GitHub's
+logo guidelines allow.
+
 ## Noto Sans Gurmukhi font
 
 Source: https://github.com/google/fonts/tree/main/ofl/notosansgurmukhi

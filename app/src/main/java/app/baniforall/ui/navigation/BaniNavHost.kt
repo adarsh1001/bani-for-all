@@ -1,6 +1,5 @@
 package app.baniforall.ui.navigation
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
@@ -12,16 +11,20 @@ import app.baniforall.ui.reader.AngScreen
 import app.baniforall.ui.reader.BaniReaderScreen
 import app.baniforall.ui.reader.ShabadScreen
 import app.baniforall.ui.search.SearchScreen
+import app.baniforall.ui.settings.AboutScreen
+import app.baniforall.ui.settings.AppearanceScreen
 import app.baniforall.ui.settings.SettingsScreen
 
 /**
  * The app's screens and how to move between them. The back stack is just a list
  * of route keys: add a key to open a screen, remove the last one to go back.
+ *
+ * @param darkTheme whether the app is showing dark colors (the theme setting,
+ *   which may differ from the phone's).
  */
 @Composable
-fun BaniNavHost() {
+fun BaniNavHost(darkTheme: Boolean) {
     val backStack = rememberNavBackStack(HomeRoute)
-    val darkTheme = isSystemInDarkTheme()
 
     NavDisplay(
         backStack = backStack,
@@ -47,7 +50,17 @@ fun BaniNavHost() {
                 )
             }
             entry<SettingsRoute> {
-                SettingsScreen(onBack = { backStack.removeLastOrNull() })
+                SettingsScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                    onOpenAppearance = { backStack.add(AppearanceRoute) },
+                    onOpenAbout = { backStack.add(AboutRoute) },
+                )
+            }
+            entry<AppearanceRoute> {
+                AppearanceScreen(onBack = { backStack.removeLastOrNull() })
+            }
+            entry<AboutRoute> {
+                AboutScreen(onBack = { backStack.removeLastOrNull() })
             }
             entry<SearchRoute> {
                 SearchScreen(

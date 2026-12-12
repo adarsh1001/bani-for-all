@@ -74,10 +74,24 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   More banis, with Ardaas always last.
 - Reader settings (Aa sheet): size, thickness (real font weight 300-800), line
   spacing (lineHeight multiplier), vishraam colors. Defaults, chosen by the owner:
-  size 36, weight 450, line spacing 1.4, vishraam colors off. App settings screen:
-  AMOLED black (dark mode only; sets the `background` and `surface` roles to
-  black, and `surfaceContainerHigh`, used by the home cards, to the darker
-  `surfaceContainerLow`, the settings panel's tone).
+  size 36, weight 450, line spacing 1.4, vishraam colors off.
+- App settings (`ui/settings/`): a menu of two pages, Appearance and About
+  (owner-approved mockups on the keypad canvas linked below).
+  - Appearance: theme Auto (default; follows the phone) / Light / Dark, shown as
+    3 cards with mini previews in the real Material You colors (`theme_mode`
+    setting, `ThemeMode`). The app's dark/light comes from `MainActivity`, which
+    also sets the system bar icons to match; use the `darkTheme` passed down,
+    never `isSystemInDarkTheme()` directly. AMOLED black (dark mode only, so
+    disabled in Light, choice kept; sets the `background` and `surface` roles
+    to black, and `surfaceContainerHigh`, used by the home cards, to the darker
+    `surfaceContainerLow`, the settings panel's tone).
+  - About: app icon, name, version (`BuildConfig.VERSION_NAME`), "Works
+    offline" and "No ads, no tracking" tags, an Open source card (MIT, link to
+    the repo) and a Shabad OS card (all gurbani comes from their database, link
+    to `shabados/shabados`, data version from `shabados.lock.json` via
+    `BuildConfig.SHABAD_OS_*`). Links open in the browser (no network
+    permission needed). GitHub mark from Octicons (MIT); no Shabad OS logo (its
+    license is unknown: ask them before using it).
 - Predictive back (`ui/navigation/Transitions.kt`): the current page always
   slides out to the right, whichever edge the swipe starts from (as Google's and
   Samsung's apps do; the owner first asked for "out through the swiped edge",

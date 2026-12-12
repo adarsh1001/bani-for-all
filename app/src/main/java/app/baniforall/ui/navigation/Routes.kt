@@ -16,6 +16,12 @@ data object SearchRoute : NavKey
 data object SettingsRoute : NavKey
 
 @Serializable
+data object AppearanceRoute : NavKey
+
+@Serializable
+data object AboutRoute : NavKey
+
+@Serializable
 data class BaniRoute(val baniId: String) : NavKey
 
 /** One Ang (page) of a source, e.g. ("SGGS", 1). Previous/Next move within the screen. */
