@@ -48,7 +48,8 @@ fun GurbaniLine(
     val heavy = MaterialTheme.colorScheme.primary
     val light = MaterialTheme.colorScheme.tertiary
     val text = remember(gurmukhi, vishraamColors, heavy, light) {
-        if (vishraamColors) withVishraamColors(gurmukhi, heavy, light) else AnnotatedString(withoutVishraams(gurmukhi))
+        val display = keepMarkersTogether(gurmukhi)
+        if (vishraamColors) withVishraamColors(display, heavy, light) else AnnotatedString(withoutVishraams(display))
     }
     val align = if (centered) TextAlign.Center else TextAlign.Start
 
@@ -108,6 +109,38 @@ fun withVishraamColors(line: String, heavy: Color, light: Color): AnnotatedStrin
             else -> append(word)
         }
     }
+}
+
+/** U+2060 WORD JOINER: invisible, takes no space, and forbids a line break where it sits. */
+private const val WORD_JOINER = '\u2060'
+private const val DOUBLE_DANDA = '\u0965' // ॥
+
+private fun isGurmukhiDigit(c: Char) = c in '\u0A66'..'\u0A6F' // ੦-੯
+
+/**
+ * Keeps verse-number markers whole when a line wraps: ॥੪॥੨॥ at any depth, and
+ * Dasam Granth's chapter endings like ॥੧॥੪੮॥ਅਫਜੂੰ॥. Android may break a line
+ * after any ॥, which could leave "॥" at the end of one line and "੨॥" on the
+ * next. So an invisible word joiner goes after each ॥ that continues a marker:
+ * one followed by a digit, or one that closes a number and is followed directly
+ * by letters (no space). A lone ॥ (followed by a space or the end of the line)
+ * and a ॥ between plain words are left alone, so they still wrap as before.
+ *
+ * Display only: the stored gurbani is never changed. A marker wider than the
+ * whole line still breaks; Android has no other choice.
+ */
+fun keepMarkersTogether(line: String): String {
+    if (DOUBLE_DANDA !in line) return line
+    val out = StringBuilder(line.length + 8)
+    for (i in line.indices) {
+        val ch = line[i]
+        out.append(ch)
+        if (ch != DOUBLE_DANDA || i + 1 >= line.length) continue
+        val next = line[i + 1]
+        val closesNumber = i > 0 && isGurmukhiDigit(line[i - 1])
+        if (isGurmukhiDigit(next) || (closesNumber && !next.isWhitespace())) out.append(WORD_JOINER)
+    }
+    return out.toString()
 }
 
 /** Removes vishraam marks, leaving plain text. */

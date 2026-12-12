@@ -173,6 +173,14 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   line-spacing setting also spaces out separate gurbani lines. `GurbaniLine` has
   no vertical padding, so every gap (wrapped or between lines) is equal and set
   only by line spacing.
+- Verse-number markers (॥੪॥੨॥ at any depth, and Dasam Granth's
+  ॥੧॥੪੮॥ਅਫਜੂੰ॥) never wrap halfway: `keepMarkersTogether` in `GurbaniLine.kt`
+  adds an invisible U+2060 word joiner after each ॥ followed by a digit, or
+  closing a number and followed directly by letters. Display only (the DB is
+  untouched). Owner's rules: a lone ॥, a ॥ between plain words
+  (`word॥word`) and ॥ ਰਹਾਉ ॥ (it has spaces) wrap as before; markers wider
+  than the whole line may still break. Every marker in the data sits inside
+  one line, so none spans two lines or Angs (checked Dec 2026).
 - English search maps each English letter to a set of Gurmukhi letters
   (`FirstLetters.LATIN_TO_GURMUKHI`, documented in `docs/english-search-mapping.txt`;
   keep them in sync) and runs ONE SQLite `GLOB` query over the Gurmukhi
