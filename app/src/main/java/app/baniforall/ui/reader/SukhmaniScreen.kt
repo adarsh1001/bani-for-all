@@ -140,7 +140,9 @@ fun SukhmaniScreen(onBack: () -> Unit) {
         val from = starts[page - 1]
         val to = if (page < count) starts[page] else all.size
         ReaderState.Loaded(
-            loaded.content.copy(lines = all.subList(from, to), titleLatn = "$name · Ashtpadi $page of $count")
+            // "Sukhmani Sahib · Ashtpadi 9" (owner): no "of 24", which made it wrap
+            // beside the Go to and Aa buttons.
+            loaded.content.copy(lines = all.subList(from, to), titleLatn = "$name · Ashtpadi $page")
         )
     }
 

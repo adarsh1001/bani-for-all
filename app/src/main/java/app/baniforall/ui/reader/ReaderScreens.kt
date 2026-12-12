@@ -295,7 +295,8 @@ internal fun ReaderContentScreen(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
-                        top = innerPadding.calculateTopPadding(),
+                        // With a progress line, a gap so the first line doesn't touch it.
+                        top = innerPadding.calculateTopPadding() + if (progress != null) PROGRESS_GAP else 0.dp,
                         bottom = innerPadding.calculateBottomPadding(),
                     ),
                 ) {
@@ -333,6 +334,9 @@ internal fun ReaderContentScreen(
         ReaderSettingsSheet(current, onDismiss = { showSettings = false })
     }
 }
+
+/** Space between the progress line (Sukhmani Sahib) and the first line of gurbani. */
+private val PROGRESS_GAP = 12.dp
 
 /** "Ang 37", or "Ang 37–38" for a shabad spanning pages; null if pages are unknown. */
 private fun angLabel(pages: List<Int>): String? {
