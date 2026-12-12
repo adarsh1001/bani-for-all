@@ -1,11 +1,13 @@
 package app.baniforall.data
 
 import android.content.Context
+import app.baniforall.data.db.AngHit
 import app.baniforall.data.db.BaniEntity
 import app.baniforall.data.db.DatabaseInstaller
 import app.baniforall.data.db.GurbaniDatabase
 import app.baniforall.data.db.LineEntity
 import app.baniforall.data.db.SearchHit
+import app.baniforall.data.db.SourceEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -37,6 +39,11 @@ class GurbaniRepository(private val context: Context) {
         // BNCP (Benti Chaupai Sahib).
         val HIDDEN_BANIS = setOf("RHRT", "CPDT")
 
+        // Sources that can be opened by Ang: Sri Guru Granth Sahib and Sri Dasam
+        // Granth. (Ganj Nama also has page numbers, 1-10, but nobody looks it up
+        // by page, so it's left out.)
+        val ANG_SOURCES = listOf("SGGS", "SDGR")
+
         // Display names that differ from Shabad OS's:
         // - RHRS: Shabad OS marks versions with suffixes like "(S.)" for SGPC.
         //   With only one version shown, a plain name reads better.
@@ -49,7 +56,27 @@ class GurbaniRepository(private val context: Context) {
             "TPSS" -> copy(nameLatn = "Tav Prasad Savaiye", nameGuru = "ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵਯੇ")
             else -> this
         }
+
+        // Short source names for the search filter pills, by Shabad OS source ID.
+        // The full names (e.g. "Divan-i-Goya, Bhai Nand Lal") are too long for a
+        // pill. Sources not listed here show their full name.
+        val SHORT_SOURCE_NAMES = mapOf(
+            "SGGS" to "Guru Granth Sahib",
+            "SDGR" to "Dasam Granth",
+            "VBGJ" to "Vaaran Bhai Gurdas",
+            "KSBG" to "Kabitt Savaiye",
+            "GZNL" to "Divan-i-Goya",
+            "ZNNL" to "Zindagi Nama",
+            "JBNL" to "Jot Bigas",
+            "GJNL" to "Ganj Nama",
+            "SRBL" to "Sarabloh Granth",
+            "ARDS" to "Ardaas",
+        )
     }
+
+    /** Sources (scriptures) in scripture order, with short names for the search filter. */
+    suspend fun searchSources(): List<SourceEntity> =
+        dao().sources().map { src -> SHORT_SOURCE_NAMES[src.id]?.let { src.copy(nameLatn = it) } ?: src }
 
     suspend fun baniLines(baniId: String): List<LineEntity> = dao().baniLines(baniId)
 
@@ -67,17 +94,27 @@ class GurbaniRepository(private val context: Context) {
         return lineIds.mapNotNull { byId[it] }
     }
 
+    /** Ang [ang] of Sri Guru Granth Sahib and of Sri Dasam Granth, where they have one. */
+    suspend fun angHits(ang: Int): List<AngHit> = dao().angHits(ang, ANG_SOURCES)
+
+    suspend fun angLines(sourceId: String, ang: Int): List<LineEntity> = dao().angLines(sourceId, ang)
+
+    suspend fun lastAng(sourceId: String): Int? = dao().lastAng(sourceId)
+
+    suspend fun sourceName(sourceId: String): String? = dao().sourceName(sourceId)
+
     suspend fun dataVersion(): String? = dao().dataInfo("shabados_commit")
 
     /**
      * First-letter search. Gurmukhi input is matched directly; English input is
      * mapped to the Gurmukhi letters each English letter can stand for (see
      * FirstLetters.latinToGlob). Both search the same Gurmukhi first letters.
+     * [sourceId] limits results to one source (scripture); null searches all.
      */
-    suspend fun search(query: String, limit: Int = 100): List<SearchHit> {
+    suspend fun search(query: String, sourceId: String? = null, limit: Int = 100): List<SearchHit> {
         val gurmukhi = FirstLetters.normalizeGurmukhi(query)
-        if (gurmukhi.isNotEmpty()) return dao().searchGurmukhi(gurmukhi, limit)
+        if (gurmukhi.isNotEmpty()) return dao().searchGurmukhi(gurmukhi, sourceId, limit)
         val pattern = FirstLetters.latinToGlob(query) ?: return emptyList()
-        return dao().searchLatin(pattern, limit)
+        return dao().searchLatin(pattern, sourceId, limit)
     }
 }

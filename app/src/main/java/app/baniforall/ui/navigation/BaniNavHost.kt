@@ -8,6 +8,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import app.baniforall.ui.home.HomeScreen
+import app.baniforall.ui.reader.AngScreen
 import app.baniforall.ui.reader.BaniReaderScreen
 import app.baniforall.ui.reader.ShabadScreen
 import app.baniforall.ui.search.SearchScreen
@@ -35,9 +36,8 @@ fun BaniNavHost() {
         // long, slow fades that leave the old screen catching taps.
         transitionSpec = { forwardTransition() },
         popTransitionSpec = { backTransition() },
-        predictivePopTransitionSpec = { swipeEdge ->
-            predictiveBackTransition(swipeEdge, darkTheme)
-        },
+        // Same motion whichever edge the swipe starts from, so the edge is unused.
+        predictivePopTransitionSpec = { predictiveBackTransition(darkTheme) },
         entryProvider = entryProvider {
             entry<HomeRoute> {
                 HomeScreen(
@@ -53,6 +53,14 @@ fun BaniNavHost() {
                 SearchScreen(
                     onBack = { backStack.removeLastOrNull() },
                     onOpenShabad = { shabadId, lineId -> backStack.add(ShabadRoute(shabadId, lineId)) },
+                    onOpenAng = { sourceId, ang -> backStack.add(AngRoute(sourceId, ang)) },
+                )
+            }
+            entry<AngRoute> { route ->
+                AngScreen(
+                    sourceId = route.sourceId,
+                    startAng = route.ang,
+                    onBack = { backStack.removeLastOrNull() },
                 )
             }
             entry<BaniRoute> { route ->

@@ -75,9 +75,11 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   AMOLED black (dark mode only; sets the `background` and `surface` roles to
   black, and `surfaceContainerHigh`, used by the home cards, to the darker
   `surfaceContainerLow`, the settings panel's tone).
-- Predictive back (`ui/navigation/Transitions.kt`): the current page slides out
-  through the edge the swipe started from, and the previous page slides in from the
-  opposite side (parallax), linear, `SPEED = 2`. Navigation 3 scrubs one timeline
+- Predictive back (`ui/navigation/Transitions.kt`): the current page always
+  slides out to the right, whichever edge the swipe starts from (as Google's and
+  Samsung's apps do; the owner first asked for "out through the swiped edge",
+  then changed it), and the previous page slides in from the left (parallax),
+  linear, `SPEED = 2`. Navigation 3 scrubs one timeline
   with gesture progress. Keep transitions short: a leaving screen catches taps
   while it animates.
 
@@ -88,13 +90,31 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   IDs; lines missing after a data update are skipped. Search reopens in the
   last-used input mode (Gurmukhi keypad or English), saved in settings
   (`search_mode`); the input isn't drawn until it's loaded, to avoid a flip.
+- Search ranking (owner's choice): scripture by scripture in `sources.ord`
+  order (SGGS first); within each, lines that start with the letters, then
+  other matches, each by `l.ord` (= Ang order in SGGS). Cap stays 100: the
+  owner says nobody scrolls far. Filter pills (All + each source, not saved,
+  reset by switching input mode) narrow letter results only, never Recent.
+- Ang search: digits only (0-9 or ੦-੯), no 3-letter minimum, exact match,
+  SGGS and Dasam Granth only (`ANG_SOURCES`; Ganj Nama's pages 1-10 left out).
+  Digits mixed with letters aren't searched. Pills hide while digits are typed.
+  An Ang opens as a whole page (`AngRoute`/`AngScreen`) with Previous/Next at
+  the bottom that turn the page in place (Back returns to search). Only Ang
+  pages get Previous/Next. Angs are never recorded in Recent. No index on
+  `lines.page`; queries scan, ~20 ms.
+- Search keyboard: hides on any user scroll of the list (or the keypad's hide
+  key) and stays hidden (saved across a trip to a shabad) until the field is
+  tapped, the mode is switched or the query cleared.
+- Gurmukhi keypad (owner picked "design A" of 3): two vargs side by side per
+  row (4 letter rows), a quieter Gurmukhi digit row on top, and hide + delete
+  keys beside ਯਰਲਵੜ. Rounded-square keys, panel with rounded top corners.
 
 ## Gotchas
 
 - compileSdk is 37.2 (newer Compose needs 37.1+). targetSdk 37.
 - Navigation 3: `rememberSaveableStateHolderNavEntryDecorator` lives in
   `androidx.navigation3.runtime`. The swipe edge in `predictivePopTransitionSpec`
-  is 0 = left, 1 = right.
+  is 0 = left, 1 = right (currently unused).
 - **Release signing:** the key is `~/keys/bani-for-all.jks` (alias `bani-for-all`),
   with credentials in `~/.gradle/gradle.properties` (`baniforall.*`). Neither is
   ever committed. Without them, release builds fall back to the debug key. Every

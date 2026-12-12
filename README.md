@@ -15,9 +15,9 @@ Sohila Sahib and more) in one tap.
 - **Fully offline.** The app has no internet permission at all, and the build
   fails if one ever sneaks in (see `app/build.gradle.kts`).
 - **First-letter search** with an on-screen Gurmukhi keypad (ੳ ਅ ੲ ਸ ਹ …), or
-  in English letters: type the first English letter of each word, e.g. `snkp` for
-  ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ. One English letter covers every Gurmukhi letter it can
-  stand for (`k` = ਕ or ਖ); see [`docs/english-search-mapping.txt`](docs/english-search-mapping.txt).
+  in English letters: type the first English letter of each word, e.g. `ncr` for
+  ਨਹੀ ਛੋਡਉ ਰੇ ਬਾਬਾ. One English letter covers every Gurmukhi letter it can
+  stand for (here `c` = ਚ or ਛ); see [`docs/english-search-mapping.txt`](docs/english-search-mapping.txt).
 - **Daily banis** in reading order: Japji Sahib, Jaap Sahib, Tav Prasad Savaiye,
   Benti Chaupai Sahib, Anand Sahib, Rehras Sahib, Sohila Sahib, plus Aarti, Asa
   Ki Vaar, Salok Mehla 9, Shabad Hazare, Sukhmani Sahib and Ardaas. Where banis

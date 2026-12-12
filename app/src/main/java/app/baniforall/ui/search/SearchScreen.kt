@@ -1,6 +1,24 @@
 package app.baniforall.ui.search
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.material3.FilterChip
+import app.baniforall.data.db.AngHit
+import app.baniforall.data.db.SourceEntity
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import app.baniforall.ui.components.historyRepository
 import app.baniforall.ui.components.settingsRepository
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -13,7 +31,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -37,6 +54,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -54,7 +72,11 @@ import app.baniforall.ui.theme.GurmukhiSmallStyle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SearchScreen(onBack: () -> Unit, onOpenShabad: (shabadId: String, lineId: String) -> Unit) {
+fun SearchScreen(
+    onBack: () -> Unit,
+    onOpenShabad: (shabadId: String, lineId: String) -> Unit,
+    onOpenAng: (sourceId: String, ang: Int) -> Unit,
+) {
     val repo = repository()
     val history = historyRepository()
     val settingsRepo = settingsRepository()
@@ -63,7 +85,27 @@ fun SearchScreen(onBack: () -> Unit, onOpenShabad: (shabadId: String, lineId: St
     val mode by vm.mode.collectAsStateWithLifecycle()
     val results by vm.results.collectAsStateWithLifecycle()
     val recent by vm.recent.collectAsStateWithLifecycle()
+    val sources by vm.sources.collectAsStateWithLifecycle()
+    val sourceFilter by vm.sourceFilter.collectAsStateWithLifecycle()
     val settings by readerSettings()
+
+    // Whether the keyboard (the system one in English, the keypad in Gurmukhi)
+    // is up. It opens with the screen, closes when the user scrolls the list
+    // (or taps the keypad's hide key), and stays closed, even after a trip to a shabad and back, until the search
+    // field is tapped, the input mode is switched or the query is cleared.
+    var showKeyboard by rememberSaveable { mutableStateOf(true) }
+    val focusManager = LocalFocusManager.current
+    LaunchedEffect(showKeyboard) {
+        if (!showKeyboard) focusManager.clearFocus() // closes the system keyboard
+    }
+    val hideKeyboardOnScroll = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (source == NestedScrollSource.UserInput) showKeyboard = false
+                return Offset.Zero // only watching, the list still scrolls
+            }
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -86,14 +128,29 @@ fun SearchScreen(onBack: () -> Unit, onOpenShabad: (shabadId: String, lineId: St
                 .padding(top = innerPadding.calculateTopPadding())
                 .imePadding(), // leave room for the system keyboard
         ) {
-            ModeSelector(currentMode, vm::setMode)
-
-            when (currentMode) {
-                InputMode.Gurmukhi -> GurmukhiQueryField(query, onClear = vm::clear)
-                InputMode.Latin -> LatinQueryField(query, onChange = vm::setQuery, onClear = vm::clear)
+            ModeSelector(currentMode) { m ->
+                if (m != currentMode) showKeyboard = true
+                vm.setMode(m)
             }
 
+            val showKeyboardNow = { showKeyboard = true }
+            val clear = { vm.clear(); showKeyboard = true }
+            when (currentMode) {
+                InputMode.Gurmukhi -> GurmukhiQueryField(query, onTap = showKeyboardNow, onClear = clear)
+                InputMode.Latin -> LatinQueryField(
+                    query,
+                    showKeyboard = showKeyboard,
+                    onTap = showKeyboardNow,
+                    onChange = vm::setQuery,
+                    onClear = clear,
+                )
+            }
+            // Filters letter results only: Recent always shows everything, and an
+            // Ang search (digits) always shows both scriptures, so it's hidden then.
+            if (!hasDigits(query)) SourceFilter(sources, sourceFilter, vm::setSourceFilter)
+
             // Opening a shabad, from results or history, also records it in history.
+            // Opening an Ang doesn't.
             val open = { hit: SearchHit ->
                 hit.shabadId?.let { shabadId ->
                     vm.opened(hit)
@@ -101,21 +158,23 @@ fun SearchScreen(onBack: () -> Unit, onOpenShabad: (shabadId: String, lineId: St
                 }
                 Unit
             }
-            Box(Modifier.weight(1f)) {
+            Box(Modifier.weight(1f).nestedScroll(hideKeyboardOnScroll)) {
                 // History shows only while the search box is empty; the first
                 // letter typed replaces it with results.
                 if (query.isEmpty()) {
                     recent?.let { RecentList(it, settings ?: ReaderSettings(), open, vm::clearHistory) }
                 } else {
-                    ResultsList(query, results, settings ?: ReaderSettings(), open)
+                    val filterName = sources.firstOrNull { it.id == sourceFilter }?.nameLatn
+                    ResultsList(results, filterName, settings ?: ReaderSettings(), open, onOpenAng)
                 }
             }
 
-            if (currentMode == InputMode.Gurmukhi) {
+            if (currentMode == InputMode.Gurmukhi && showKeyboard) {
                 GurmukhiKeypad(
                     onLetter = vm::type,
                     onBackspace = vm::backspace,
-                    modifier = Modifier.fillMaxWidth().navigationBarsPadding(),
+                    onHide = { showKeyboard = false },
+                    modifier = Modifier.fillMaxWidth(), // it pads for the navigation bar itself
                 )
             }
         }
@@ -137,29 +196,56 @@ private fun ModeSelector(mode: InputMode, onSelect: (InputMode) -> Unit) {
     }
 }
 
+/** Calls [onTap] whenever the text field using this interaction source is tapped. */
+@Composable
+private fun rememberTapSource(onTap: () -> Unit): MutableInteractionSource {
+    val source = remember { MutableInteractionSource() }
+    val currentOnTap by rememberUpdatedState(onTap)
+    LaunchedEffect(source) {
+        source.interactions.collect { if (it is PressInteraction.Release) currentOnTap() }
+    }
+    return source
+}
+
 /** Shows the letters typed on the keypad. Read-only, so the system keyboard stays hidden. */
 @Composable
-private fun GurmukhiQueryField(query: String, onClear: () -> Unit) {
+private fun GurmukhiQueryField(query: String, onTap: () -> Unit, onClear: () -> Unit) {
     OutlinedTextField(
         value = query,
         onValueChange = {},
         readOnly = true,
+        interactionSource = rememberTapSource(onTap), // a tap brings the keypad back
         textStyle = GurmukhiSmallStyle,
         placeholder = { Text("First letter of each word") },
         trailingIcon = { ClearButton(query, onClear) },
         singleLine = true,
-        modifier = Modifier.fillMaxWidth().padding(16.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
     )
 }
 
 @Composable
-private fun LatinQueryField(query: String, onChange: (String) -> Unit, onClear: () -> Unit) {
+private fun LatinQueryField(
+    query: String,
+    showKeyboard: Boolean,
+    onTap: () -> Unit,
+    onChange: (String) -> Unit,
+    onClear: () -> Unit,
+) {
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() } // open the keyboard straight away
+    val keyboard = LocalSoftwareKeyboardController.current
+    // Opens the keyboard when the screen opens, and again when the field is
+    // tapped or cleared after a scroll closed it.
+    LaunchedEffect(showKeyboard) {
+        if (showKeyboard) {
+            focus.requestFocus()
+            keyboard?.show()
+        }
+    }
     OutlinedTextField(
         value = query,
         onValueChange = onChange,
-        placeholder = { Text("First letters, e.g. snkp") },
+        interactionSource = rememberTapSource(onTap),
+        placeholder = { Text("First letters, e.g. ncr") },
         trailingIcon = { ClearButton(query, onClear) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(
@@ -167,8 +253,32 @@ private fun LatinQueryField(query: String, onChange: (String) -> Unit, onClear: 
             autoCorrectEnabled = false,
             imeAction = ImeAction.Search,
         ),
-        modifier = Modifier.fillMaxWidth().padding(16.dp).focusRequester(focus),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)
+            .focusRequester(focus),
     )
+}
+
+/** A row of pills, "All" then each scripture, that limits results to one scripture. */
+@Composable
+private fun SourceFilter(sources: List<SourceEntity>, selected: String?, onSelect: (String?) -> Unit) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+    ) {
+        item(key = "all") {
+            FilterChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text("All") })
+        }
+        items(sources, key = { it.id }) { src ->
+            FilterChip(
+                selected = selected == src.id,
+                onClick = { onSelect(src.id) },
+                label = { Text(src.nameLatn) },
+            )
+        }
+    }
 }
 
 @Composable
@@ -180,15 +290,23 @@ private fun ClearButton(query: String, onClear: () -> Unit) {
 
 @Composable
 private fun ResultsList(
-    query: String,
-    results: List<SearchHit>,
+    result: SearchResult,
+    filterName: String?, // the scripture letter results are limited to, if any
     settings: ReaderSettings,
     onOpen: (SearchHit) -> Unit,
+    onOpenAng: (sourceId: String, ang: Int) -> Unit,
 ) {
-    val message = when {
-        query.length < MIN_QUERY_LENGTH -> "Type at least $MIN_QUERY_LENGTH letters"
-        results.isEmpty() -> "No matches"
-        else -> null
+    val message = when (result) {
+        // Shows for a moment, while the search waits for typing to pause.
+        SearchResult.Empty -> return
+        SearchResult.TooShort -> "Type at least $MIN_QUERY_LENGTH letters, or an Ang number"
+        SearchResult.Mixed -> "Type letters or an Ang number, not both"
+        is SearchResult.Lines -> when {
+            result.hits.isNotEmpty() -> null
+            filterName != null -> "No matches in $filterName"
+            else -> "No matches"
+        }
+        is SearchResult.Angs -> if (result.hits.isEmpty()) "No such Ang" else null
     }
     if (message != null) {
         Text(
@@ -199,9 +317,54 @@ private fun ResultsList(
         return
     }
     LazyColumn {
-        items(results, key = { it.id }) { hit ->
-            HitRow(hit, settings, onOpen)
-            HorizontalDivider()
+        when (result) {
+            is SearchResult.Lines -> items(result.hits, key = { it.id }) { hit ->
+                HitRow(hit, settings, onOpen, sizeFactor = RESULT_SIZE)
+                HorizontalDivider()
+            }
+            is SearchResult.Angs -> items(result.hits, key = { it.sourceId }) { hit ->
+                AngRow(hit, settings) { onOpenAng(hit.sourceId, hit.ang) }
+                HorizontalDivider()
+            }
+            else -> {}
+        }
+    }
+}
+
+/**
+ * An Ang search result: the scripture and Ang as the heading, with the Ang's
+ * first line under it as a preview. Opens the whole Ang.
+ */
+@Composable
+private fun AngRow(hit: AngHit, settings: ReaderSettings, onOpen: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onOpen)
+            .padding(start = 16.dp, top = 12.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            Icons.Outlined.AutoStories,
+            contentDescription = null, // the heading says what it is
+            tint = MaterialTheme.colorScheme.primary,
+        )
+        Column(Modifier.weight(1f)) {
+            Text(
+                "${hit.sourceNameLatn} · Ang ${hit.ang}",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+            GurbaniLine(
+                gurmukhi = hit.firstLine,
+                translit = hit.firstLineTranslit,
+                size = settings.gurmukhiSize * RECENT_SIZE,
+                vishraamColors = settings.vishraamColors,
+                fontWeight = settings.fontWeight,
+                lineSpacing = settings.lineSpacing,
+                centered = false,
+            )
         }
     }
 }
@@ -238,22 +401,36 @@ private fun RecentList(
             }
         }
         items(recent, key = { it.id }) { hit ->
-            HitRow(hit, settings, onOpen, leadingIcon = Icons.Outlined.History)
+            HitRow(
+                hit,
+                settings,
+                onOpen,
+                sizeFactor = RECENT_SIZE,
+                showSource = false,
+                leadingIcon = Icons.Outlined.History,
+            )
             HorizontalDivider()
         }
     }
 }
 
+// Gurmukhi text size in search, as a fraction of the reader's size setting.
+// Results are a list to scan, so they are smaller than the reader; Recent is
+// smaller still, a compact list of reminders.
+private const val RESULT_SIZE = 0.65f
+private const val RECENT_SIZE = 0.5f
+
 /**
- * One search result: the matched line, then its source and Ang. Results are a
- * list to scan, so the text is slightly smaller than the reader and left-aligned.
- * History rows add a clock icon on the left.
+ * One search result: the matched line, left-aligned, then (if [showSource]) its
+ * source and Ang. History rows drop the source and add a clock icon on the left.
  */
 @Composable
 private fun HitRow(
     hit: SearchHit,
     settings: ReaderSettings,
     onOpen: (SearchHit) -> Unit,
+    sizeFactor: Float,
+    showSource: Boolean = true,
     leadingIcon: ImageVector? = null,
 ) {
     Row(
@@ -275,18 +452,20 @@ private fun HitRow(
             GurbaniLine(
                 gurmukhi = hit.gurmukhi,
                 translit = hit.translit,
-                size = settings.gurmukhiSize * 0.75f,
+                size = settings.gurmukhiSize * sizeFactor,
                 vishraamColors = settings.vishraamColors,
                 fontWeight = settings.fontWeight,
                 lineSpacing = settings.lineSpacing,
                 centered = false,
             )
-            Text(
-                text = listOfNotNull(hit.sourceNameLatn, hit.page?.let { "Ang $it" }).joinToString(" · "),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
+            if (showSource) {
+                Text(
+                    text = listOfNotNull(hit.sourceNameLatn, hit.page?.let { "Ang $it" }).joinToString(" · "),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
         }
     }
 }

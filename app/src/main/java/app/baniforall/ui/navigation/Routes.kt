@@ -18,5 +18,9 @@ data object SettingsRoute : NavKey
 @Serializable
 data class BaniRoute(val baniId: String) : NavKey
 
+/** One Ang (page) of a source, e.g. ("SGGS", 1). Previous/Next move within the screen. */
+@Serializable
+data class AngRoute(val sourceId: String, val ang: Int) : NavKey
+
 @Serializable
 data class ShabadRoute(val shabadId: String, val highlightLineId: String? = null) : NavKey

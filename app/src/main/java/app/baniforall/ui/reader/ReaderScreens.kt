@@ -1,6 +1,19 @@
 package app.baniforall.ui.reader
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -70,9 +83,83 @@ fun ShabadScreen(shabadId: String, highlightLineId: String?, onBack: () -> Unit)
     ReaderContentScreen(state, highlightLineId, onBack)
 }
 
+/**
+ * Reads one Ang (page) of a source, from the top of the page, so it can start
+ * partway through a shabad. Previous/Next buttons at the end turn the page in
+ * place, so Back still returns straight to search.
+ */
+@Composable
+fun AngScreen(sourceId: String, startAng: Int, onBack: () -> Unit) {
+    val repo = repository()
+    var ang by rememberSaveable { mutableIntStateOf(startAng) }
+    val lastAng by produceState<Int?>(null, sourceId) { value = repo.lastAng(sourceId) }
+    // One ViewModel per Ang visited (key), each loading its page once. `page` is
+    // a copy, so a later page turn can't change which page this one loads.
+    val page = ang
+    val vm = viewModel(key = "ang-$sourceId-$page") {
+        ReaderViewModel {
+            val lines = repo.angLines(sourceId, page)
+            if (lines.isEmpty()) return@ReaderViewModel null
+            ReaderContent(
+                titleGuru = null,
+                titleLatn = repo.sourceName(sourceId),
+                lines = lines,
+                subtitle = "Ang $page",
+            )
+        }
+    }
+    val state by vm.state.collectAsStateWithLifecycle()
+    // key(ang): a new page starts fresh, scrolled to the top with the title bar showing.
+    key(ang) {
+        ReaderContentScreen(state, highlightLineId = null, onBack = onBack) {
+            AngPager(
+                ang = ang,
+                lastAng = lastAng,
+                onPrevious = { ang -= 1 },
+                onNext = { ang += 1 },
+            )
+        }
+    }
+}
+
+/** Previous and Next Ang buttons, shown after the last line of an Ang. */
+@Composable
+private fun AngPager(ang: Int, lastAng: Int?, onPrevious: () -> Unit, onNext: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (ang > 1) {
+            FilledTonalButton(onClick = onPrevious, modifier = Modifier.weight(1f)) {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null)
+                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                Text("Ang ${ang - 1}")
+            }
+        } else {
+            Spacer(Modifier.weight(1f))
+        }
+        // Hidden on the last Ang, and until the last Ang is known.
+        if (lastAng != null && ang < lastAng) {
+            FilledTonalButton(onClick = onNext, modifier = Modifier.weight(1f)) {
+                Text("Ang ${ang + 1}")
+                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+            }
+        } else {
+            Spacer(Modifier.weight(1f))
+        }
+    }
+}
+
+/** The reader. [footer], if given, shows after the last line (Ang pages' Previous/Next). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ReaderContentScreen(state: ReaderState, highlightLineId: String?, onBack: () -> Unit) {
+private fun ReaderContentScreen(
+    state: ReaderState,
+    highlightLineId: String?,
+    onBack: () -> Unit,
+    footer: (@Composable () -> Unit)? = null,
+) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val listState = rememberLazyListState()
     val settings by readerSettings()
@@ -101,7 +188,7 @@ private fun ReaderContentScreen(state: ReaderState, highlightLineId: String?, on
                                 Text(it, style = MaterialTheme.typography.labelMedium)
                             }
                         }
-                        // A shabad: its source, with the Ang underneath (as in search results).
+                        // A shabad or an Ang: its source, with the Ang underneath.
                         content?.titleLatn != null -> Column {
                             Text(content.titleLatn)
                             content.subtitle?.let {
@@ -155,6 +242,7 @@ private fun ReaderContentScreen(state: ReaderState, highlightLineId: String?, on
                         highlighted = line.id == highlightLineId,
                     )
                 }
+                if (footer != null) item(key = "footer") { footer() }
             }
         }
     }

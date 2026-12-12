@@ -43,9 +43,10 @@ fun backTransition(): ContentTransform =
 
 // --- Predictive back --------------------------------------------------------
 //
-// The current page slides out through the edge the swipe started from, while
-// the page beneath slides in from the opposite side (a quarter-screen of
-// "parallax") and brightens as it's uncovered. No shrinking.
+// The current page always slides out to the right, whichever edge the swipe
+// started from (as in Google's and Samsung's apps), while the page beneath
+// slides in from the left (a quarter-screen of "parallax") and brightens as
+// it's uncovered. No shrinking.
 //
 // Navigation 3 scrubs this animation with the gesture: finger progress p (0 at
 // the edge, 1 across the whole screen) shows the animation at time
@@ -57,15 +58,8 @@ private const val PB_DURATION = 250
 /** How many times faster than the gesture the page slides. */
 private const val SPEED = 2
 
-/**
- * @param swipeEdge which screen edge the swipe started from (0 = left, 1 = right).
- * @param darkTheme how strongly to dim the revealed page while it's covered.
- */
-fun predictiveBackTransition(swipeEdge: Int, darkTheme: Boolean): ContentTransform {
-    // The current page leaves through the edge the swipe started from, and the
-    // page beneath slides in from the opposite side. Left-edge swipe: current
-    // page moves left, the revealed page comes in from the right.
-    val direction = if (swipeEdge == 1) 1 else -1
+/** @param darkTheme how strongly to dim the revealed page while it's covered. */
+fun predictiveBackTransition(darkTheme: Boolean): ContentTransform {
     val dimAlpha = if (darkTheme) 0.4f else 0.7f
 
     // Speed: the current page travels SPEED screen-widths over the full gesture,
@@ -75,10 +69,10 @@ fun predictiveBackTransition(swipeEdge: Int, darkTheme: Boolean): ContentTransfo
     val revealed = PB_DURATION / SPEED
 
     val enter =
-        slideInHorizontally(tween(revealed, easing = LinearEasing)) { width -> -direction * width / 4 } +
+        slideInHorizontally(tween(revealed, easing = LinearEasing)) { width -> -width / 4 } +
             fadeIn(tween(revealed, easing = LinearEasing), initialAlpha = dimAlpha)
     val exit =
-        slideOutHorizontally(tween(PB_DURATION, easing = LinearEasing)) { width -> direction * width * SPEED }
+        slideOutHorizontally(tween(PB_DURATION, easing = LinearEasing)) { width -> width * SPEED }
 
     return enter.togetherWith(exit).apply {
         // Keep the page being dismissed above the one it reveals.
