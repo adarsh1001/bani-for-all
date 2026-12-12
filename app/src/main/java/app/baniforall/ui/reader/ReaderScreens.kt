@@ -221,28 +221,39 @@ private fun ReaderContentScreen(
             state == ReaderState.NotFound -> Box(Modifier.fillMaxSize().padding(innerPadding), Alignment.Center) {
                 Text("Not found")
             }
-            state is ReaderState.Loaded -> LazyColumn(
-                state = listState,
-                contentPadding = PaddingValues(
-                    top = innerPadding.calculateTopPadding(),
-                    bottom = innerPadding.calculateBottomPadding(),
-                ),
-            ) {
-                // LazyColumn only composes the rows on screen, so even Sukhmani
-                // Sahib (2,000+ lines) scrolls smoothly.
-                // The key includes the position because a bani can repeat a line.
-                itemsIndexed(state.content.lines, key = { index, line -> "$index-${line.id}" }) { _, line ->
-                    GurbaniLine(
-                        gurmukhi = line.gurmukhi,
-                        translit = line.translit,
-                        size = current.gurmukhiSize,
-                        vishraamColors = current.vishraamColors,
-                        fontWeight = current.fontWeight,
-                        lineSpacing = current.lineSpacing,
-                        highlighted = line.id == highlightLineId,
-                    )
+            state is ReaderState.Loaded -> Box(Modifier.fillMaxSize()) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        top = innerPadding.calculateTopPadding(),
+                        bottom = innerPadding.calculateBottomPadding(),
+                    ),
+                ) {
+                    // LazyColumn only composes the rows on screen, so even Sukhmani
+                    // Sahib (2,000+ lines) scrolls smoothly.
+                    // The key includes the position because a bani can repeat a line.
+                    itemsIndexed(state.content.lines, key = { index, line -> "$index-${line.id}" }) { _, line ->
+                        GurbaniLine(
+                            gurmukhi = line.gurmukhi,
+                            translit = line.translit,
+                            size = current.gurmukhiSize,
+                            vishraamColors = current.vishraamColors,
+                            fontWeight = current.fontWeight,
+                            lineSpacing = current.lineSpacing,
+                            highlighted = line.id == highlightLineId,
+                        )
+                    }
+                    if (footer != null) item(key = "footer") { footer() }
                 }
-                if (footer != null) item(key = "footer") { footer() }
+                // Over the list, between the top bar and the navigation bar.
+                ReaderScrollbar(
+                    listState,
+                    Modifier.fillMaxSize().padding(
+                        top = innerPadding.calculateTopPadding(),
+                        bottom = innerPadding.calculateBottomPadding(),
+                    ),
+                )
             }
         }
     }

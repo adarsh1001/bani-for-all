@@ -92,6 +92,16 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     `BuildConfig.SHABAD_OS_*`). Links open in the browser (no network
     permission needed). GitHub mark from Octicons (MIT); no Shabad OS logo (its
     license is unknown: ask them before using it).
+- Reader scroll handle (`ui/reader/ReaderScrollbar.kt`; owner picked mockup
+  3a **without** a bubble: no Ang, line preview or percent, all considered
+  and rejected). A pill at the right edge over the list, no track: 6x56dp
+  onSurfaceVariant while scrolling, 10x64dp primary while held; 32dp-wide
+  touch area. Shows only on the person's own scrolling (not the jump to a
+  search result), hides 1.5 s after it stops, never while held, and can't be
+  grabbed while hidden. Excluded from the back gesture while showing. Track =
+  the whole text (bottom = last line); position is estimated from the average
+  height of the lines on screen, with exact ends. All readers (banis,
+  shabads, Ang pages); hidden when the text fits on one screen.
 - Predictive back (`ui/navigation/Transitions.kt`): the current page always
   slides out to the right, whichever edge the swipe starts from (as Google's and
   Samsung's apps do; the owner first asked for "out through the swiped edge",
