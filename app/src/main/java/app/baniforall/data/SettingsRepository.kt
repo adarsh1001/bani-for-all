@@ -46,6 +46,12 @@ data class ReaderSettings(
  */
 enum class TextColor { STANDARD, SOFT, TINTED }
 
+/**
+ * Text size for every screen except the reader (home, search, settings): each
+ * text keeps its own size, multiplied by [scale]. The reader has its own size.
+ */
+enum class AppTextSize(val scale: Float) { DEFAULT(1f), LARGE(1.5f), LARGEST(2f) }
+
 /** Light or dark colors. AUTO follows the phone's dark theme setting. */
 enum class ThemeMode { AUTO, LIGHT, DARK }
 
@@ -63,6 +69,7 @@ class SettingsRepository(private val context: Context) {
         val searchMode = stringPreferencesKey("search_mode")
         val themeMode = stringPreferencesKey("theme_mode")
         val textColor = stringPreferencesKey("text_color")
+        val appTextSize = stringPreferencesKey("app_text_size")
     }
 
     /** Emits the current settings, then again whenever they change. */
@@ -80,6 +87,15 @@ class SettingsRepository(private val context: Context) {
     /** Light, dark or the phone's setting (the default). */
     val themeMode: Flow<ThemeMode> = context.dataStore.data.map { prefs ->
         prefs[Keys.themeMode]?.let { saved -> ThemeMode.entries.firstOrNull { it.name == saved } } ?: ThemeMode.AUTO
+    }
+
+    /** Text size outside the reader. */
+    val appTextSize: Flow<AppTextSize> = context.dataStore.data.map { prefs ->
+        prefs[Keys.appTextSize]?.let { saved -> AppTextSize.entries.firstOrNull { it.name == saved } } ?: AppTextSize.DEFAULT
+    }
+
+    suspend fun setAppTextSize(size: AppTextSize) {
+        context.dataStore.edit { it[Keys.appTextSize] = size.name }
     }
 
     suspend fun setThemeMode(mode: ThemeMode) {

@@ -6,6 +6,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import app.baniforall.ui.components.AppTextScale
 import app.baniforall.ui.home.HomeScreen
 import app.baniforall.ui.reader.AngScreen
 import app.baniforall.ui.reader.BaniReaderScreen
@@ -21,9 +22,12 @@ import app.baniforall.ui.settings.SettingsScreen
  *
  * @param darkTheme whether the app is showing dark colors (the theme setting,
  *   which may differ from the phone's).
+ * @param appTextScale the app text size (Settings > Appearance): scales the text
+ *   of every screen except the readers (banis, shabads, Angs), which have
+ *   their own text settings.
  */
 @Composable
-fun BaniNavHost(darkTheme: Boolean) {
+fun BaniNavHost(darkTheme: Boolean, appTextScale: Float) {
     val backStack = rememberNavBackStack(HomeRoute)
 
     NavDisplay(
@@ -42,33 +46,46 @@ fun BaniNavHost(darkTheme: Boolean) {
         // Same motion whichever edge the swipe starts from, so the edge is unused.
         predictivePopTransitionSpec = { predictiveBackTransition(darkTheme) },
         entryProvider = entryProvider {
+            // Every screen but the readers follows the app text size.
             entry<HomeRoute> {
-                HomeScreen(
-                    onOpenBani = { backStack.add(BaniRoute(it)) },
-                    onOpenSearch = { backStack.add(SearchRoute) },
-                    onOpenSettings = { backStack.add(SettingsRoute) },
-                )
+                AppTextScale(appTextScale) {
+                    HomeScreen(
+                        onOpenBani = { backStack.add(BaniRoute(it)) },
+                        onOpenSearch = { backStack.add(SearchRoute) },
+                        onOpenSettings = { backStack.add(SettingsRoute) },
+                    )
+                }
             }
             entry<SettingsRoute> {
-                SettingsScreen(
-                    onBack = { backStack.removeLastOrNull() },
-                    onOpenAppearance = { backStack.add(AppearanceRoute) },
-                    onOpenAbout = { backStack.add(AboutRoute) },
-                )
+                AppTextScale(appTextScale) {
+                    SettingsScreen(
+                        onBack = { backStack.removeLastOrNull() },
+                        onOpenAppearance = { backStack.add(AppearanceRoute) },
+                        onOpenAbout = { backStack.add(AboutRoute) },
+                    )
+                }
             }
             entry<AppearanceRoute> {
-                AppearanceScreen(onBack = { backStack.removeLastOrNull() })
+                AppTextScale(appTextScale) {
+                    AppearanceScreen(onBack = { backStack.removeLastOrNull() })
+                }
             }
             entry<AboutRoute> {
-                AboutScreen(onBack = { backStack.removeLastOrNull() })
+                AppTextScale(appTextScale) {
+                    AboutScreen(onBack = { backStack.removeLastOrNull() })
+                }
             }
             entry<SearchRoute> {
-                SearchScreen(
-                    onBack = { backStack.removeLastOrNull() },
-                    onOpenShabad = { shabadId, lineId -> backStack.add(ShabadRoute(shabadId, lineId)) },
-                    onOpenAng = { sourceId, ang -> backStack.add(AngRoute(sourceId, ang)) },
-                )
+                AppTextScale(appTextScale) {
+                    SearchScreen(
+                        onBack = { backStack.removeLastOrNull() },
+                        onOpenShabad = { shabadId, lineId -> backStack.add(ShabadRoute(shabadId, lineId)) },
+                        onOpenAng = { sourceId, ang -> backStack.add(AngRoute(sourceId, ang)) },
+                    )
+                }
             }
+            // The readers (Ang, bani, shabad) are left at 1x: their text follows
+            // the reader's own settings (Aa) only.
             entry<AngRoute> { route ->
                 AngScreen(
                     sourceId = route.sourceId,

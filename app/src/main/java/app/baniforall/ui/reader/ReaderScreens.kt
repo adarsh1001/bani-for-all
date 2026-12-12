@@ -44,8 +44,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.baniforall.data.TextColor
 import app.baniforall.ui.components.GurbaniLine
 import app.baniforall.ui.components.ReaderSettingsSheet
+import app.baniforall.ui.components.color
 import app.baniforall.ui.components.readerSettings
 import app.baniforall.ui.components.repository
 import app.baniforall.ui.theme.GurmukhiSmallStyle
@@ -207,6 +209,15 @@ private fun ReaderContentScreen(
                     IconButton(onClick = { showSettings = true }) {
                         Icon(Icons.Default.TextFields, contentDescription = "Text settings")
                     }
+                },
+                // The title, back arrow and Aa icon follow the text color setting,
+                // so the whole page reads in one color.
+                colors = (settings?.textColor ?: TextColor.STANDARD).color().let { c ->
+                    TopAppBarDefaults.topAppBarColors(
+                        titleContentColor = c,
+                        navigationIconContentColor = c,
+                        actionIconContentColor = c,
+                    )
                 },
                 scrollBehavior = scrollBehavior,
             )

@@ -81,7 +81,10 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   role, so it has light and dark versions and follows the wallpaper; never
   hardcode colors. 3 cards showing ੳਅੲ in that color on the page background,
   radio + name under each, and a caption for the selected one. Applies to the
-  reader and search results (`TextColor`, `text_color` setting). Tinted shares
+  reader only (gurbani plus its top bar: title, back arrow, Aa icon), never
+  search results or Recent (owner: the setting is confined to the reader,
+  though search does follow size, thickness and spacing) (`TextColor`,
+  `text_color` setting). Tinted shares
   its hue with the heavy-vishraam color (`primary`); the owner accepted that.
   The page background is `colorScheme.background` in both modes (light is a
   tinted near-white, not #FFFFFF).
@@ -95,6 +98,16 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     disabled in Light, choice kept; sets the `background` and `surface` roles
     to black, and `surfaceContainerHigh`, used by the home cards, to the darker
     `surfaceContainerLow`, the settings panel's tone).
+  - Text size (app readability, owner's design): 1× (default, exactly as
+    before), 1.5×, 2×, a segmented row at the end of Appearance (`AppTextSize`,
+    `app_text_size`). Multiplies every text size proportionally on every
+    screen **except the readers** (home, search incl. results/Recent/pills/
+    buttons, Settings, Appearance, About), via a scaled `LocalDensity`
+    (`ui/components/AppTextScale.kt`, applied per entry in `BaniNavHost`).
+    The Gurmukhi keypad opts out (`WithoutAppTextScale`): no keyboard changes,
+    ever. Any box holding text must grow with it: top bars use
+    `appTextGrowth()`, no fixed heights around text. Stacks on Android's own
+    font size, which still applies everywhere, reader included.
   - About: app icon, name, version (`BuildConfig.VERSION_NAME`), "Works
     offline" and "No ads, no tracking" tags, an Open source card (MIT, link to
     the repo) and a Shabad OS card (all gurbani comes from their database, link
@@ -102,6 +115,16 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     `BuildConfig.SHABAD_OS_*`). Links open in the browser (no network
     permission needed). GitHub mark from Octicons (MIT); no Shabad OS logo (its
     license is unknown: ask them before using it).
+- One-handed page titles (home, Settings, Appearance; **not** About, not
+  search, not the readers), after Samsung's One UI, owner-approved mockup on
+  the keypad canvas: content starts 232/844 (27.5%) down the screen
+  (`HEADER_FRACTION` in `ui/components/BigTitle.kt`), and the title is large
+  (headlineMedium, SemiBold, `primary`) and centered horizontally and
+  vertically halfway between the very top of the screen and the top of the
+  first item (owner drew it: not centered in the header alone). It's the
+  first item of the scrolling content (`BigTitle`), since Material's large
+  top bar can't center it; scrolling moves it under the small top bar, where
+  `SmallTitle` (titleLarge, SemiBold, `primary`) fades in at the left.
 - Reader scroll handle (`ui/reader/ReaderScrollbar.kt`; owner picked mockup
   3a **without** a bubble: no Ang, line preview or percent, all considered
   and rejected). A pill at the right edge over the list, no track: 6x56dp
@@ -148,9 +171,11 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   42dp (20sp), 8dp between rows.
   Mockups of the 3 options vs the old keypad (private canvas):
   https://claude.ai/artifact/8dGF36Z1TD9qnDL8zDUfeK
-- Search text sizes (owner's choice), as fractions of the reader size:
-  results 0.65× with source · Ang underneath; Recent 0.5×, line only
-  (`RESULT_SIZE`, `RECENT_SIZE` in `SearchScreen.kt`). Recent rows have 8dp
+- Search text sizes (owner's choice), as fractions of the reader's
+  **default** size 36: results 0.65× with source · Ang underneath; Recent
+  0.5×, line only (`RESULT_SIZE`, `RECENT_SIZE` in `SearchScreen.kt`).
+  Search never follows the reader settings (owner: reader settings apply to
+  the reader only); it uses the defaults (`SEARCH_TEXT`). Recent rows have 8dp
   above and below the text (`RECENT_ROW_PADDING`); result rows keep 4dp.
 - English search example is `ncr` (ਨਹੀ ਛੋਡਉ ਰੇ ਬਾਬਾ; shows c = ਛ), in the
   search placeholder and `README.md`; keep them in sync. Not `snkp`: Sat Naam

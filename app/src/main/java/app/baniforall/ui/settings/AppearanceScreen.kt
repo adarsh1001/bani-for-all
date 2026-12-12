@@ -20,6 +20,9 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -38,17 +41,19 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.baniforall.data.AppTextSize
 import app.baniforall.data.ThemeMode
 import app.baniforall.ui.components.settingsRepository
 import kotlinx.coroutines.launch
 
-/** Theme (Auto, Light, Dark) and AMOLED black. */
+/** Theme (Auto, Light, Dark), AMOLED black and the app text size. */
 @Composable
 fun AppearanceScreen(onBack: () -> Unit) {
     val repo = settingsRepository()
     val scope = rememberCoroutineScope()
     val themeMode by repo.themeMode.collectAsStateWithLifecycle(initialValue = ThemeMode.AUTO)
     val amoledBlack by repo.amoledBlack.collectAsStateWithLifecycle(initialValue = false)
+    val appTextSize by repo.appTextSize.collectAsStateWithLifecycle(initialValue = AppTextSize.DEFAULT)
 
     SettingsScaffold("Appearance", onBack) {
         SectionLabel("Theme")
@@ -105,6 +110,34 @@ fun AppearanceScreen(onBack: () -> Unit) {
                 modifier = Modifier.padding(horizontal = 4.dp),
             )
         }
+
+        SectionLabel("Text size", Modifier.padding(top = 12.dp))
+        // The page itself follows the setting, so picking one shows it at once.
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            AppTextSize.entries.forEachIndexed { index, size ->
+                SegmentedButton(
+                    selected = size == appTextSize,
+                    onClick = { scope.launch { repo.setAppTextSize(size) } },
+                    shape = SegmentedButtonDefaults.itemShape(index, AppTextSize.entries.size),
+                    // No check mark: at 2x it would crowd the label.
+                    icon = {},
+                ) {
+                    Text(
+                        when (size) {
+                            AppTextSize.DEFAULT -> "1×"
+                            AppTextSize.LARGE -> "1.5×"
+                            AppTextSize.LARGEST -> "2×"
+                        }
+                    )
+                }
+            }
+        }
+        Text(
+            "Makes text bigger on the home, search and settings screens. Gurbani in the reader has its own size, in the reader’s Aa settings.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 4.dp),
+        )
     }
 }
 

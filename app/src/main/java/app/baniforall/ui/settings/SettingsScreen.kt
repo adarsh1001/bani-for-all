@@ -34,6 +34,12 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.TopAppBarDefaults
+import app.baniforall.ui.components.BigTitle
+import app.baniforall.ui.components.SmallTitle
+import app.baniforall.ui.components.appTextGrowth
+import app.baniforall.ui.components.rememberBigTitleState
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 
 /**
  * The settings menu: Appearance and About, each its own page. Reading settings
@@ -116,19 +122,35 @@ internal fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** The frame every settings page shares: a top bar with Back, then a scrolling column. */
+/**
+ * The frame every settings page shares: a top bar with Back, then a scrolling
+ * column. With [bigTitle] (Settings, Appearance) the page opens with its title
+ * large and centered above the content, for one-handed use (see BigTitle);
+ * without it (About) the title sits in the top bar as usual.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun SettingsScaffold(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+internal fun SettingsScaffold(
+    title: String,
+    onBack: () -> Unit,
+    bigTitle: Boolean = true,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val titleState = rememberBigTitleState()
+    val scrollBehavior = if (bigTitle) TopAppBarDefaults.pinnedScrollBehavior() else null
     Scaffold(
+        modifier = if (scrollBehavior != null) Modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else Modifier,
         topBar = {
             TopAppBar(
-                title = { Text(title) },
+                title = { if (bigTitle) SmallTitle(title, titleState) else Text(title) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
+                // Taller when the app text size makes the title taller.
+                expandedHeight = TopAppBarDefaults.TopAppBarExpandedHeight + appTextGrowth(MaterialTheme.typography.titleLarge),
+                scrollBehavior = scrollBehavior,
             )
         },
     ) { innerPadding ->
@@ -136,10 +158,21 @@ internal fun SettingsScaffold(title: String, onBack: () -> Unit, content: @Compo
             Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            content = content,
-        )
+                .verticalScroll(rememberScrollState()),
+        ) {
+            if (bigTitle) {
+                BigTitle(
+                    title,
+                    titleState,
+                    topBarBottom = innerPadding.calculateTopPadding(),
+                    firstItemInset = 8.dp, // the content's top padding, below
+                )
+            }
+            Column(
+                Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                content = content,
+            )
+        }
     }
 }

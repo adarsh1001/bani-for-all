@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
@@ -39,6 +38,7 @@ import app.baniforall.R
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import androidx.compose.foundation.layout.heightIn
 
 private const val REPO_URL = "https://github.com/adarsh1001/bani-for-all"
 private const val SHABAD_OS_URL = "https://github.com/shabados/shabados"
@@ -53,7 +53,7 @@ fun AboutScreen(onBack: () -> Unit) {
     // With no browser installed, openUri throws: then the tap does nothing.
     val open: (String) -> Unit = { url -> runCatching { uriHandler.openUri(url) } }
 
-    SettingsScaffold("About", onBack) {
+    SettingsScaffold("About", onBack, bigTitle = false) {
         Column(
             Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -121,7 +121,8 @@ private fun Tag(icon: ImageVector, text: String) {
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
-            Modifier.height(28.dp).padding(horizontal = 10.dp),
+            // At least 28dp, taller if the app text size needs it.
+            Modifier.heightIn(min = 28.dp).padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {

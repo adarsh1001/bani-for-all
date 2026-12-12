@@ -19,10 +19,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,6 +37,10 @@ import app.baniforall.data.db.BaniEntity
 import app.baniforall.ui.components.repository
 import app.baniforall.ui.theme.BaniTheme
 import app.baniforall.ui.theme.GurmukhiSmallStyle
+import app.baniforall.ui.components.BigTitle
+import app.baniforall.ui.components.SmallTitle
+import app.baniforall.ui.components.appTextGrowth
+import app.baniforall.ui.components.rememberBigTitleState
 
 /** Connects the ViewModel to the UI. Everything visual is in [HomeContent]. */
 @Composable
@@ -56,14 +60,18 @@ fun HomeContent(
     onOpenSearch: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
-    // The large title collapses into a small bar as you scroll.
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    // The page opens with a big centered title (BigTitle, the list's first
+    // item); scrolling moves it under the bar and fades in the small title.
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val titleState = rememberBigTitleState()
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            LargeTopAppBar(
-                title = { Text("Bani For All") },
+            TopAppBar(
+                title = { SmallTitle("Bani For All", titleState) },
+                // Taller when the app text size makes the title taller.
+                expandedHeight = TopAppBarDefaults.TopAppBarExpandedHeight + appTextGrowth(MaterialTheme.typography.titleLarge),
                 actions = {
                     IconButton(onClick = onOpenSettings) {
                         Icon(Icons.Outlined.Settings, contentDescription = "Settings")
@@ -90,8 +98,17 @@ fun HomeContent(
                     top = innerPadding.calculateTopPadding(),
                     bottom = innerPadding.calculateBottomPadding() + 88.dp,
                 ),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(HOME_SPACING),
             ) {
+                item(key = "title") {
+                    BigTitle(
+                        "Bani For All",
+                        titleState,
+                        topBarBottom = innerPadding.calculateTopPadding(),
+                        spacingAfter = HOME_SPACING,
+                        firstItemInset = GROUP_HEADER_TOP, // the first group heading's top padding
+                    )
+                }
                 for (group in state.groups) {
                     if (group.banis.isEmpty()) continue
                     item(key = "header-${group.title}") {
@@ -99,7 +116,7 @@ fun HomeContent(
                             group.title,
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
+                            modifier = Modifier.padding(top = GROUP_HEADER_TOP, bottom = 4.dp),
                         )
                     }
                     items(group.banis, key = { "${group.title}-${it.id}" }) { bani ->
@@ -110,6 +127,9 @@ fun HomeContent(
         }
     }
 }
+
+private val HOME_SPACING = 8.dp
+private val GROUP_HEADER_TOP = 16.dp
 
 @Composable
 private fun BaniCard(bani: BaniEntity, onClick: () -> Unit) {

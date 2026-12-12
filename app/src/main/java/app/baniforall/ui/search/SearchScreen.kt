@@ -66,10 +66,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.baniforall.data.db.SearchHit
 import app.baniforall.ui.components.GurbaniLine
-import app.baniforall.ui.components.readerSettings
 import app.baniforall.ui.components.repository
 import app.baniforall.data.ReaderSettings
 import app.baniforall.ui.theme.GurmukhiSmallStyle
+import androidx.compose.material3.TopAppBarDefaults
+import app.baniforall.ui.components.WithoutAppTextScale
+import app.baniforall.ui.components.appTextGrowth
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,7 +90,6 @@ fun SearchScreen(
     val recent by vm.recent.collectAsStateWithLifecycle()
     val sources by vm.sources.collectAsStateWithLifecycle()
     val sourceFilter by vm.sourceFilter.collectAsStateWithLifecycle()
-    val settings by readerSettings()
 
     // Whether the keyboard (the system one in English, the keypad in Gurmukhi)
     // is up. It opens with the screen, closes when the user scrolls the list
@@ -112,6 +113,8 @@ fun SearchScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Search") },
+                // Taller when the app text size makes the title taller.
+                expandedHeight = TopAppBarDefaults.TopAppBarExpandedHeight + appTextGrowth(MaterialTheme.typography.titleLarge),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -163,20 +166,24 @@ fun SearchScreen(
                 // History shows only while the search box is empty; the first
                 // letter typed replaces it with results.
                 if (query.isEmpty()) {
-                    recent?.let { RecentList(it, settings ?: ReaderSettings(), open, vm::clearHistory) }
+                    recent?.let { RecentList(it, SEARCH_TEXT, open, vm::clearHistory) }
                 } else {
                     val filterName = sources.firstOrNull { it.id == sourceFilter }?.nameLatn
-                    ResultsList(results, filterName, settings ?: ReaderSettings(), open, onOpenAng)
+                    ResultsList(results, filterName, SEARCH_TEXT, open, onOpenAng)
                 }
             }
 
             if (currentMode == InputMode.Gurmukhi && showKeyboard) {
-                GurmukhiKeypad(
-                    onLetter = vm::type,
-                    onBackspace = vm::backspace,
-                    onHide = { showKeyboard = false },
-                    modifier = Modifier.fillMaxWidth(), // it pads for the navigation bar itself
-                )
+                // The keypad never follows the app text size: its keys are sized
+                // to match the phone's own keyboard, which doesn't change either.
+                WithoutAppTextScale {
+                    GurmukhiKeypad(
+                        onLetter = vm::type,
+                        onBackspace = vm::backspace,
+                        onHide = { showKeyboard = false },
+                        modifier = Modifier.fillMaxWidth(), // it pads for the navigation bar itself
+                    )
+                }
             }
         }
     }
@@ -364,7 +371,6 @@ private fun AngRow(hit: AngHit, settings: ReaderSettings, onOpen: () -> Unit) {
                 vishraamColors = settings.vishraamColors,
                 fontWeight = settings.fontWeight,
                 lineSpacing = settings.lineSpacing,
-                textColor = settings.textColor,
                 centered = false,
             )
         }
@@ -417,9 +423,14 @@ private fun RecentList(
     }
 }
 
-// Gurmukhi text size in search, as a fraction of the reader's size setting.
-// Results are a list to scan, so they are smaller than the reader; Recent is
-// smaller still, a compact list of reminders.
+// Search never follows the reader's settings (size, thickness, spacing, vishraam
+// colors, text color): those belong to the reader alone. It always uses the
+// reader's defaults: size 36, weight 450, spacing 1.4, no vishraam colors.
+private val SEARCH_TEXT = ReaderSettings()
+
+// Gurmukhi text size in search, as a fraction of the reader's default size
+// (36): results 23.4sp, Recent 18sp. Results are a list to scan, so they are
+// smaller than the reader; Recent is smaller still, a compact list of reminders.
 private const val RESULT_SIZE = 0.65f
 private const val RECENT_SIZE = 0.5f
 
@@ -464,7 +475,6 @@ private fun HitRow(
                 vishraamColors = settings.vishraamColors,
                 fontWeight = settings.fontWeight,
                 lineSpacing = settings.lineSpacing,
-                textColor = settings.textColor,
                 centered = false,
             )
             if (showSource) {

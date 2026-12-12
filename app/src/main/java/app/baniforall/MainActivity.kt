@@ -28,9 +28,11 @@ class MainActivity : ComponentActivity() {
             // Drawing nothing until then avoids a flash of the wrong background.
             val amoledBlack by settings.amoledBlack.collectAsStateWithLifecycle(initialValue = null)
             val themeMode by settings.themeMode.collectAsStateWithLifecycle(initialValue = null)
+            val appTextSize by settings.appTextSize.collectAsStateWithLifecycle(initialValue = null)
             val amoled = amoledBlack
             val mode = themeMode
-            if (amoled != null && mode != null) {
+            val textSize = appTextSize
+            if (amoled != null && mode != null && textSize != null) {
                 val dark = when (mode) {
                     ThemeMode.AUTO -> isSystemInDarkTheme()
                     ThemeMode.LIGHT -> false
@@ -45,7 +47,7 @@ class MainActivity : ComponentActivity() {
                     )
                 }
                 BaniTheme(darkTheme = dark, amoledBlack = amoled) {
-                    BaniNavHost(darkTheme = dark)
+                    BaniNavHost(darkTheme = dark, appTextScale = textSize.scale)
                 }
             }
         }
