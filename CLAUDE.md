@@ -103,12 +103,15 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     tiles are centered (tile icons 32dp, above the label); the "Nitnem"
     heading stays left aligned.
   - Nitnem card colors (`nitnemCardColors()`), palette roles only, never
-    hardcoded: dark mode = `onPrimaryFixedVariant` (primary at tone 30)
-    with `onSurface` text; light mode = `primaryContainer` with
-    `onPrimaryContainer`. Newer Android palettes make the dark
-    primaryContainer light (a light blue card on the owner's phone, with
-    text that blended in). Buttons are a 12% wash of the text color; English
-    names at 75%. Dark/light is read from the theme's background luminance.
+    hardcoded: dark mode = `onPrimary` (primary at tone 20; tone 30,
+    `onPrimaryFixedVariant`, was not dark enough for the owner, tone 10
+    vanishes on AMOLED black) with `onSurface` text; light mode = `primary`
+    (the page title's color) with `onPrimary` text. Newer Android palettes
+    make primaryContainer vivid in both modes (a light blue card in dark mode,
+    a periwinkle one in light mode, clashing with the title), so it isn't
+    used. The search FAB is `primary` / `onPrimary` in both modes, matching
+    the title. Buttons are a 12% wash of the text color; English names at
+    80%. Dark/light is read from the theme's background luminance.
   - Other banis is kept in memory after home reads it (`cachedOtherBanis`),
     so its page shows the list on the first frame instead of popping it in
     while sliding in.

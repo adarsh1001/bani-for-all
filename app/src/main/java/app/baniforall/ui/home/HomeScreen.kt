@@ -135,10 +135,15 @@ fun HomeContent(
                 scrollBehavior = scrollBehavior,
             )
         },
-        // The main action floats bottom-right, within thumb reach. Its default
-        // color is the theme's primaryContainer, so it follows Material You.
+        // The main action floats bottom-right, within thumb reach. In primary,
+        // the page title's color (owner): the default primaryContainer is a
+        // vivid periwinkle in newer light palettes that clashed with it.
         floatingActionButton = {
-            FloatingActionButton(onClick = actions.openSearch) {
+            FloatingActionButton(
+                onClick = actions.openSearch,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ) {
                 Icon(Icons.Default.Search, contentDescription = "Search shabads")
             }
         },
@@ -243,7 +248,7 @@ private fun NitnemCard(banis: List<BaniEntity>, onOpenBani: (String) -> Unit) {
                         Text(
                             bani.nameLatn,
                             style = latinStyle,
-                            color = colors.content.copy(alpha = 0.75f),
+                            color = colors.content.copy(alpha = 0.8f),
                             textAlign = TextAlign.Center,
                         )
                     }
@@ -259,11 +264,14 @@ private data class CardColors(val container: Color, val content: Color)
 
 /**
  * The Nitnem card's colors, all Material You roles (never hardcoded: they
- * follow the wallpaper). Dark mode: the primary color at a fixed dark tone
- * (onPrimaryFixedVariant, tone 30) with near-white text (onSurface). Newer
- * Android palettes make the dark primaryContainer much lighter (a light blue
- * card on the owner's phone, with text that blended in), so it isn't used
- * there. Light mode: the usual light primaryContainer with its dark text.
+ * follow the wallpaper). Dark mode: the primary color at tone 20 (the dark
+ * palette's onPrimary) with near-white text (onSurface). Newer Android
+ * palettes make the dark primaryContainer much lighter (a light blue card on
+ * the owner's phone, with text that blended in); tone 30
+ * (onPrimaryFixedVariant) was still not dark enough for the owner, and tone
+ * 10 would vanish on AMOLED black. Light mode: primary, the page title's
+ * color, with onPrimary (white) text; the light primaryContainer is a vivid
+ * periwinkle in newer palettes, which clashed with the title (owner).
  * Dark or light is read from the theme on screen (its background), which
  * covers the app's own theme setting and AMOLED black.
  */
@@ -271,9 +279,9 @@ private data class CardColors(val container: Color, val content: Color)
 private fun nitnemCardColors(): CardColors {
     val scheme = MaterialTheme.colorScheme
     return if (scheme.background.luminance() < 0.5f) {
-        CardColors(container = scheme.onPrimaryFixedVariant, content = scheme.onSurface)
+        CardColors(container = scheme.onPrimary, content = scheme.onSurface)
     } else {
-        CardColors(container = scheme.primaryContainer, content = scheme.onPrimaryContainer)
+        CardColors(container = scheme.primary, content = scheme.onPrimary)
     }
 }
 
