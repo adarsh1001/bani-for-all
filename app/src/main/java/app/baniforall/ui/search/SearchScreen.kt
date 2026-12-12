@@ -217,7 +217,7 @@ private fun GurmukhiQueryField(query: String, onTap: () -> Unit, onClear: () -> 
         readOnly = true,
         interactionSource = rememberTapSource(onTap), // a tap brings the keypad back
         textStyle = GurmukhiSmallStyle,
-        placeholder = { Text("First letter of each word") },
+        placeholder = { Text("First letter of each word, or Ang") },
         trailingIcon = { ClearButton(query, onClear) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
@@ -246,7 +246,7 @@ private fun LatinQueryField(
         value = query,
         onValueChange = onChange,
         interactionSource = rememberTapSource(onTap),
-        placeholder = { Text("First letters, e.g. ncr") },
+        placeholder = { Text("First letters, e.g. ncr, or Ang") },
         trailingIcon = { ClearButton(query, onClear) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(
