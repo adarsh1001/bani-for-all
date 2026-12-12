@@ -2,8 +2,6 @@ package app.baniforall.ui.navigation
 
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -12,34 +10,45 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 
-// Screen-to-screen motion, following Material Design's "shared axis" pattern:
-// screens slide a short distance along the X axis while cross-fading. Short
-// durations matter: while a transition runs, the screen that's leaving is still
-// on screen and can catch taps meant for the one arriving.
+// Screen-to-screen motion. Opening a page slides it in from the right edge,
+// over the current page, which drifts a quarter-screen left and dims (the
+// way Google's and Samsung's apps open pages). Going back is the exact
+// reverse, so the back button, a back swipe (predictive back, below) and
+// opening all move along the same path. Short durations matter: while a
+// transition runs, the screen that's leaving is still on screen and can catch
+// taps meant for the one arriving.
 
 private const val DURATION = 300
-// The outgoing screen fades out quickly, then the incoming one fades in. They
-// never sit half-transparent on top of each other.
-private const val FADE_OUT = 90
+// Material's "emphasized" curve: quick start, long gentle settle.
 private val Emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
-/** Opening a screen: the new one comes in from the right. */
-fun forwardTransition(): ContentTransform =
-    (slideInHorizontally(tween(DURATION, easing = Emphasized)) { it / 10 } +
-        fadeIn(tween(DURATION - FADE_OUT, delayMillis = FADE_OUT, easing = LinearOutSlowInEasing)))
-        .togetherWith(
-            slideOutHorizontally(tween(DURATION, easing = Emphasized)) { -it / 10 } +
-                fadeOut(tween(FADE_OUT, easing = FastOutLinearInEasing))
-        )
+/** How far the page underneath moves: a quarter of the screen ("parallax"). */
+private const val PARALLAX = 4
 
-/** Going back with the back button or a completed swipe: the mirror image. */
-fun backTransition(): ContentTransform =
-    (slideInHorizontally(tween(DURATION, easing = Emphasized)) { -it / 10 } +
-        fadeIn(tween(DURATION - FADE_OUT, delayMillis = FADE_OUT, easing = LinearOutSlowInEasing)))
+/** How visible the page underneath stays while covered: dimmed, more in dark mode. */
+private fun dimAlpha(darkTheme: Boolean) = if (darkTheme) 0.4f else 0.7f
+
+/** Opening a page: it slides in from the right, over the current one. */
+fun forwardTransition(darkTheme: Boolean): ContentTransform =
+    slideInHorizontally(tween(DURATION, easing = Emphasized)) { width -> width }
         .togetherWith(
-            slideOutHorizontally(tween(DURATION, easing = Emphasized)) { it / 10 } +
-                fadeOut(tween(FADE_OUT, easing = FastOutLinearInEasing))
-        )
+            slideOutHorizontally(tween(DURATION, easing = Emphasized)) { width -> -width / PARALLAX } +
+                fadeOut(tween(DURATION, easing = Emphasized), targetAlpha = dimAlpha(darkTheme))
+        ).apply {
+            // The arriving page slides over the one it covers.
+            targetContentZIndex = 1f
+        }
+
+/** Going back with the back button or a completed swipe: the exact reverse. */
+fun backTransition(darkTheme: Boolean): ContentTransform =
+    (slideInHorizontally(tween(DURATION, easing = Emphasized)) { width -> -width / PARALLAX } +
+        fadeIn(tween(DURATION, easing = Emphasized), initialAlpha = dimAlpha(darkTheme)))
+        .togetherWith(
+            slideOutHorizontally(tween(DURATION, easing = Emphasized)) { width -> width }
+        ).apply {
+            // Keep the page being dismissed above the one it reveals.
+            targetContentZIndex = -1f
+        }
 
 // --- Predictive back --------------------------------------------------------
 //
@@ -60,7 +69,7 @@ private const val SPEED = 2
 
 /** @param darkTheme how strongly to dim the revealed page while it's covered. */
 fun predictiveBackTransition(darkTheme: Boolean): ContentTransform {
-    val dimAlpha = if (darkTheme) 0.4f else 0.7f
+    val dimAlpha = dimAlpha(darkTheme)
 
     // Speed: the current page travels SPEED screen-widths over the full gesture,
     // so it moves SPEED× as fast as the gesture and is off-screen at 1/SPEED of
@@ -69,7 +78,7 @@ fun predictiveBackTransition(darkTheme: Boolean): ContentTransform {
     val revealed = PB_DURATION / SPEED
 
     val enter =
-        slideInHorizontally(tween(revealed, easing = LinearEasing)) { width -> -width / 4 } +
+        slideInHorizontally(tween(revealed, easing = LinearEasing)) { width -> -width / PARALLAX } +
             fadeIn(tween(revealed, easing = LinearEasing), initialAlpha = dimAlpha)
     val exit =
         slideOutHorizontally(tween(PB_DURATION, easing = LinearEasing)) { width -> width * SPEED }

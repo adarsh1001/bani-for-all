@@ -98,9 +98,11 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     disabled in Light, choice kept; sets the `background` and `surface` roles
     to black, and `surfaceContainerHigh`, used by the home cards, to the darker
     `surfaceContainerLow`, the settings panel's tone).
-  - Text size (app readability, owner's design): 1× (default, exactly as
-    before), 1.5×, 2×, a segmented row at the end of Appearance (`AppTextSize`,
-    `app_text_size`). Multiplies every text size proportionally on every
+  - Text size (app readability, owner's design): Default (1×, exactly as
+    before), Medium (1.15×), Large (1.3×), a segmented row at the end of
+    Appearance (`AppTextSize`, `app_text_size`). Android's own font size
+    steps; 1.5× and 2× (0.1.7) were far too big, and the owner prefers names
+    to numbers. Multiplies every text size proportionally on every
     screen **except the readers** (home, search incl. results/Recent/pills/
     buttons, Settings, Appearance, About), via a scaled `LocalDensity`
     (`ui/components/AppTextScale.kt`, applied per entry in `BaniNavHost`).
@@ -125,6 +127,13 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   first item of the scrolling content (`BigTitle`), since Material's large
   top bar can't center it; scrolling moves it under the small top bar, where
   `SmallTitle` (titleLarge, SemiBold, `primary`) fades in at the left.
+- The readers hide the status bar (`HideStatusBar()` in
+  `ui/components/StatusBar.kt`; owner: its icons distract). Only the status
+  bar, never full screen: with the navigation bar hidden too, the first back
+  swipe would only reveal the bars. Every top bar uses `TopBarInsets`, which
+  keep the status bar's height while it's hidden, so the reader's title stays
+  clear of the notch and pages seen during a back swipe don't shift when it
+  returns. Use `TopBarInsets` on any new top bar.
 - Reader scroll handle (`ui/reader/ReaderScrollbar.kt`; owner picked mockup
   3a **without** a bubble: no Ang, line preview or percent, all considered
   and rejected). A pill at the right edge over the list, no track: 6x56dp
@@ -139,7 +148,12 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   slides out to the right, whichever edge the swipe starts from (as Google's and
   Samsung's apps do; the owner first asked for "out through the swiped edge",
   then changed it), and the previous page slides in from the left (parallax),
-  linear, `SPEED = 2`. Navigation 3 scrubs one timeline
+  linear, `SPEED = 2`. Opening a page is the mirror image (owner: the old
+  short slide plus quick fade looked like a jarring flicker): the new page
+  slides in fully from the right over the current one, which drifts a
+  quarter-screen left and dims; the back button plays the exact reverse.
+  300 ms, Material's emphasized easing (`forwardTransition`,
+  `backTransition`). Navigation 3 scrubs one timeline
   with gesture progress. Keep transitions short: a leaving screen catches taps
   while it animates.
 - Search: results from 3 letters (`MIN_QUERY_LENGTH`). With an empty box, search

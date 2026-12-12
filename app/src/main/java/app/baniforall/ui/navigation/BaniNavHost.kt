@@ -41,8 +41,8 @@ fun BaniNavHost(darkTheme: Boolean, appTextScale: Float) {
         ),
         // Our own animations (see Transitions.kt); the library's defaults are
         // long, slow fades that leave the old screen catching taps.
-        transitionSpec = { forwardTransition() },
-        popTransitionSpec = { backTransition() },
+        transitionSpec = { forwardTransition(darkTheme) },
+        popTransitionSpec = { backTransition(darkTheme) },
         // Same motion whichever edge the swipe starts from, so the edge is unused.
         predictivePopTransitionSpec = { predictiveBackTransition(darkTheme) },
         entryProvider = entryProvider {
