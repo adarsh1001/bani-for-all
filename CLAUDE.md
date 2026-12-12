@@ -175,6 +175,19 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   the bottom that turn the page in place (Back returns to search). Only Ang
   pages get Previous/Next. Angs are never recorded in Recent. No index on
   `lines.page`; queries scan, ~20 ms.
+- Sukhmani Sahib (SKMI) only is paged, one ashtpadi per page
+  (`ui/reader/SukhmaniScreen.kt`; owner-approved mockups on the keypad canvas).
+  The 24 pages come from the bani's own lines, split at each `ਸਲੋਕੁ ॥` heading
+  (page 1 also holds `ਗਉੜੀ ਸੁਖਮਨੀ ਮਃ ੫ ॥`): no DB change. If the headings
+  aren't found it falls back to one page. It opens at the ashtpadi last
+  opened (`sukhmani_ashtpadi` setting, page number only, never the scroll),
+  from its top, with a "Continuing from ashtpadi N" snackbar offering "Start
+  from 1". Top bar: "Sukhmani Sahib · Ashtpadi N of 24", a 3dp progress
+  line, and a Go to button (grid of 24, 6 per row) before Aa. Previous/Next
+  after the last line, like Ang pages. Owner's rule: it resets to 1 **only**
+  when the last line of ashtpadi 24 has been fully on screen
+  (`onReachedEnd`), never just for opening or passing through 24. No progress
+  on the home card (owner: not now). All other banis stay one page.
 - Search keyboard: hides on any user scroll of the list (or the keypad's hide
   key) and stays hidden (saved across a trip to a shabad) until the field is
   tapped, the mode is switched or the query cleared.

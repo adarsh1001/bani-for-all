@@ -53,10 +53,22 @@ import app.baniforall.ui.components.repository
 import app.baniforall.ui.theme.GurmukhiSmallStyle
 import app.baniforall.ui.components.HideStatusBar
 import app.baniforall.ui.components.TopBarInsets
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
 
-/** Reads a whole bani, e.g. Japji Sahib. */
+/** Reads a whole bani, e.g. Japji Sahib. Sukhmani Sahib is paged by ashtpadi. */
 @Composable
 fun BaniReaderScreen(baniId: String, onBack: () -> Unit) {
+    if (baniId == SUKHMANI_ID) {
+        SukhmaniScreen(onBack)
+        return
+    }
     val repo = repository()
     val vm = viewModel {
         ReaderViewModel {
@@ -65,6 +77,7 @@ fun BaniReaderScreen(baniId: String, onBack: () -> Unit) {
         }
     }
     val state by vm.state.collectAsStateWithLifecycle()
+    HideStatusBar()
     ReaderContentScreen(state, highlightLineId = null, onBack = onBack)
 }
 
@@ -84,6 +97,7 @@ fun ShabadScreen(shabadId: String, highlightLineId: String?, onBack: () -> Unit)
         }
     }
     val state by vm.state.collectAsStateWithLifecycle()
+    HideStatusBar()
     ReaderContentScreen(state, highlightLineId, onBack)
 }
 
@@ -113,16 +127,18 @@ fun AngScreen(sourceId: String, startAng: Int, onBack: () -> Unit) {
         }
     }
     val state by vm.state.collectAsStateWithLifecycle()
+    // Outside key(ang), so turning the page doesn't flash the status bar.
+    HideStatusBar()
     // key(ang): a new page starts fresh, scrolled to the top with the title bar showing.
     key(ang) {
-        ReaderContentScreen(state, highlightLineId = null, onBack = onBack) {
+        ReaderContentScreen(state, highlightLineId = null, onBack = onBack, footer = {
             AngPager(
                 ang = ang,
                 lastAng = lastAng,
                 onPrevious = { ang -= 1 },
                 onNext = { ang += 1 },
             )
-        }
+        })
     }
 }
 
@@ -155,14 +171,28 @@ private fun AngPager(ang: Int, lastAng: Int?, onPrevious: () -> Unit, onNext: ()
     }
 }
 
-/** The reader. [footer], if given, shows after the last line (Ang pages' Previous/Next). */
+/**
+ * The reader. Each screen that uses it also calls [HideStatusBar], outside any
+ * key() that rebuilds this per page, so turning a page doesn't flash the bar.
+ *
+ * @param footer shows after the last line (Previous/Next on Ang pages and
+ *   Sukhmani Sahib).
+ * @param actions extra top bar buttons, before Aa.
+ * @param progress if given (0-1), a thin progress line under the top bar.
+ * @param snackbarHostState for short notices at the bottom.
+ * @param onReachedEnd called once the last line has been fully on screen.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ReaderContentScreen(
+internal fun ReaderContentScreen(
     state: ReaderState,
     highlightLineId: String?,
     onBack: () -> Unit,
     footer: (@Composable () -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+    progress: Float? = null,
+    snackbarHostState: SnackbarHostState? = null,
+    onReachedEnd: (() -> Unit)? = null,
 ) {
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val listState = rememberLazyListState()
@@ -178,12 +208,25 @@ private fun ReaderContentScreen(
         }
     }
 
-    // No clock or notification icons while reading.
-    HideStatusBar()
+    // Watch for the last line coming fully into view (e.g. finishing Sukhmani Sahib).
+    val currentOnReachedEnd by rememberUpdatedState(onReachedEnd)
+    if (onReachedEnd != null && state is ReaderState.Loaded) {
+        val lastLine = state.content.lines.lastIndex
+        LaunchedEffect(listState, lastLine) {
+            snapshotFlow {
+                val info = listState.layoutInfo
+                info.visibleItemsInfo.any {
+                    it.index == lastLine && it.offset + it.size <= info.viewportEndOffset - info.afterContentPadding
+                }
+            }.first { it }
+            currentOnReachedEnd?.invoke()
+        }
+    }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
+        snackbarHost = { snackbarHostState?.let { SnackbarHost(it) } },
+        topBar = { Column {
             TopAppBar(
                 title = {
                     val content = (state as? ReaderState.Loaded)?.content
@@ -211,6 +254,7 @@ private fun ReaderContentScreen(
                     }
                 },
                 actions = {
+                    actions()
                     IconButton(onClick = { showSettings = true }) {
                         Icon(Icons.Default.TextFields, contentDescription = "Text settings")
                     }
@@ -229,7 +273,13 @@ private fun ReaderContentScreen(
                 windowInsets = TopBarInsets,
                 scrollBehavior = scrollBehavior,
             )
-        },
+            // How far through (Sukhmani Sahib's ashtpadis): a thin line under the bar.
+            if (progress != null) {
+                Box(Modifier.fillMaxWidth().height(3.dp).background(MaterialTheme.colorScheme.secondaryContainer)) {
+                    Box(Modifier.fillMaxWidth(progress).height(3.dp).background(MaterialTheme.colorScheme.primary))
+                }
+            }
+        } },
     ) { innerPadding ->
         // Settings are null for a moment while they load from disk.
         val current = settings

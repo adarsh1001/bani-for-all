@@ -73,6 +73,7 @@ class SettingsRepository(private val context: Context) {
         val themeMode = stringPreferencesKey("theme_mode")
         val textColor = stringPreferencesKey("text_color")
         val appTextSize = stringPreferencesKey("app_text_size")
+        val sukhmaniAshtpadi = intPreferencesKey("sukhmani_ashtpadi")
     }
 
     /** Emits the current settings, then again whenever they change. */
@@ -90,6 +91,16 @@ class SettingsRepository(private val context: Context) {
     /** Light, dark or the phone's setting (the default). */
     val themeMode: Flow<ThemeMode> = context.dataStore.data.map { prefs ->
         prefs[Keys.themeMode]?.let { saved -> ThemeMode.entries.firstOrNull { it.name == saved } } ?: ThemeMode.AUTO
+    }
+
+    /**
+     * The Sukhmani Sahib ashtpadi (1-24) to open at next time: the one last
+     * opened, or 1 again once the end of the last one has been read.
+     */
+    val sukhmaniAshtpadi: Flow<Int> = context.dataStore.data.map { it[Keys.sukhmaniAshtpadi] ?: 1 }
+
+    suspend fun setSukhmaniAshtpadi(ashtpadi: Int) {
+        context.dataStore.edit { it[Keys.sukhmaniAshtpadi] = ashtpadi }
     }
 
     /** Text size outside the reader. */
