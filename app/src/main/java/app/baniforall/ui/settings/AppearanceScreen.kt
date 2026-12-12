@@ -119,14 +119,14 @@ fun AppearanceScreen(onBack: () -> Unit) {
                     selected = size == appTextSize,
                     onClick = { scope.launch { repo.setAppTextSize(size) } },
                     shape = SegmentedButtonDefaults.itemShape(index, AppTextSize.entries.size),
-                    // No check mark: at 2x it would crowd the label.
+                    // No check mark: at Large it would crowd the label.
                     icon = {},
                 ) {
                     Text(
                         when (size) {
-                            AppTextSize.DEFAULT -> "1×"
-                            AppTextSize.LARGE -> "1.5×"
-                            AppTextSize.LARGEST -> "2×"
+                            AppTextSize.DEFAULT -> "Default"
+                            AppTextSize.MEDIUM -> "Medium"
+                            AppTextSize.LARGE -> "Large"
                         }
                     )
                 }

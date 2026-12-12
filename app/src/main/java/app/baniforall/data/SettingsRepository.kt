@@ -49,8 +49,11 @@ enum class TextColor { STANDARD, SOFT, TINTED }
 /**
  * Text size for every screen except the reader (home, search, settings): each
  * text keeps its own size, multiplied by [scale]. The reader has its own size.
+ * Medium and Large match Android's own font size steps (1.15x, 1.3x); 1.5x
+ * and 2x proved far too big (owner). Saved by name: an old "LARGEST" (2x,
+ * 0.1.7 only) reads back as DEFAULT.
  */
-enum class AppTextSize(val scale: Float) { DEFAULT(1f), LARGE(1.5f), LARGEST(2f) }
+enum class AppTextSize(val scale: Float) { DEFAULT(1f), MEDIUM(1.15f), LARGE(1.3f) }
 
 /** Light or dark colors. AUTO follows the phone's dark theme setting. */
 enum class ThemeMode { AUTO, LIGHT, DARK }

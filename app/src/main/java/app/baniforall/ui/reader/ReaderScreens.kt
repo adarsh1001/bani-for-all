@@ -51,6 +51,8 @@ import app.baniforall.ui.components.color
 import app.baniforall.ui.components.readerSettings
 import app.baniforall.ui.components.repository
 import app.baniforall.ui.theme.GurmukhiSmallStyle
+import app.baniforall.ui.components.HideStatusBar
+import app.baniforall.ui.components.TopBarInsets
 
 /** Reads a whole bani, e.g. Japji Sahib. */
 @Composable
@@ -176,6 +178,9 @@ private fun ReaderContentScreen(
         }
     }
 
+    // No clock or notification icons while reading.
+    HideStatusBar()
+
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
@@ -219,6 +224,9 @@ private fun ReaderContentScreen(
                         actionIconContentColor = c,
                     )
                 },
+                // Keeps the status bar's space while it's hidden: the title stays
+                // where it was, clear of the notch.
+                windowInsets = TopBarInsets,
                 scrollBehavior = scrollBehavior,
             )
         },

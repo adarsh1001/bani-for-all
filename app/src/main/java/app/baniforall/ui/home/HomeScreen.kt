@@ -41,6 +41,7 @@ import app.baniforall.ui.components.BigTitle
 import app.baniforall.ui.components.SmallTitle
 import app.baniforall.ui.components.appTextGrowth
 import app.baniforall.ui.components.rememberBigTitleState
+import app.baniforall.ui.components.TopBarInsets
 
 /** Connects the ViewModel to the UI. Everything visual is in [HomeContent]. */
 @Composable
@@ -72,6 +73,7 @@ fun HomeContent(
                 title = { SmallTitle("Bani For All", titleState) },
                 // Taller when the app text size makes the title taller.
                 expandedHeight = TopAppBarDefaults.TopAppBarExpandedHeight + appTextGrowth(MaterialTheme.typography.titleLarge),
+                windowInsets = TopBarInsets,
                 actions = {
                     IconButton(onClick = onOpenSettings) {
                         Icon(Icons.Outlined.Settings, contentDescription = "Settings")

@@ -72,6 +72,7 @@ import app.baniforall.ui.theme.GurmukhiSmallStyle
 import androidx.compose.material3.TopAppBarDefaults
 import app.baniforall.ui.components.WithoutAppTextScale
 import app.baniforall.ui.components.appTextGrowth
+import app.baniforall.ui.components.TopBarInsets
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -115,6 +116,7 @@ fun SearchScreen(
                 title = { Text("Search") },
                 // Taller when the app text size makes the title taller.
                 expandedHeight = TopAppBarDefaults.TopAppBarExpandedHeight + appTextGrowth(MaterialTheme.typography.titleLarge),
+                windowInsets = TopBarInsets,
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")

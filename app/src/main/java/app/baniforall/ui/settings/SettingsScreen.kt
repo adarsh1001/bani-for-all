@@ -40,6 +40,7 @@ import app.baniforall.ui.components.SmallTitle
 import app.baniforall.ui.components.appTextGrowth
 import app.baniforall.ui.components.rememberBigTitleState
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import app.baniforall.ui.components.TopBarInsets
 
 /**
  * The settings menu: Appearance and About, each its own page. Reading settings
@@ -150,6 +151,7 @@ internal fun SettingsScaffold(
                 },
                 // Taller when the app text size makes the title taller.
                 expandedHeight = TopAppBarDefaults.TopAppBarExpandedHeight + appTextGrowth(MaterialTheme.typography.titleLarge),
+                windowInsets = TopBarInsets,
                 scrollBehavior = scrollBehavior,
             )
         },

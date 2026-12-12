@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 
 /*
- * The app text size setting (Settings > Appearance): 1x, 1.5x or 2x for every
+ * The app text size setting (Settings > Appearance): 1x, 1.15x or 1.3x for every
  * screen except the reader, which has its own text settings.
  *
  * Every text size in Compose is in sp, and sp becomes pixels through
