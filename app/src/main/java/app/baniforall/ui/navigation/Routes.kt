@@ -20,9 +20,13 @@ data object NitnemRoute : NavKey
 @Serializable
 data object OtherBanisRoute : NavKey
 
-/** Coming soon. */
+/** Bookmark folders. */
 @Serializable
 data object BookmarksRoute : NavKey
+
+/** One bookmark folder's shabads. [name] shows until the folder loads. */
+@Serializable
+data class FolderRoute(val folderId: Long, val name: String) : NavKey
 
 /** Paath and daswand tracking. Coming soon. */
 @Serializable

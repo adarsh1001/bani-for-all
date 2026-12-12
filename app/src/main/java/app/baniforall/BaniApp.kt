@@ -1,6 +1,7 @@
 package app.baniforall
 
 import android.app.Application
+import app.baniforall.data.BookmarksRepository
 import app.baniforall.data.GurbaniRepository
 import app.baniforall.data.HistoryRepository
 import app.baniforall.data.SettingsRepository
@@ -14,4 +15,5 @@ class BaniApp : Application() {
     val repository by lazy { GurbaniRepository(this) }
     val settings by lazy { SettingsRepository(this) }
     val history by lazy { HistoryRepository(this) }
+    val bookmarks by lazy { BookmarksRepository(this) }
 }

@@ -73,6 +73,13 @@ import app.baniforall.ui.components.withoutVishraams
 import app.baniforall.ui.theme.BaniTheme
 import app.baniforall.ui.theme.GurmukhiFont
 import app.baniforall.ui.theme.GurmukhiSmallStyle
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Dp
+import app.baniforall.ui.components.bookmarksRepository
 
 /*
  * The home page (owner's design "A"): four tiles, Nitnem, Other banis,
@@ -100,10 +107,13 @@ class HomeActions(
 fun HomeScreen(actions: HomeActions) {
     val repo = repository()
     val history = historyRepository()
-    val vm = viewModel { HomeViewModel(repo, history) }
+    val bookmarks = bookmarksRepository()
+    val vm = viewModel { HomeViewModel(repo, history, bookmarks) }
     val state by vm.state.collectAsStateWithLifecycle()
     val recent by vm.recent.collectAsStateWithLifecycle()
-    HomeContent(state, recent, actions, onOpenedRecent = vm::opened)
+    val latestBookmarks by vm.latestBookmarks.collectAsStateWithLifecycle()
+    val bookmarkCount by vm.bookmarkCount.collectAsStateWithLifecycle()
+    HomeContent(state, recent, actions, onOpenedRecent = vm::opened, bookmarks = latestBookmarks, bookmarkCount = bookmarkCount)
 }
 
 // Kept separate from the ViewModel so it can be previewed with fake data.
@@ -114,6 +124,8 @@ fun HomeContent(
     recent: List<SearchHit>?,
     actions: HomeActions,
     onOpenedRecent: (SearchHit) -> Unit = {},
+    bookmarks: List<HomeBookmark>? = null,
+    bookmarkCount: Int = 0,
 ) {
     // The page opens with a big centered title (BigTitle, the list's first
     // item); scrolling moves it under the bar and fades in the small title.
@@ -174,7 +186,7 @@ fun HomeContent(
                         spacingAfter = HOME_SPACING,
                     )
                 }
-                item(key = "tiles") { HomeTiles(state.nitnem.size, state.otherBaniCount, actions) }
+                item(key = "tiles") { HomeTiles(state.nitnem.size, state.otherBaniCount, bookmarkCount, actions) }
                 // Nothing until history has loaded, so a returning user never sees
                 // the new-user tip flash first.
                 when {
@@ -194,6 +206,15 @@ fun HomeContent(
                         )
                     }
                 }
+                if (!bookmarks.isNullOrEmpty()) {
+                    item(key = "bookmarks") {
+                        BookmarksSection(
+                            bookmarks,
+                            onOpen = { actions.openShabad(it.shabadId, it.lineId) },
+                            onSeeAll = actions.openBookmarks,
+                        )
+                    }
+                }
             }
         }
     }
@@ -208,12 +229,17 @@ private val HOME_SPACING = 12.dp
  * with the page title's color, its name, and a short line about it.
  */
 @Composable
-private fun HomeTiles(nitnemCount: Int, otherBaniCount: Int, actions: HomeActions) {
+private fun HomeTiles(nitnemCount: Int, otherBaniCount: Int, bookmarkCount: Int, actions: HomeActions) {
     data class Tile(val label: String, val description: String, val icon: ImageVector, val onClick: () -> Unit)
     val tiles = listOf(
         Tile("Nitnem", "$nitnemCount daily banis", Icons.Outlined.WbSunny, actions.openNitnem),
         Tile("Other banis", "$otherBaniCount banis", Icons.AutoMirrored.Outlined.MenuBook, actions.openOtherBanis),
-        Tile("Bookmarks", "Saved shabads", Icons.Outlined.BookmarkBorder, actions.openBookmarks),
+        Tile(
+            "Bookmarks",
+            when (bookmarkCount) { 0 -> "Saved shabads"; 1 -> "1 saved shabad"; else -> "$bookmarkCount saved shabads" },
+            Icons.Outlined.BookmarkBorder,
+            actions.openBookmarks,
+        ),
         Tile("Progress", "Paath and daswand", Icons.Outlined.Insights, actions.openProgress),
     )
     val labelStyle = MaterialTheme.typography.titleMedium
@@ -260,24 +286,100 @@ private val CARD_SHAPE = SquircleShape(38.dp)
 private val ROW_OUTER = 38.dp
 private val ROW_INNER = 10.dp
 
+/**
+ * A section's title and its "See all". 24dp above it in all (the list's 12 +
+ * 12): a new group. The title lines up with the content inside the cards,
+ * 16dp in.
+ */
+@Composable
+private fun SectionHeader(title: String, onSeeAll: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(top = 12.dp).height(48.dp).padding(start = 16.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = onSeeAll) { Text("See all") }
+    }
+}
+
+/**
+ * The latest bookmarks, as cards to swipe sideways (unlike the recent
+ * searches' list): each with its folder, its saved line (up to 2 lines) and
+ * where it's from. "See all" opens Bookmarks.
+ */
+@Composable
+private fun BookmarksSection(bookmarks: List<HomeBookmark>, onOpen: (HomeBookmark) -> Unit, onSeeAll: () -> Unit) {
+    Column {
+        SectionHeader("Bookmarks", onSeeAll)
+        // Edge to edge: the cards scroll out under the page's 16dp margins.
+        LazyRow(
+            modifier = Modifier.bleedHorizontally(16.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            items(bookmarks, key = { it.shabadId }) { bookmark ->
+                Surface(
+                    onClick = { onOpen(bookmark) },
+                    shape = CARD_SHAPE,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    modifier = Modifier.width(232.dp),
+                ) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(
+                                Icons.Outlined.Folder,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Text(
+                                bookmark.folderName,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        Text(
+                            withoutVishraams(bookmark.hit.gurmukhi),
+                            style = GurmukhiSmallStyle.copy(fontSize = 18.sp, lineHeight = 28.sp),
+                            minLines = 2,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        val meta = listOfNotNull(bookmark.hit.sourceNameLatn, bookmark.hit.page?.let { "Ang $it" }).joinToString(" · ")
+                        Text(
+                            meta,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Lays this out [by] wider on each side than its parent allows: for full-width rows. */
+private fun Modifier.bleedHorizontally(by: Dp): Modifier = layout { measurable, constraints ->
+    val extra = by.roundToPx() * 2
+    val placeable = measurable.measure(
+        constraints.copy(minWidth = constraints.minWidth + extra, maxWidth = constraints.maxWidth + extra)
+    )
+    layout(placeable.width - extra, placeable.height) { placeable.place(-by.roundToPx(), 0) }
+}
+
 /** The latest shabads opened from search; "See all" opens search, which lists them all. */
 @Composable
 private fun RecentSection(recent: List<SearchHit>, onOpen: (SearchHit) -> Unit, onSeeAll: () -> Unit) {
     Column {
-        // 24dp above it in all (the list's 12 + 12): a new group. The title lines
-        // up with the content inside the cards, 16dp in.
-        Row(
-            Modifier.fillMaxWidth().padding(top = 12.dp).height(48.dp).padding(start = 16.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                "Recent searches",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.weight(1f),
-            )
-            TextButton(onClick = onSeeAll) { Text("See all") }
-        }
+        SectionHeader("Recent searches", onSeeAll)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             recent.forEachIndexed { i, hit ->
                 val shape = when {

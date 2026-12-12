@@ -16,12 +16,13 @@ import app.baniforall.ui.settings.AboutScreen
 import app.baniforall.ui.settings.AppearanceScreen
 import app.baniforall.ui.settings.SettingsScreen
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Insights
 import app.baniforall.ui.home.ComingSoonScreen
 import app.baniforall.ui.home.HomeActions
 import app.baniforall.ui.home.OtherBanisScreen
 import app.baniforall.ui.home.NitnemScreen
+import app.baniforall.ui.bookmarks.BookmarksScreen
+import app.baniforall.ui.bookmarks.FolderScreen
 
 /**
  * The app's screens and how to move between them. The back stack is just a list
@@ -88,10 +89,19 @@ fun BaniNavHost(darkTheme: Boolean, appTextScale: Float) {
             }
             entry<BookmarksRoute> {
                 AppTextScale(appTextScale) {
-                    ComingSoonScreen(
-                        "Bookmarks",
-                        Icons.Outlined.BookmarkBorder,
-                        "Save shabads into folders, and find them here and on the home page.",
+                    BookmarksScreen(
+                        onOpenFolder = { backStack.add(FolderRoute(it.id, it.name)) },
+                        onOpenSearch = { backStack.add(SearchRoute) },
+                        onBack = { backStack.removeLastOrNull() },
+                    )
+                }
+            }
+            entry<FolderRoute> { route ->
+                AppTextScale(appTextScale) {
+                    FolderScreen(
+                        folderId = route.folderId,
+                        initialName = route.name,
+                        onOpenShabad = { shabadId, lineId -> backStack.add(ShabadRoute(shabadId, lineId)) },
                         onBack = { backStack.removeLastOrNull() },
                     )
                 }

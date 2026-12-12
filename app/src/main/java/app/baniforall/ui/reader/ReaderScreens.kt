@@ -53,6 +53,7 @@ import app.baniforall.ui.components.repository
 import app.baniforall.ui.theme.GurmukhiSmallStyle
 import app.baniforall.ui.components.HideStatusBar
 import app.baniforall.ui.components.TopBarInsets
+import app.baniforall.ui.bookmarks.BookmarkButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.height
@@ -98,7 +99,15 @@ fun ShabadScreen(shabadId: String, highlightLineId: String?, onBack: () -> Unit)
     }
     val state by vm.state.collectAsStateWithLifecycle()
     HideStatusBar()
-    ReaderContentScreen(state, highlightLineId, onBack)
+    // Shabads (only shabads: not banis, not Angs) can be bookmarked, from the
+    // button beside Aa. The line saved is the one searched for, else the first.
+    val savedLineId = highlightLineId ?: (state as? ReaderState.Loaded)?.content?.lines?.firstOrNull()?.id
+    ReaderContentScreen(
+        state,
+        highlightLineId,
+        onBack,
+        actions = { if (savedLineId != null) BookmarkButton(shabadId, savedLineId) },
+    )
 }
 
 /**

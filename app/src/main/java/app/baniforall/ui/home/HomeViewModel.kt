@@ -2,6 +2,7 @@ package app.baniforall.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.baniforall.data.BookmarksRepository
 import app.baniforall.data.GurbaniRepository
 import app.baniforall.data.HistoryRepository
 import app.baniforall.data.db.BaniEntity
@@ -14,6 +15,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+
+/** A bookmark as shown on the home page: its folder and its saved line. */
+data class HomeBookmark(val shabadId: String, val lineId: String, val folderName: String, val hit: SearchHit)
 
 sealed interface HomeState {
     data object Loading : HomeState
@@ -30,6 +34,7 @@ sealed interface HomeState {
 class HomeViewModel(
     private val repository: GurbaniRepository,
     private val history: HistoryRepository,
+    bookmarks: BookmarksRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow<HomeState>(HomeState.Loading)
     val state: StateFlow<HomeState> = _state.asStateFlow()
@@ -42,6 +47,22 @@ class HomeViewModel(
     val recent: StateFlow<List<SearchHit>?> = history.entries
         .mapLatest { entries -> repository.linesAsHits(entries.map { it.lineId }).take(RECENT_ON_HOME) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /**
+     * The latest [BOOKMARKS_ON_HOME] bookmarks, newest first, with their
+     * folders and saved lines. Shabads whose line is missing after a data
+     * update are skipped. Null until read.
+     */
+    val latestBookmarks: StateFlow<List<HomeBookmark>?> = bookmarks.latest(BOOKMARKS_ON_HOME)
+        .mapLatest { saved ->
+            val hits = repository.linesAsHits(saved.map { it.lineId }).associateBy { it.id }
+            saved.mapNotNull { b -> hits[b.lineId]?.let { HomeBookmark(b.shabadId, b.lineId, b.folderName, it) } }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** How many shabads are bookmarked, for the Bookmarks tile. */
+    val bookmarkCount: StateFlow<Int> = bookmarks.count
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     init {
         viewModelScope.launch {
@@ -60,5 +81,6 @@ class HomeViewModel(
 
     companion object {
         const val RECENT_ON_HOME = 3
+        const val BOOKMARKS_ON_HOME = 3
     }
 }

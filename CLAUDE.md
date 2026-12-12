@@ -266,6 +266,34 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   in sync. Not `snkp`: Sat Naam
   Karta Purakh is everywhere, so its results all look the same.
 
+- **Bookmarks** (`ui/bookmarks/`, `data/BookmarksRepository.kt`,
+  `data/user/UserDatabase.kt`), owner's spec:
+  - **Shabads only** (opened in `ShabadScreen`: from search, home's recent
+    searches or a folder), never banis or Angs. Button left of Aa in the
+    reader: outlined = not saved, tap opens "Save to folder" (folders, then
+    "New folder" last; only "New folder" when there are none); filled =
+    saved, tap removes it in one step with a "Bookmark removed" toast.
+  - One folder per shabad (the bookmarks table's key is the shabad ID);
+    flat folders, no nesting. The saved line is the one searched for (else
+    the shabad's first), shown in lists and highlighted on opening.
+  - Bookmarks page (home tile): folders as a rounded group (name, "N
+    shabads"), a "New folder" row, and an empty state with a Search button.
+    Long-press a folder: Rename, Delete (confirm dialog: deletes its
+    bookmarks too). A folder's page lists its shabads newest first;
+    long-press: Move to another folder (or a new one), Remove bookmark.
+    Owner chose rename/move and the delete confirmation.
+  - Home: the Bookmarks tile shows the count; below Recent searches, the 3
+    latest bookmarks as cards to swipe sideways (folder, line, source and
+    Ang), hidden when there are none.
+  - Stored in **user.db**, a separate Room database (`UserDatabase`,
+    schema exported to `app/schemas/app.baniforall.data.user.UserDatabase/`),
+    never in the bundled gurbani.db (replaced on data updates;
+    `DatabaseInstaller` only deletes `gurbani-*` files). Shabads and lines by
+    their stable Shabad OS IDs; lines missing after a data update are
+    skipped. Any schema change needs a Room migration, never a destructive
+    fallback (it would wipe people's bookmarks). Android backup is allowed,
+    so it's backed up with the phone.
+
 ## Gotchas
 
 - **Portrait only** (`android:screenOrientation="portrait"` on `MainActivity`;
@@ -329,7 +357,6 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 2. **Translations.** Check each translator's copyright and license first. Shabad
    OS lists sources (e.g. Sahib Singh, Bhai Vir Singh, Manmohan Singh) without
    clearing them, and v1 deliberately ships none.
-3. **Bookmarks in folders,** for saving searched shabads. Store them in a
-   **separate** user database (or DataStore), never in the bundled `gurbani.db`,
-   which is replaced on data updates. Reference shabads by their stable Shabad OS
-   IDs (shabad = line-group ID, plus line ID).
+3. ~~Bookmarks in folders~~: done (see "Bookmarks" above). Next on the home
+   page's tiles: **Progress** (paath counts, and a daswand tracker with
+   transactions), still a "Coming soon" page.

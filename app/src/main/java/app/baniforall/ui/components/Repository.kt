@@ -5,6 +5,7 @@ import androidx.compose.runtime.State
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.baniforall.BaniApp
+import app.baniforall.data.BookmarksRepository
 import app.baniforall.data.GurbaniRepository
 import app.baniforall.data.HistoryRepository
 import app.baniforall.data.ReaderSettings
@@ -16,6 +17,9 @@ fun repository(): GurbaniRepository = (LocalContext.current.applicationContext a
 
 @Composable
 fun historyRepository(): HistoryRepository = (LocalContext.current.applicationContext as BaniApp).history
+
+@Composable
+fun bookmarksRepository(): BookmarksRepository = (LocalContext.current.applicationContext as BaniApp).bookmarks
 
 @Composable
 fun settingsRepository(): SettingsRepository = (LocalContext.current.applicationContext as BaniApp).settings

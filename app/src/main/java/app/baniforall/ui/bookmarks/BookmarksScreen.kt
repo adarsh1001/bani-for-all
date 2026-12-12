@@ -1,0 +1,383 @@
+package app.baniforall.ui.bookmarks
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.BookmarkRemove
+import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import app.baniforall.data.BookmarksRepository
+import app.baniforall.data.GurbaniRepository
+import app.baniforall.data.db.SearchHit
+import app.baniforall.data.user.FolderSummary
+import app.baniforall.ui.components.SquircleShape
+import app.baniforall.ui.components.bookmarksRepository
+import app.baniforall.ui.components.repository
+import app.baniforall.ui.components.withoutVishraams
+import app.baniforall.ui.settings.SettingsScaffold
+import app.baniforall.ui.theme.GurmukhiSmallStyle
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+/*
+ * Bookmarks (from the home page's Bookmarks tile): folders, then each
+ * folder's shabads. Long-press a folder to rename or delete it; long-press a
+ * shabad to move it to another folder or remove its bookmark. Shabads are
+ * bookmarked from the reader (the bookmark button beside Aa), only for
+ * shabads, never banis or Angs.
+ */
+
+/** The folder list. */
+@Composable
+fun BookmarksScreen(onOpenFolder: (FolderSummary) -> Unit, onOpenSearch: () -> Unit, onBack: () -> Unit) {
+    val bookmarks = bookmarksRepository()
+    val folders by bookmarks.folders.collectAsStateWithLifecycle(initialValue = null)
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val haptics = LocalHapticFeedback.current
+
+    // Long-press menu, and the dialogs it leads to.
+    var menuFor by remember { mutableStateOf<FolderSummary?>(null) }
+    var renaming by remember { mutableStateOf<FolderSummary?>(null) }
+    var deleting by remember { mutableStateOf<FolderSummary?>(null) }
+    var creating by remember { mutableStateOf(false) }
+
+    SettingsScaffold("Bookmarks", onBack) {
+        val list = folders ?: return@SettingsScaffold // still loading: just the title
+        if (list.isEmpty()) {
+            EmptyCard(
+                icon = Icons.Outlined.BookmarkBorder,
+                title = "No bookmarks yet",
+                body = "Open a shabad from search, then tap the bookmark at the top of the page to save it into a folder.",
+                buttonLabel = "Search",
+                onButton = onOpenSearch,
+            )
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                list.forEachIndexed { i, folder ->
+                    GroupRow(
+                        shape = groupShape(i, list.size),
+                        onClick = { onOpenFolder(folder) },
+                        onLongClick = {
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            menuFor = folder
+                        },
+                    ) {
+                        TintedIcon(Icons.Outlined.Folder)
+                        Column(Modifier.weight(1f)) {
+                            Text(folder.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                shabadCount(folder.count),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            Hint("Long-press a folder to rename or delete it.")
+        }
+        GroupRow(shape = SquircleShape(38.dp), onClick = { creating = true }) {
+            TintedIcon(Icons.Outlined.CreateNewFolder)
+            Text("New folder", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        }
+    }
+
+    menuFor?.let { folder ->
+        ActionsSheet(
+            title = folder.name,
+            actions = listOf(
+                SheetAction(Icons.Outlined.Edit, "Rename") { menuFor = null; renaming = folder },
+                SheetAction(Icons.Outlined.Delete, "Delete folder", destructive = true) { menuFor = null; deleting = folder },
+            ),
+            onDismiss = { menuFor = null },
+        )
+    }
+    renaming?.let { folder ->
+        FolderNameDialog(
+            title = "Rename folder",
+            initial = folder.name,
+            confirmLabel = "Rename",
+            onConfirm = { name ->
+                renaming = null
+                scope.launch { bookmarks.renameFolder(folder.id, name) }
+            },
+            onDismiss = { renaming = null },
+        )
+    }
+    deleting?.let { folder ->
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text("Delete “${folder.name}”?") },
+            text = {
+                Text(
+                    if (folder.count == 0) "The folder is empty."
+                    else "Its ${shabadCount(folder.count)} will be removed from your bookmarks. This can’t be undone."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    deleting = null
+                    scope.launch {
+                        bookmarks.deleteFolder(folder.id)
+                        toast(context, "Folder deleted")
+                    }
+                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancel") } },
+        )
+    }
+    if (creating) {
+        FolderNameDialog(
+            title = "New folder",
+            confirmLabel = "Create",
+            onConfirm = { name ->
+                creating = false
+                scope.launch { bookmarks.createFolder(name) }
+            },
+            onDismiss = { creating = false },
+        )
+    }
+}
+
+/** A bookmarked shabad as shown in a folder: its saved line, looked up in the gurbani data. */
+data class BookmarkRow(val shabadId: String, val lineId: String, val hit: SearchHit)
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class FolderViewModel(folderId: Long, bookmarks: BookmarksRepository, gurbani: GurbaniRepository) : ViewModel() {
+    val name: StateFlow<String?> = bookmarks.folder(folderId)
+        .mapLatest { it?.name }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Newest first. Shabads whose line is missing after a data update are skipped. Null while loading. */
+    val rows: StateFlow<List<BookmarkRow>?> = bookmarks.bookmarksIn(folderId)
+        .mapLatest { saved ->
+            val hits = gurbani.linesAsHits(saved.map { it.lineId }).associateBy { it.id }
+            saved.mapNotNull { b -> hits[b.lineId]?.let { BookmarkRow(b.shabadId, b.lineId, it) } }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+}
+
+/** One folder's shabads. [initialName] shows on the first frame, before the folder loads. */
+@Composable
+fun FolderScreen(
+    folderId: Long,
+    initialName: String,
+    onOpenShabad: (shabadId: String, lineId: String) -> Unit,
+    onBack: () -> Unit,
+) {
+    val bookmarks = bookmarksRepository()
+    val gurbani = repository()
+    val vm = viewModel(key = "folder-$folderId") { FolderViewModel(folderId, bookmarks, gurbani) }
+    val name by vm.name.collectAsStateWithLifecycle()
+    val rows by vm.rows.collectAsStateWithLifecycle()
+    val folders by bookmarks.folders.collectAsStateWithLifecycle(initialValue = emptyList())
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val haptics = LocalHapticFeedback.current
+
+    var menuFor by remember { mutableStateOf<BookmarkRow?>(null) }
+    var moving by remember { mutableStateOf<BookmarkRow?>(null) }
+    var newFolderFor by remember { mutableStateOf<BookmarkRow?>(null) }
+
+    val folderName = name ?: initialName
+    SettingsScaffold(folderName, onBack) {
+        val list = rows ?: return@SettingsScaffold
+        if (list.isEmpty()) {
+            EmptyCard(
+                icon = Icons.Outlined.Folder,
+                title = "No shabads here",
+                body = "Shabads you bookmark into “$folderName” will show here.",
+            )
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                list.forEachIndexed { i, row ->
+                    GroupRow(
+                        shape = groupShape(i, list.size),
+                        onClick = { onOpenShabad(row.shabadId, row.lineId) },
+                        onLongClick = {
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            menuFor = row
+                        },
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                withoutVishraams(row.hit.gurmukhi),
+                                style = GurmukhiSmallStyle.copy(fontSize = 18.sp, lineHeight = 28.sp),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            val meta = listOfNotNull(row.hit.sourceNameLatn, row.hit.page?.let { "Ang $it" }).joinToString(" · ")
+                            if (meta.isNotEmpty()) {
+                                Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            }
+            Hint("Long-press a shabad to move it or remove the bookmark.")
+        }
+    }
+
+    menuFor?.let { row ->
+        ActionsSheet(
+            title = withoutVishraams(row.hit.gurmukhi),
+            titleStyle = GurmukhiSmallStyle,
+            actions = listOf(
+                SheetAction(Icons.AutoMirrored.Outlined.DriveFileMove, "Move to another folder") { menuFor = null; moving = row },
+                SheetAction(Icons.Outlined.BookmarkRemove, "Remove bookmark", destructive = true) {
+                    menuFor = null
+                    scope.launch {
+                        bookmarks.remove(row.shabadId)
+                        toast(context, "Bookmark removed")
+                    }
+                },
+            ),
+            onDismiss = { menuFor = null },
+        )
+    }
+    moving?.let { row ->
+        FolderPickerSheet(
+            title = "Move to folder",
+            folders = folders,
+            excludeId = folderId,
+            onPick = { target ->
+                moving = null
+                scope.launch {
+                    bookmarks.move(row.shabadId, target.id)
+                    toast(context, "Moved to ${target.name}")
+                }
+            },
+            onNewFolder = { moving = null; newFolderFor = row },
+            onDismiss = { moving = null },
+        )
+    }
+    newFolderFor?.let { row ->
+        FolderNameDialog(
+            title = "New folder",
+            confirmLabel = "Move",
+            onConfirm = { newName ->
+                newFolderFor = null
+                scope.launch {
+                    val id = bookmarks.createFolder(newName)
+                    bookmarks.move(row.shabadId, id)
+                    toast(context, "Moved to ${BookmarksRepository.cleanName(newName)}")
+                }
+            },
+            onDismiss = { newFolderFor = null },
+        )
+    }
+}
+
+/**
+ * A row in a group, like the home page's recent searches, that can also be
+ * long-pressed (Surface(onClick) can't).
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun GroupRow(
+    shape: SquircleShape,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
+    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        content = content,
+    )
+}
+
+@Composable
+private fun Hint(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 16.dp),
+    )
+}
+
+/** For an empty page: an icon, what's missing, how to fill it, and an optional button. */
+@Composable
+private fun EmptyCard(
+    icon: ImageVector,
+    title: String,
+    body: String,
+    buttonLabel: String? = null,
+    onButton: () -> Unit = {},
+) {
+    Surface(shape = SquircleShape(38.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Column(
+            Modifier.fillMaxWidth().padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            TintedIcon(icon, 56.dp)
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(
+                body,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            if (buttonLabel != null) {
+                FilledTonalButton(onClick = onButton) { Text(buttonLabel) }
+            }
+        }
+    }
+}
