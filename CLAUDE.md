@@ -33,9 +33,13 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 - **Gurbani text is never altered.** Shabad OS's terms forbid adding, deleting or
   altering words. Display-only choices (hiding vishraam marks, display names) are fine.
 - **Never assemble or compose banis.** Use only banis exactly as Shabad OS defines them.
-- **SGPC (Rehat Maryada) versions** where banis differ by tradition. The Taksal
-  RHRT and CPDT are hidden (`GurbaniRepository.HIDDEN_BANIS`). Nitnem's Chaupai is
-  BNCP (Benti Chaupai Sahib), as is.
+- **SGPC (Rehat Maryada) versions in Nitnem** where banis differ by tradition:
+  Nitnem's Rehras is RHRS ("Rehras Sahib") and its Chaupai is BNCP (Benti
+  Chaupai Sahib), as is. The Taksal RHRT and CPDT were hidden
+  (`GurbaniRepository.HIDDEN_BANIS`) until the home redesign (Dec 2026), when
+  the owner brought them back **in Other banis only**, under Shabad OS's own
+  names ("Rehras Sahib (T.)", "Chaupai Sahib (T.)", no display override).
+  Nitnem never changes.
 - **Variable fonts only get a weight setting.** Never simulate bolding (e.g. stroke tricks).
 
 ## Data pipeline (`tools/build-db/build_db.py`)
@@ -70,8 +74,25 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 - Bani display-name overrides are in `GurbaniRepository.display()`: "Rehras Sahib"
   (no "(S.)"), "Japji Sahib", "Tav Prasad Savaiye" (no "(Sravag Sudh)"). All other
   names come from Shabad OS.
-- Home banis are a curated list in `HomeViewModel`: Nitnem, Evening, Night, then
-  More banis, with Ardaas always last.
+- Home page = owner's design "B2" (mockups on the keypad canvas; `ui/home/`):
+  - A **Nitnem** card (primaryContainer) with its 8 banis as buttons, Gurmukhi
+    over English: Japji, Jaap, Tav Prasad Savaiye, Benti Chaupai, Anand,
+    Rehras, Sohila, Ardaas (`GurbaniRepository.NITNEM`; RHRS and BNCP, never
+    the Taksal versions).
+  - Three tiles: **Other banis** (secondaryContainer), **Bookmarks**
+    (tertiaryContainer), **Progress** (surfaceVariant). Other banis lists every
+    other bani: ASKV, SHZR, ARTI, SKMI, SLK9 first (`OTHER_BANIS_FIRST`), then
+    Shabad OS's order, RHRT/CPDT included. Bookmarks and Progress open "Coming
+    soon" pages (Progress = paath and daswand tracking, later).
+  - **Recent searches**: the latest 3 from search history (source · Ang),
+    "See all" opens search; opening one records it again, as in search. A new
+    user (no history) gets a "Find any shabad" tip with a Search button
+    instead; nothing shows until history has loaded. Latest bookmarks (cards
+    to swipe sideways, with their folder) come with the bookmarks feature.
+  - **Text never overflows a button** (owner's rule): `FitColumnsGrid`
+    measures the longest label at the real text size (app text size x phone
+    font size) and drops the whole grid to fewer per row (Nitnem 2 -> 1,
+    tiles 3 -> 1). Buttons have minimum heights, never fixed ones.
 - Reader settings (Aa sheet): size, thickness (real font weight 300-800), line
   spacing (lineHeight multiplier), vishraam colors. Defaults, chosen by the owner:
   size 36, weight 450, line spacing 1.4, vishraam colors off.
@@ -206,7 +227,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   the reader only); it uses the defaults (`SEARCH_TEXT`). Recent rows have 8dp
   above and below the text (`RECENT_ROW_PADDING`); result rows keep 4dp.
 - English search example is `ncr` (ਨਹੀ ਛੋਡਉ ਰੇ ਬਾਬਾ; shows c = ਛ), in the
-  search placeholder and `README.md`; keep them in sync. Not `snkp`: Sat Naam
+  search placeholder, the home page's new-user tip and `README.md`; keep them
+  in sync. Not `snkp`: Sat Naam
   Karta Purakh is everywhere, so its results all look the same.
 
 ## Gotchas

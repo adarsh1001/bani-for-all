@@ -12,6 +12,18 @@ data object HomeRoute : NavKey
 @Serializable
 data object SearchRoute : NavKey
 
+/** Every bani not in Nitnem (home page tile). */
+@Serializable
+data object OtherBanisRoute : NavKey
+
+/** Coming soon. */
+@Serializable
+data object BookmarksRoute : NavKey
+
+/** Paath and daswand tracking. Coming soon. */
+@Serializable
+data object ProgressRoute : NavKey
+
 @Serializable
 data object SettingsRoute : NavKey
 

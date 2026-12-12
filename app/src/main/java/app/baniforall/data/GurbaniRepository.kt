@@ -28,29 +28,36 @@ class GurbaniRepository(private val context: Context) {
             .also { database = it }
     }.dao()
 
-    suspend fun banis(): List<BaniEntity> = dao().banis().filter { it.id !in HIDDEN_BANIS }.map { it.display() }
+    /** Every bani in the data, in Shabad OS's order, with our display names. */
+    suspend fun banis(): List<BaniEntity> = dao().banis().map { it.display() }
 
     suspend fun bani(id: String): BaniEntity? = dao().bani(id)?.display()
 
-    private companion object {
-        // We follow the SGPC (Sikh Rehat Maryada) versions where banis differ by
-        // tradition, and hide Damdami Taksal's: RHRT (Rehras Sahib) and CPDT
-        // (Chaupai Sahib), both with a longer Chaupai. For Chaupai, Nitnem uses
-        // BNCP (Benti Chaupai Sahib).
-        val HIDDEN_BANIS = setOf("RHRT", "CPDT")
+    companion object {
+        // Nitnem, in reading order. It follows the SGPC (Sikh Rehat Maryada)
+        // versions where banis differ by tradition: RHRS for Rehras Sahib, and
+        // BNCP (Benti Chaupai Sahib) for Chaupai. Damdami Taksal's versions,
+        // RHRT and CPDT (both with a longer Chaupai), are under Other banis
+        // with Shabad OS's own names, "(T.)" included (owner's choice).
+        val NITNEM = listOf("JAPJ", "JAAP", "TPSS", "BNCP", "ANND", "RHRS", "SHLA", "ARDS")
+
+        // Other banis start with these, in this order (owner's choice); the
+        // rest follow in Shabad OS's order.
+        val OTHER_BANIS_FIRST = listOf("ASKV", "SHZR", "ARTI", "SKMI", "SLK9")
 
         // Sources that can be opened by Ang: Sri Guru Granth Sahib and Sri Dasam
         // Granth. (Ganj Nama also has page numbers, 1-10, but nobody looks it up
         // by page, so it's left out.)
-        val ANG_SOURCES = listOf("SGGS", "SDGR")
+        private val ANG_SOURCES = listOf("SGGS", "SDGR")
 
         // Display names that differ from Shabad OS's:
         // - RHRS: Shabad OS marks versions with suffixes like "(S.)" for SGPC.
         //   With only one version shown, a plain name reads better.
         // - JAPJ: Shabad OS writes "Jap Ji Sahib"; "Japji Sahib" is the common spelling.
         // - TPSS: the "(Sravag Sudh)" suffix tells it apart from the other Tav Prasad
-        //   Savaiye ("Deenan Ki"), which the app doesn't list.
-        fun BaniEntity.display(): BaniEntity = when (id) {
+        //   Savaiye; Nitnem's is this one, and "Tav Prasad Savaiye (Deenan Ki)"
+        //   keeps its suffix under Other banis.
+        private fun BaniEntity.display(): BaniEntity = when (id) {
             "RHRS" -> copy(nameLatn = "Rehras Sahib", nameGuru = "ਰਹਰਾਸਿ ਸਾਹਿਬ")
             "JAPJ" -> copy(nameLatn = "Japji Sahib")
             "TPSS" -> copy(nameLatn = "Tav Prasad Savaiye", nameGuru = "ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵਯੇ")
@@ -60,7 +67,7 @@ class GurbaniRepository(private val context: Context) {
         // Short source names for the search filter pills, by Shabad OS source ID.
         // The full names (e.g. "Divan-i-Goya, Bhai Nand Lal") are too long for a
         // pill. Sources not listed here show their full name.
-        val SHORT_SOURCE_NAMES = mapOf(
+        private val SHORT_SOURCE_NAMES = mapOf(
             "SGGS" to "Guru Granth Sahib",
             "SDGR" to "Dasam Granth",
             "VBGJ" to "Vaaran Bhai Gurdas",
@@ -72,6 +79,13 @@ class GurbaniRepository(private val context: Context) {
             "SRBL" to "Sarabloh Granth",
             "ARDS" to "Ardaas",
         )
+    }
+
+    /** Every bani not in Nitnem: [OTHER_BANIS_FIRST], then the rest in Shabad OS's order. */
+    suspend fun otherBanis(): List<BaniEntity> {
+        val others = banis().filter { it.id !in NITNEM }
+        val first = OTHER_BANIS_FIRST.mapNotNull { id -> others.firstOrNull { it.id == id } }
+        return first + others.filter { it.id !in OTHER_BANIS_FIRST }
     }
 
     /** Sources (scriptures) in scripture order, with short names for the search filter. */
@@ -90,8 +104,12 @@ class GurbaniRepository(private val context: Context) {
      */
     suspend fun linesAsHits(lineIds: List<String>): List<SearchHit> {
         if (lineIds.isEmpty()) return emptyList()
+        // Short source names ("Guru Granth Sahib"), as on the search filter pills.
+        val shortNames = dao().sources().associate { src -> src.nameLatn to (SHORT_SOURCE_NAMES[src.id] ?: src.nameLatn) }
         val byId = dao().hitsByLineIds(lineIds).associateBy { it.id }
-        return lineIds.mapNotNull { byId[it] }
+        return lineIds.mapNotNull { id ->
+            byId[id]?.let { hit -> hit.copy(sourceNameLatn = hit.sourceNameLatn?.let { shortNames[it] ?: it }) }
+        }
     }
 
     /** Ang [ang] of Sri Guru Granth Sahib and of Sri Dasam Granth, where they have one. */

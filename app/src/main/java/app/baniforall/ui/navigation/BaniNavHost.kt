@@ -15,6 +15,12 @@ import app.baniforall.ui.search.SearchScreen
 import app.baniforall.ui.settings.AboutScreen
 import app.baniforall.ui.settings.AppearanceScreen
 import app.baniforall.ui.settings.SettingsScreen
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Insights
+import app.baniforall.ui.home.ComingSoonScreen
+import app.baniforall.ui.home.HomeActions
+import app.baniforall.ui.home.OtherBanisScreen
 
 /**
  * The app's screens and how to move between them. The back stack is just a list
@@ -50,9 +56,43 @@ fun BaniNavHost(darkTheme: Boolean, appTextScale: Float) {
             entry<HomeRoute> {
                 AppTextScale(appTextScale) {
                     HomeScreen(
+                        HomeActions(
+                            openBani = { backStack.add(BaniRoute(it)) },
+                            openOtherBanis = { backStack.add(OtherBanisRoute) },
+                            openBookmarks = { backStack.add(BookmarksRoute) },
+                            openProgress = { backStack.add(ProgressRoute) },
+                            openSearch = { backStack.add(SearchRoute) },
+                            openShabad = { shabadId, lineId -> backStack.add(ShabadRoute(shabadId, lineId)) },
+                            openSettings = { backStack.add(SettingsRoute) },
+                        )
+                    )
+                }
+            }
+            entry<OtherBanisRoute> {
+                AppTextScale(appTextScale) {
+                    OtherBanisScreen(
                         onOpenBani = { backStack.add(BaniRoute(it)) },
-                        onOpenSearch = { backStack.add(SearchRoute) },
-                        onOpenSettings = { backStack.add(SettingsRoute) },
+                        onBack = { backStack.removeLastOrNull() },
+                    )
+                }
+            }
+            entry<BookmarksRoute> {
+                AppTextScale(appTextScale) {
+                    ComingSoonScreen(
+                        "Bookmarks",
+                        Icons.Outlined.BookmarkBorder,
+                        "Save shabads into folders, and find them here and on the home page.",
+                        onBack = { backStack.removeLastOrNull() },
+                    )
+                }
+            }
+            entry<ProgressRoute> {
+                AppTextScale(appTextScale) {
+                    ComingSoonScreen(
+                        "Progress",
+                        Icons.Outlined.Insights,
+                        "Keep track of the paaths you\u2019ve done, and of your daswand.",
+                        onBack = { backStack.removeLastOrNull() },
                     )
                 }
             }
