@@ -18,6 +18,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 - **Commit finished fixes, but never publish a GitHub release unless the owner
   asks.** Fixes accumulate on `main` and ship together in the next release.
   Local release builds for testing are fine.
+- **Leave the bundled database alone** unless the owner asks: build features
+  from new queries over the existing schema and data. If a feature truly needs
+  a schema or data change, say so and ask first.
 - Build environment (the shell may not have it set):
   `export JAVA_HOME=$HOME/opt/android-studio/jbr ANDROID_HOME=$HOME/Android/Sdk`
 
@@ -82,7 +85,6 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   linear, `SPEED = 2`. Navigation 3 scrubs one timeline
   with gesture progress. Keep transitions short: a leaving screen catches taps
   while it animates.
-
 - Search: results from 3 letters (`MIN_QUERY_LENGTH`). With an empty box, search
   shows **Recent**: the last 10 shabads opened from search (`HistoryRepository`,
   its own DataStore file, most recent first, deduplicated by shabad). Only opened
@@ -108,6 +110,14 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 - Gurmukhi keypad (owner picked "design A" of 3): two vargs side by side per
   row (4 letter rows), a quieter Gurmukhi digit row on top, and hide + delete
   keys beside ਯਰਲਵੜ. Rounded-square keys, panel with rounded top corners.
+  Mockups of the 3 options vs the old keypad (private canvas):
+  https://claude.ai/artifact/8dGF36Z1TD9qnDL8zDUfeK
+- Search text sizes (owner's choice), as fractions of the reader size:
+  results 0.65× with source · Ang underneath; Recent 0.5×, line only
+  (`RESULT_SIZE`, `RECENT_SIZE` in `SearchScreen.kt`).
+- English search example is `ncr` (ਨਹੀ ਛੋਡਉ ਰੇ ਬਾਬਾ; shows c = ਛ), in the
+  search placeholder and `README.md`; keep them in sync. Not `snkp`: Sat Naam
+  Karta Purakh is everywhere, so its results all look the same.
 
 ## Gotchas
 
@@ -123,6 +133,14 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   (`gh release create ... --prerelease`). Bump `versionCode` and `versionName` in
   `app/build.gradle.kts` for every release; Android won't update to an equal or
   lower `versionCode`.
+  Releases are built and signed only on the owner's computer (the key never
+  leaves it; the owner doesn't use cloud sessions for this project). Release
+  notes follow the previous release's format: "Changes since", Install,
+  SHA-256, the Shabad OS commit. After publishing, download the asset back and
+  compare its checksum, and check the prerelease flag and tag.
+- `FirstLetters.normalizeGurmukhi`/`normalizeLatin` silently drop digits, so
+  `SearchViewModel` must classify the query (letters / digits / mixed) BEFORE
+  normalizing, or "snk1" would search "snk".
 - Compose trims line-height space above the first and below the last line of a
   text block by default. `GurbaniLine` uses `LineHeightStyle.Trim.None` so the
   line-spacing setting also spaces out separate gurbani lines. `GurbaniLine` has
