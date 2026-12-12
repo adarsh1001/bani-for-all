@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlin.math.max
 
 /*
@@ -47,18 +48,22 @@ class BigTitleState {
 fun rememberBigTitleState(): BigTitleState = remember { BigTitleState() }
 
 /**
- * The content starts this far down the screen (27.5%; owner-approved mockup:
- * 232dp of an 844dp-tall phone). A share of the height, so it looks the same
- * on any phone.
+ * The first item's visible top sits this far down the screen: 34.1%, where
+ * Samsung's Settings app starts its first card (owner's request, measured on
+ * a Galaxy S25+: 799px of 2340). Samsung centers its title the same way we
+ * do, so the title lands where Samsung's does too. A share of the height, so
+ * it looks the same on any phone. (Was 27.5%, from an earlier mockup.)
  */
-private const val HEADER_FRACTION = 232f / 844f
+private const val CONTENT_TOP_FRACTION = 799f / 2340f
 
 /**
  * The page title, large and centered: horizontally, and vertically halfway
  * between the top of the screen and the top of the first item below it.
  *
- * Measured from the top of the screen, the first item starts at
- * [HEADER_FRACTION] of the screen's height plus [firstItemInset].
+ * Measured from the top of the screen, the first item's visible top is at
+ * [CONTENT_TOP_FRACTION] of the screen's height on every page: this item
+ * ends [firstItemInset] above that, since the first item has that much empty
+ * space at its top (e.g. the settings pages' 8dp top padding).
  *
  * @param topBarBottom where this item starts: below the status bar and top bar
  *   (the Scaffold's top padding).
@@ -77,10 +82,11 @@ fun BigTitle(
 ) {
     val density = LocalDensity.current
     val screenHeight = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
-    val headerBottom = screenHeight * HEADER_FRACTION
+    val contentTop = screenHeight * CONTENT_TOP_FRACTION
+    val headerBottom = contentTop - firstItemInset
     val itemHeight = headerBottom - spacingAfter - topBarBottom
     // The title's center, from the top of this item.
-    val titleCenter = (headerBottom + firstItemInset) / 2 - topBarBottom
+    val titleCenter = contentTop / 2 - topBarBottom
 
     // Scrolled far enough that the list dropped this item: fully collapsed.
     DisposableEffect(state) { onDispose { state.collapsed = 1f } }
@@ -89,7 +95,13 @@ fun BigTitle(
         content = {
             Text(
                 title,
-                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
+                // 34sp: the size of Samsung's Settings title (owner's request,
+                // measured from screenshots: 1.2x Material's 28sp headlineMedium).
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontSize = 34.sp,
+                    lineHeight = 42.sp,
+                    fontWeight = FontWeight.SemiBold,
+                ),
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.onGloballyPositioned { coords ->

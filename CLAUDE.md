@@ -168,9 +168,12 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     license is unknown: ask them before using it).
 - One-handed page titles (home, Settings, Appearance; **not** About, not
   search, not the readers), after Samsung's One UI, owner-approved mockup on
-  the keypad canvas: content starts 232/844 (27.5%) down the screen
-  (`HEADER_FRACTION` in `ui/components/BigTitle.kt`), and the title is large
-  (headlineMedium, SemiBold, `primary`) and centered horizontally and
+  the keypad canvas: the first item's visible top is 34.1% down the screen
+  on every page (`CONTENT_TOP_FRACTION` in `ui/components/BigTitle.kt`;
+  matched to Samsung's Settings app from the owner's S25+ screenshots,
+  799px of 2340; it was 27.5% before), and the title is large
+  (34sp, Samsung's Settings title size from the same screenshots; SemiBold,
+  `primary`) and centered horizontally and
   vertically halfway between the very top of the screen and the top of the
   first item (owner drew it: not centered in the header alone). It's the
   first item of the scrolling content (`BigTitle`), since Material's large
@@ -236,8 +239,14 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   before the first line (`PROGRESS_GAP`), and a Go to button (grid of 24, 6 per row) before Aa. Previous/Next
   after the last line, like Ang pages. Owner's rule: it resets to 1 **only**
   when the last line of ashtpadi 24 has been fully on screen
-  (`onReachedEnd`), never just for opening or passing through 24. No progress
-  on the home card (owner: not now). All other banis stay one page.
+  (`onReachedEnd`), never just for opening or passing through 24; finishing
+  isn't announced (a "complete" note was removed: **no sentences of ours in
+  the reader**, only controls). Last page: "‹ Ashtpadi 23" and "Start from
+  1". Previous/Next buttons (here and on Ang pages) use Material's
+  icon-button padding, 16dp on the icon side (`ICON_START_PADDING`,
+  `ICON_END_PADDING`); with 24dp both sides "Ashtpadi 23" wrapped on the
+  left button. No progress on the home card (owner: not now). All other
+  banis stay one page.
 - Search keyboard: hides on any user scroll of the list (or the keypad's hide
   key) and stays hidden (saved across a trip to a shabad) until the field is
   tapped, the mode is switched or the query cleared.
