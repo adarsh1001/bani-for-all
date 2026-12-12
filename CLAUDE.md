@@ -23,6 +23,23 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   a schema or data change, say so and ask first.
 - Build environment (the shell may not have it set):
   `export JAVA_HOME=$HOME/opt/android-studio/jbr ANDROID_HOME=$HOME/Android/Sdk`
+- **UI changes: mockup first.** The owner reviews visual changes as mockups
+  on the project's design canvas (the "keypad canvas",
+  https://claude.ai/artifact/8dGF36Z1TD9qnDL8zDUfeK; every mockup so far is
+  there, one row per topic) before any code. Read the canvas's `SKILL.md`
+  and re-read `project/canvas.json` before writing; never overwrite the
+  owner's hand edits or drawings without saying so.
+- **Test device: the owner's Samsung Galaxy S25+** (1080x2340 px, ~384dp
+  wide, 120 Hz, One UI's own Material You palette, which is more vivid than
+  the AOSP one). Don't use the emulator: it crashed here, and the owner
+  tests on the real phone. Screenshots from it are 1080x2340, so pixel
+  measurements compare directly (e.g. against Samsung's own apps).
+- **Typical loop:** the owner asks for a change, then "commit and release";
+  each round is a new pre-release (bump `versionCode`/`versionName`, build,
+  verify, commit, push, release, check). The owner tests after.
+- **Keep subagents short and focused.** A read-only investigation agent once
+  ran 11 minutes and ~175k tokens before the owner stopped it; investigate
+  directly, or give agents a tight scope.
 
 ## Hard constraints
 
@@ -92,8 +109,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     (`GurbaniRepository.NITNEM`; RHRS and BNCP, never the Taksal versions).
     Other banis lists every other bani: ASKV, SHZR, ARTI, SKMI, SLK9 first
     (`OTHER_BANIS_FIRST`), then Shabad OS's order, RHRT/CPDT included.
-    Bookmarks and Progress open "Coming soon" pages (Progress = paath and
-    daswand tracking, later). Both lists are kept in memory once home reads
+    Bookmarks opens the Bookmarks page (see "Bookmarks"); Progress still opens
+    a "Coming soon" page (paath and daswand tracking, later). Both lists are kept in memory once home reads
     them (`cachedNitnemBanis`, `cachedOtherBanis`), so their pages show the
     list on the first frame instead of popping it in while sliding in.
   - **Recent searches**: the latest 3 from search history (source · Ang),
@@ -346,6 +363,25 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   where reading the rows alone takes 12 ms. A covering index and an in-memory
   matcher were measured and rejected as not worth it; FTS can't do the letter
   groups. Don't re-optimize without a measured problem.
+
+## Known issues
+
+- Opening a settings-style page (`SettingsScaffold`: Settings, Appearance,
+  Other banis, Nitnem, Bookmarks, folders) can look slightly less smooth
+  than opening a reader. Not confirmed: "Profile HWUI rendering" bars showed
+  about the same first-frame cost for both. Lists are ready on the first
+  frame (cached), so no content pops in mid-slide. Ideas not tried, since
+  they change the motion: start the slide a frame later, or a gentler-start
+  easing.
+
+## Parked ideas
+
+- A "sunrise to night" Nitnem card: a fixed diagonal gradient (lime-yellow
+  sun, orange evening, violet, deep blue moon) with morning, evening and
+  night colored bani buttons. Mockups on the canvas ("Nitnem card: sunrise
+  to night"). The owner liked the idea but not how it looked in light mode;
+  revisit later. A yellow button can't stand out on a light yellow card
+  (contrast ~1.4:1), so it needs a different light-mode treatment.
 
 ## Roadmap (not implemented yet)
 
