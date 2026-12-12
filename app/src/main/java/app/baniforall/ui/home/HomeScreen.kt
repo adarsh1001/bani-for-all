@@ -200,8 +200,10 @@ private fun NitnemCard(banis: List<BaniEntity>, onOpenBani: (String) -> Unit) {
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ) {
-        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        // 12dp at the sides (not 16): more room for the names, so even Benti
+        // Chaupai Sahib fits on one line on most phones.
+        Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 18.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(Modifier.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(Icons.Outlined.WbSunny, contentDescription = null)
                 Text("Nitnem", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
             }
@@ -209,6 +211,7 @@ private fun NitnemCard(banis: List<BaniEntity>, onOpenBani: (String) -> Unit) {
                 count = banis.size,
                 texts = banis.flatMap { listOf(CellText(it.nameGuru, gurmukhiStyle), CellText(it.nameLatn, latinStyle)) },
                 columnChoices = listOf(2, 1),
+                maxLines = 2,
                 cellPadding = NITNEM_CELL_PADDING,
                 spacing = 8.dp,
             ) { i, modifier ->
@@ -235,7 +238,7 @@ private fun NitnemCard(banis: List<BaniEntity>, onOpenBani: (String) -> Unit) {
     }
 }
 
-private val NITNEM_CELL_PADDING = 14.dp
+private val NITNEM_CELL_PADDING = 12.dp
 
 /** Other banis, Bookmarks and Progress: three across, stacked if their names don't fit. */
 @Composable
@@ -252,6 +255,7 @@ private fun SectionTiles(otherBaniCount: Int, actions: HomeActions) {
         count = tiles.size,
         texts = tiles.map { CellText(it.label, labelStyle) },
         columnChoices = listOf(3, 1),
+        maxLines = 2,
         cellPadding = 12.dp,
         spacing = 12.dp,
     ) { i, modifier ->

@@ -90,9 +90,14 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     instead; nothing shows until history has loaded. Latest bookmarks (cards
     to swipe sideways, with their folder) come with the bookmarks feature.
   - **Text never overflows a button** (owner's rule): `FitColumnsGrid`
-    measures the longest label at the real text size (app text size x phone
-    font size) and drops the whole grid to fewer per row (Nitnem 2 -> 1,
-    tiles 3 -> 1). Buttons have minimum heights, never fixed ones.
+    measures every label at the real text size (app text size x phone font
+    size) and drops the whole grid to fewer per row (Nitnem 2 -> 1, tiles
+    3 -> 1) only when a label needs more than 2 lines or a single word
+    doesn't fit. A one-line-only rule was too strict: on a Galaxy S25+
+    (384dp wide) at default size, Benti Chaupai Sahib missed by ~5dp and the
+    whole grid went one per row. Nitnem card padding is 12dp (sides and
+    buttons) for the same reason. Buttons have minimum heights, never fixed
+    ones; a row's buttons share the tallest one's height.
 - Reader settings (Aa sheet): size, thickness (real font weight 300-800), line
   spacing (lineHeight multiplier), vishraam colors. Defaults, chosen by the owner:
   size 36, weight 450, line spacing 1.4, vishraam colors off.
