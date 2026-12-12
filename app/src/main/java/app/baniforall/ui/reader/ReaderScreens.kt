@@ -150,7 +150,7 @@ private fun AngPager(ang: Int, lastAng: Int?, onPrevious: () -> Unit, onNext: ()
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (ang > 1) {
-            FilledTonalButton(onClick = onPrevious, modifier = Modifier.weight(1f)) {
+            FilledTonalButton(onClick = onPrevious, contentPadding = ICON_START_PADDING, modifier = Modifier.weight(1f)) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null)
                 Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                 Text("Ang ${ang - 1}")
@@ -160,7 +160,7 @@ private fun AngPager(ang: Int, lastAng: Int?, onPrevious: () -> Unit, onNext: ()
         }
         // Hidden on the last Ang, and until the last Ang is known.
         if (lastAng != null && ang < lastAng) {
-            FilledTonalButton(onClick = onNext, modifier = Modifier.weight(1f)) {
+            FilledTonalButton(onClick = onNext, contentPadding = ICON_END_PADDING, modifier = Modifier.weight(1f)) {
                 Text("Ang ${ang + 1}")
                 Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)

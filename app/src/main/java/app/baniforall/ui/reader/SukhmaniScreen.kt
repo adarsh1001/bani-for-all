@@ -3,6 +3,7 @@ package app.baniforall.ui.reader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,7 +14,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FormatListNumbered
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -41,7 +41,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -173,7 +172,6 @@ fun SukhmaniScreen(onBack: () -> Unit) {
                 AshtpadiPager(
                     page = page,
                     count = count,
-                    baniName = name,
                     onPrevious = { goTo(page - 1) },
                     onNext = { goTo(page + 1) },
                     onStartOver = { goTo(1) },
@@ -207,39 +205,26 @@ fun SukhmaniScreen(onBack: () -> Unit) {
 }
 
 /**
- * After the last line: Previous and Next ashtpadi. On the last one, a note
- * that the bani is complete and a way back to the first.
+ * After the last line: Previous and Next ashtpadi; on the last one, Start
+ * from 1 instead of Next. Only buttons: no sentences in the reader (owner),
+ * so finishing (which resets to 1 for next time) isn't announced.
  */
 @Composable
 private fun AshtpadiPager(
     page: Int,
     count: Int,
-    baniName: String,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onStartOver: () -> Unit,
 ) {
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        if (page == count) {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Text("$baniName complete", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                }
-                Text(
-                    "Next time it opens at ashtpadi 1.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-            }
-        }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (page > 1) {
-                FilledTonalButton(onClick = onPrevious, modifier = Modifier.weight(1f)) {
+                FilledTonalButton(
+                    onClick = onPrevious,
+                    contentPadding = ICON_START_PADDING,
+                    modifier = Modifier.weight(1f),
+                ) {
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null)
                     Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                     Text("Ashtpadi ${page - 1}")
@@ -248,7 +233,11 @@ private fun AshtpadiPager(
                 Spacer(Modifier.weight(1f))
             }
             if (page < count) {
-                FilledTonalButton(onClick = onNext, modifier = Modifier.weight(1f)) {
+                FilledTonalButton(
+                    onClick = onNext,
+                    contentPadding = ICON_END_PADDING,
+                    modifier = Modifier.weight(1f),
+                ) {
                     Text("Ashtpadi ${page + 1}")
                     Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
@@ -261,6 +250,14 @@ private fun AshtpadiPager(
         }
     }
 }
+
+/**
+ * Material's padding for a button with an icon: 16dp on the icon's side
+ * instead of 24, which leaves "Ashtpadi 23" room for one line (with 24dp
+ * both sides, the left button, whose arrow comes first, wrapped it to two).
+ */
+internal val ICON_START_PADDING = ButtonDefaults.ButtonWithIconContentPadding
+internal val ICON_END_PADDING = PaddingValues(start = 24.dp, top = 8.dp, end = 16.dp, bottom = 8.dp)
 
 /** Go to any ashtpadi: all of them in a grid, six to a row, the current one filled. */
 @OptIn(ExperimentalMaterial3Api::class)
