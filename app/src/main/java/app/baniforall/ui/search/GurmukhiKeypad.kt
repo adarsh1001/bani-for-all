@@ -43,8 +43,8 @@ private val PAIRED_VARGS = listOf(
 private const val LAST_VARG = "ਯਰਲਵੜ"
 
 private val KeyShape = RoundedCornerShape(10.dp)
-private val LetterKeyHeight = 42.dp
-private val DigitKeyHeight = 38.dp
+private val LetterKeyHeight = 50.dp
+private val DigitKeyHeight = 42.dp
 
 /**
  * An on-screen keyboard for typing the first letter of each word, or an Ang
@@ -66,12 +66,12 @@ fun GurmukhiKeypad(
         // The panel's color runs behind the navigation bar; the keys stay above it.
         Column(
             Modifier.navigationBarsPadding().padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             // Digits: quieter than the letters, as letters are the usual search.
             PairedRow(
-                left = { CharKeys(DIGITS.take(5), onLetter, colors.surfaceContainerHighest, colors.onSurfaceVariant, DigitKeyHeight, 18.sp) },
-                right = { CharKeys(DIGITS.drop(5), onLetter, colors.surfaceContainerHighest, colors.onSurfaceVariant, DigitKeyHeight, 18.sp) },
+                left = { CharKeys(DIGITS.take(5), onLetter, colors.surfaceContainerHighest, colors.onSurfaceVariant, DigitKeyHeight, 20.sp) },
+                right = { CharKeys(DIGITS.drop(5), onLetter, colors.surfaceContainerHighest, colors.onSurfaceVariant, DigitKeyHeight, 20.sp) },
             )
             for ((left, right) in PAIRED_VARGS) {
                 PairedRow(
@@ -112,7 +112,7 @@ private fun RowScope.CharKeys(
     container: Color = MaterialTheme.colorScheme.secondaryContainer,
     content: Color = MaterialTheme.colorScheme.onSecondaryContainer,
     height: Dp = LetterKeyHeight,
-    fontSize: TextUnit = 20.sp,
+    fontSize: TextUnit = 24.sp,
 ) {
     for (c in chars) {
         Key({ onChar(c) }, container, content, height) {

@@ -110,6 +110,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 - Gurmukhi keypad (owner picked "design A" of 3): two vargs side by side per
   row (4 letter rows), a quieter Gurmukhi digit row on top, and hide + delete
   keys beside ਯਰਲਵੜ. Rounded-square keys, panel with rounded top corners.
+  Key sizes match the owner's English keyboard: letters 50dp (24sp), digits
+  42dp (20sp), 8dp between rows.
   Mockups of the 3 options vs the old keypad (private canvas):
   https://claude.ai/artifact/8dGF36Z1TD9qnDL8zDUfeK
 - Search text sizes (owner's choice), as fractions of the reader size:
