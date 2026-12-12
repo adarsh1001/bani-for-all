@@ -75,6 +75,16 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 - Reader settings (Aa sheet): size, thickness (real font weight 300-800), line
   spacing (lineHeight multiplier), vishraam colors. Defaults, chosen by the owner:
   size 36, weight 450, line spacing 1.4, vishraam colors off.
+- Text color (Aa sheet, between Line spacing and Color vishraams; owner-approved
+  mockup on the keypad canvas): Standard (default, `onSurface`), Soft
+  (`onSurfaceVariant`), Tinted (`onPrimaryContainer`). Each is a Material You
+  role, so it has light and dark versions and follows the wallpaper; never
+  hardcode colors. 3 cards showing ੳਅੲ in that color on the page background,
+  radio + name under each, and a caption for the selected one. Applies to the
+  reader and search results (`TextColor`, `text_color` setting). Tinted shares
+  its hue with the heavy-vishraam color (`primary`); the owner accepted that.
+  The page background is `colorScheme.background` in both modes (light is a
+  tinted near-white, not #FFFFFF).
 - App settings (`ui/settings/`): a menu of two pages, Appearance and About
   (owner-approved mockups on the keypad canvas linked below).
   - Appearance: theme Auto (default; follows the phone) / Light / Dark, shown as

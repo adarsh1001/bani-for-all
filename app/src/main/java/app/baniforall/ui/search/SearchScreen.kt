@@ -364,6 +364,7 @@ private fun AngRow(hit: AngHit, settings: ReaderSettings, onOpen: () -> Unit) {
                 vishraamColors = settings.vishraamColors,
                 fontWeight = settings.fontWeight,
                 lineSpacing = settings.lineSpacing,
+                textColor = settings.textColor,
                 centered = false,
             )
         }
@@ -463,6 +464,7 @@ private fun HitRow(
                 vishraamColors = settings.vishraamColors,
                 fontWeight = settings.fontWeight,
                 lineSpacing = settings.lineSpacing,
+                textColor = settings.textColor,
                 centered = false,
             )
             if (showSource) {

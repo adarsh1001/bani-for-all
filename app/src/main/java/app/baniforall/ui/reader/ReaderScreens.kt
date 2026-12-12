@@ -241,6 +241,7 @@ private fun ReaderContentScreen(
                             vishraamColors = current.vishraamColors,
                             fontWeight = current.fontWeight,
                             lineSpacing = current.lineSpacing,
+                            textColor = current.textColor,
                             highlighted = line.id == highlightLineId,
                         )
                     }

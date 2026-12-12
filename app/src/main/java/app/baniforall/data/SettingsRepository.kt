@@ -20,6 +20,8 @@ data class ReaderSettings(
     val fontWeight: Int = DEFAULT_WEIGHT,
     /** Line height as a multiple of the text size. Also sets the gap between lines. */
     val lineSpacing: Float = DEFAULT_LINE_SPACING,
+    /** Gurbani text color, one of three Material You roles. */
+    val textColor: TextColor = TextColor.STANDARD,
 ) {
     companion object {
         const val DEFAULT_SIZE = 36f
@@ -34,6 +36,15 @@ data class ReaderSettings(
         const val MAX_LINE_SPACING = 2.4f
     }
 }
+
+/**
+ * Gurbani text color in the reader and search. Each is a Material You color
+ * role, so it has a light and a dark version and follows the wallpaper:
+ * STANDARD = onSurface (highest contrast, the default), SOFT = onSurfaceVariant,
+ * TINTED = onPrimaryContainer (a deep, or in dark mode pale, shade of the
+ * wallpaper's main color).
+ */
+enum class TextColor { STANDARD, SOFT, TINTED }
 
 /** Light or dark colors. AUTO follows the phone's dark theme setting. */
 enum class ThemeMode { AUTO, LIGHT, DARK }
@@ -51,6 +62,7 @@ class SettingsRepository(private val context: Context) {
         val lineSpacing = floatPreferencesKey("line_spacing")
         val searchMode = stringPreferencesKey("search_mode")
         val themeMode = stringPreferencesKey("theme_mode")
+        val textColor = stringPreferencesKey("text_color")
     }
 
     /** Emits the current settings, then again whenever they change. */
@@ -60,6 +72,8 @@ class SettingsRepository(private val context: Context) {
             vishraamColors = prefs[Keys.vishraamColors] ?: ReaderSettings.DEFAULT_VISHRAAM_COLORS,
             fontWeight = prefs[Keys.fontWeight] ?: ReaderSettings.DEFAULT_WEIGHT,
             lineSpacing = prefs[Keys.lineSpacing] ?: ReaderSettings.DEFAULT_LINE_SPACING,
+            textColor = prefs[Keys.textColor]?.let { saved -> TextColor.entries.firstOrNull { it.name == saved } }
+                ?: TextColor.STANDARD,
         )
     }
 
@@ -99,6 +113,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setFontWeight(weight: Int) {
         context.dataStore.edit { it[Keys.fontWeight] = weight }
+    }
+
+    suspend fun setTextColor(color: TextColor) {
+        context.dataStore.edit { it[Keys.textColor] = color.name }
     }
 
     suspend fun setVishraamColors(enabled: Boolean) {

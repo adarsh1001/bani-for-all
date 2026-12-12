@@ -22,6 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.baniforall.data.ReaderSettings
+import app.baniforall.data.TextColor
 import app.baniforall.ui.theme.BaniTheme
 import app.baniforall.ui.theme.GurbaniTextStyle
 import app.baniforall.ui.theme.gurmukhiFont
@@ -32,6 +33,7 @@ import app.baniforall.ui.theme.gurmukhiFont
  * Vishraams (pauses) are stored as a mark after a word: ";" heavy, "," medium,
  * "." light. We never show the mark itself. With [vishraamColors] on, the word
  * before it is colored instead: primary for heavy, tertiary for lighter pauses.
+ * The rest of the text is in the [textColor] the reader picked.
  */
 @Composable
 fun GurbaniLine(
@@ -42,6 +44,7 @@ fun GurbaniLine(
     vishraamColors: Boolean = ReaderSettings.DEFAULT_VISHRAAM_COLORS,
     fontWeight: Int = ReaderSettings.DEFAULT_WEIGHT,
     lineSpacing: Float = ReaderSettings.DEFAULT_LINE_SPACING,
+    textColor: TextColor = TextColor.STANDARD,
     centered: Boolean = true,
     highlighted: Boolean = false,
 ) {
@@ -81,7 +84,7 @@ fun GurbaniLine(
                     trim = LineHeightStyle.Trim.None,
                 ),
             ),
-            color = MaterialTheme.colorScheme.onSurface,
+            color = textColor.color(),
             textAlign = align,
         )
         if (!translit.isNullOrBlank()) {
@@ -160,4 +163,12 @@ private fun GurbaniLinePreview() {
             GurbaniLine(gurmukhi = "ਆਦਿ ਸਚੁ; ਜੁਗਾਦਿ ਸਚੁ ॥", translit = null, vishraamColors = false)
         }
     }
+}
+
+/** The Material You role behind each [TextColor] choice, in the current light or dark scheme. */
+@Composable
+fun TextColor.color(): Color = when (this) {
+    TextColor.STANDARD -> MaterialTheme.colorScheme.onSurface
+    TextColor.SOFT -> MaterialTheme.colorScheme.onSurfaceVariant
+    TextColor.TINTED -> MaterialTheme.colorScheme.onPrimaryContainer
 }
