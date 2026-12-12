@@ -84,6 +84,17 @@ class GurbaniRepository(private val context: Context) {
         )
     }
 
+    /** Nitnem's banis in reading order ([NITNEM]). */
+    suspend fun nitnemBanis(): List<BaniEntity> {
+        val byId = banis().associateBy { it.id }
+        return NITNEM.mapNotNull { byId[it] }.also { nitnemCache = it }
+    }
+
+    @Volatile private var nitnemCache: List<BaniEntity>? = null
+
+    /** [nitnemBanis] if already read (home reads it), without waiting; null otherwise. */
+    fun cachedNitnemBanis(): List<BaniEntity>? = nitnemCache
+
     /** Every bani not in Nitnem: [OTHER_BANIS_FIRST], then the rest in Shabad OS's order. */
     suspend fun otherBanis(): List<BaniEntity> {
         val others = banis().filter { it.id !in NITNEM }

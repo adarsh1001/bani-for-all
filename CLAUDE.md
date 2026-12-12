@@ -75,55 +75,50 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   (no "(S.)"), "Japji Sahib", "Tav Prasad Savaiye" (no "(Sravag Sudh)"), and BNCP
   as "Chaupai Sahib" / ਚੌਪਈ ਸਾਹਿਬ (owner: as in gutkas and other apps; was
   "Benti Chaupai Sahib"). All other names come from Shabad OS.
-- Home page = owner's design "B2" (mockups on the keypad canvas; `ui/home/`):
-  - A **Nitnem** card with its 8 banis as buttons, Gurmukhi
-    over English: Japji, Jaap, Tav Prasad Savaiye, Chaupai (BNCP), Anand,
-    Rehras, Sohila, Ardaas (`GurbaniRepository.NITNEM`; RHRS and BNCP, never
-    the Taksal versions).
-  - Three tiles: **Other banis** (secondaryContainer), **Bookmarks**
-    (tertiaryContainer), **Progress** (surfaceVariant). Other banis lists every
-    other bani: ASKV, SHZR, ARTI, SKMI, SLK9 first (`OTHER_BANIS_FIRST`), then
-    Shabad OS's order, RHRT/CPDT included. Bookmarks and Progress open "Coming
-    soon" pages (Progress = paath and daswand tracking, later).
+- Home page = owner's design "A" (mockups on the keypad canvas; `ui/home/`).
+  It replaced design "B2" (a Nitnem card with its 8 banis as buttons, shown
+  in 0.1.11-0.1.15): the owner preferred tiles that each open a page, and
+  plain surfaces to Material You container colors on the tiles.
+  - Four tiles, two per row: **Nitnem** ("8 daily banis"), **Other banis**
+    ("22 banis"), **Bookmarks** ("Saved shabads"), **Progress** ("Paath and
+    daswand"; no "Coming soon" on the tiles, owner). Each is
+    `surfaceContainerHigh` (as the recent-search rows), with a 44dp circle
+    of `primary` at 16% holding a `primary` icon (the title's color), the
+    name (titleMedium) and a short line (bodySmall, onSurfaceVariant), left
+    aligned. Don't use primaryContainer etc. on home: newer Android palettes
+    make them vivid (a light blue in dark mode, periwinkle in light).
+  - Nitnem opens a page of its 8 banis in reading order: Japji, Jaap, Tav
+    Prasad Savaiye, Chaupai (BNCP), Anand, Rehras, Sohila, Ardaas
+    (`GurbaniRepository.NITNEM`; RHRS and BNCP, never the Taksal versions).
+    Other banis lists every other bani: ASKV, SHZR, ARTI, SKMI, SLK9 first
+    (`OTHER_BANIS_FIRST`), then Shabad OS's order, RHRT/CPDT included.
+    Bookmarks and Progress open "Coming soon" pages (Progress = paath and
+    daswand tracking, later). Both lists are kept in memory once home reads
+    them (`cachedNitnemBanis`, `cachedOtherBanis`), so their pages show the
+    list on the first frame instead of popping it in while sliding in.
   - **Recent searches**: the latest 3 from search history (source · Ang),
     "See all" opens search; opening one records it again, as in search. A new
     user (no history) gets a "Find any shabad" tip with a Search button
     instead; nothing shows until history has loaded. Latest bookmarks (cards
     to swipe sideways, with their folder) come with the bookmarks feature.
-  - **Refined look** (owner-approved "Home: refined tiles" mockups): smooth
-    "squircle" corners everywhere on home (`ui/components/SquircleShape.kt`,
+  - Search FAB: light mode `primary` / `onPrimary` (the title's color); dark
+    mode the default `primaryContainer`, as before the redesign (`primary`
+    is a pale lavender there, too light for the owner). Dark/light is read
+    from the theme's background luminance.
+  - Smooth "squircle" corners on home (`ui/components/SquircleShape.kt`,
     superellipse, exponent 4; plain arcs showed a seam where the curve
-    starts). Corner extents: 38 for the Nitnem card, tiles, tip card and
-    the recent group's outer corners; 24 for Nitnem buttons (nested: inner =
-    outer - 1.75 x padding, 38 - 1.75 x 8); 10 where recent rows meet. The
-    owner tuned this: 28 was too flat, plain 28dp arcs too round. Spacing on
-    a 4dp grid: 16dp page margins, 12dp within a group, 24dp between groups,
-    Nitnem card padding 8 (= the gap between its buttons), section titles
-    16dp in (lined up with content inside cards). Nitnem buttons and the 3
-    tiles are centered (tile icons 32dp, above the label); the "Nitnem"
-    heading stays left aligned.
-  - Nitnem card colors (`nitnemCardColors()`), palette roles only, never
-    hardcoded: dark mode = `onPrimary` (primary at tone 20; tone 30,
-    `onPrimaryFixedVariant`, was not dark enough for the owner, tone 10
-    vanishes on AMOLED black) with `onSurface` text; light mode = `primary`
-    (the page title's color) with `onPrimary` text. Newer Android palettes
-    make primaryContainer vivid in both modes (a light blue card in dark mode,
-    a periwinkle one in light mode, clashing with the title), so it isn't
-    used. The search FAB is `primary` / `onPrimary` in both modes, matching
-    the title. Buttons are a 12% wash of the text color; English names at
-    80%. Dark/light is read from the theme's background luminance.
-  - Other banis is kept in memory after home reads it (`cachedOtherBanis`),
-    so its page shows the list on the first frame instead of popping it in
-    while sliding in.
-  - **Text never overflows a button** (owner's rule): `FitColumnsGrid`
+    starts): 38 for tiles, the tip card and the recent group's outer
+    corners, 10 where recent rows meet (owner tuned it: 28 too flat, plain
+    28dp arcs too round). Nested corners: inner = outer - 1.75 x padding.
+    Spacing on a 4dp grid: 16dp page margins, 12dp within a group, 24dp
+    between groups, section titles 16dp in.
+  - **Text never overflows a tile** (owner's rule): `FitColumnsGrid`
     measures every label at the real text size (app text size x phone font
-    size) and drops the whole grid to fewer per row (Nitnem 2 -> 1, tiles
-    3 -> 1) only when a label needs more than 2 lines or a single word
-    doesn't fit. A one-line-only rule was too strict: on a Galaxy S25+
-    (384dp wide) at default size, Benti Chaupai Sahib missed by ~5dp and the
-    whole grid went one per row. Nitnem card padding is 12dp (sides and
-    buttons) for the same reason. Buttons have minimum heights, never fixed
-    ones; a row's buttons share the tallest one's height.
+    size) and drops the whole grid to one per row only when a label needs
+    more than 2 lines or a single word doesn't fit. (A one-line-only rule was
+    too strict: on a 384dp-wide Galaxy S25+ a long name missed by ~5dp and
+    the whole grid went one per row.) Minimum heights, never fixed ones; a
+    row's tiles share the tallest one's height.
 - Reader settings (Aa sheet): size, thickness (real font weight 300-800), line
   spacing (lineHeight multiplier), vishraam colors. Defaults, chosen by the owner:
   size 36, weight 450, line spacing 1.4, vishraam colors off.

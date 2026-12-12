@@ -41,6 +41,17 @@ fun OtherBanisScreen(onOpenBani: (String) -> Unit, onBack: () -> Unit) {
     }
 }
 
+/** Nitnem's banis, in reading order (from the home page's Nitnem tile). */
+@Composable
+fun NitnemScreen(onOpenBani: (String) -> Unit, onBack: () -> Unit) {
+    val repo = repository()
+    // Ready on the first frame: home has already read it (for the tile).
+    val banis by produceState(repo.cachedNitnemBanis()) { value = repo.nitnemBanis() }
+    SettingsScaffold("Nitnem", onBack) {
+        banis?.forEach { bani -> BaniCard(bani, onClick = { onOpenBani(bani.id) }) }
+    }
+}
+
 /** A page for a feature not built yet (Bookmarks, Progress): what it will do. */
 @Composable
 fun ComingSoonScreen(title: String, icon: ImageVector, message: String, onBack: () -> Unit) {

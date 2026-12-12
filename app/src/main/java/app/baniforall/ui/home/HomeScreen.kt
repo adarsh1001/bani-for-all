@@ -50,7 +50,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
@@ -76,16 +75,18 @@ import app.baniforall.ui.theme.GurmukhiFont
 import app.baniforall.ui.theme.GurmukhiSmallStyle
 
 /*
- * The home page (owner's design "B2"): Nitnem first, as a card with each of
- * its 8 banis one tap away; then tiles for Other banis, Bookmarks and
- * Progress; then the latest shabads opened from search (or, for a new user,
- * a tip on how to search). Text never overflows its button: the grids drop to
- * fewer per row when the text is large (FitColumnsGrid).
+ * The home page (owner's design "A"): four tiles, Nitnem, Other banis,
+ * Bookmarks and Progress, each opening its own page; then the latest shabads
+ * opened from search (or, for a new user, a tip on how to search). Text never
+ * overflows a tile: the grid drops to one per row when the text is large
+ * (FitColumnsGrid). (Design "B2", a Nitnem card with its 8 banis on the home
+ * page, was used in 0.1.11-0.1.15.)
  */
 
 /** What the home page can open. */
 class HomeActions(
     val openBani: (String) -> Unit,
+    val openNitnem: () -> Unit,
     val openOtherBanis: () -> Unit,
     val openBookmarks: () -> Unit,
     val openProgress: () -> Unit,
@@ -135,14 +136,18 @@ fun HomeContent(
                 scrollBehavior = scrollBehavior,
             )
         },
-        // The main action floats bottom-right, within thumb reach. In primary,
-        // the page title's color (owner): the default primaryContainer is a
-        // vivid periwinkle in newer light palettes that clashed with it.
+        // The main action floats bottom-right, within thumb reach. Light mode:
+        // primary, the page title's color (the default primaryContainer is a
+        // vivid periwinkle in newer light palettes). Dark mode: the default
+        // primaryContainer, as before the redesign (owner: primary, a pale
+        // lavender there, was too light).
         floatingActionButton = {
+            val scheme = MaterialTheme.colorScheme
+            val light = scheme.background.luminance() >= 0.5f
             FloatingActionButton(
                 onClick = actions.openSearch,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
+                containerColor = if (light) scheme.primary else scheme.primaryContainer,
+                contentColor = if (light) scheme.onPrimary else scheme.onPrimaryContainer,
             ) {
                 Icon(Icons.Default.Search, contentDescription = "Search shabads")
             }
@@ -169,8 +174,7 @@ fun HomeContent(
                         spacingAfter = HOME_SPACING,
                     )
                 }
-                item(key = "nitnem") { NitnemCard(state.nitnem, actions.openBani) }
-                item(key = "tiles") { SectionTiles(state.otherBaniCount, actions) }
+                item(key = "tiles") { HomeTiles(state.nitnem.size, state.otherBaniCount, actions) }
                 // Nothing until history has loaded, so a returning user never sees
                 // the new-user tip flash first.
                 when {
@@ -197,142 +201,64 @@ fun HomeContent(
 
 private val HOME_SPACING = 12.dp
 
-/** Nitnem: its banis as buttons, two per row (one per row if the names don't fit). */
-@Composable
-private fun NitnemCard(banis: List<BaniEntity>, onOpenBani: (String) -> Unit) {
-    val gurmukhiStyle = GurmukhiSmallStyle.copy(fontSize = 17.sp, lineHeight = 26.sp)
-    val latinStyle = MaterialTheme.typography.labelMedium
-    val colors = nitnemCardColors()
-    Surface(
-        shape = CARD_SHAPE,
-        color = colors.container,
-        contentColor = colors.content,
-    ) {
-        // The card's padding equals the gap between its buttons (8dp): one even
-        // gutter, and nested corners that stay parallel (see SquircleShape).
-        Column(Modifier.padding(start = 8.dp, end = 8.dp, top = 16.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            // The heading stays left aligned, 16dp in from the card's edge.
-            Row(
-                Modifier.height(28.dp).padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Icon(Icons.Outlined.WbSunny, contentDescription = null, modifier = Modifier.size(24.dp))
-                Text("Nitnem", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
-            }
-            FitColumnsGrid(
-                count = banis.size,
-                texts = banis.flatMap { listOf(CellText(it.nameGuru, gurmukhiStyle), CellText(it.nameLatn, latinStyle)) },
-                columnChoices = listOf(2, 1),
-                maxLines = 2,
-                cellPadding = NITNEM_CELL_PADDING,
-                spacing = 8.dp,
-            ) { i, modifier ->
-                val bani = banis[i]
-                Surface(
-                    onClick = { onOpenBani(bani.id) },
-                    shape = NITNEM_BUTTON_SHAPE,
-                    // A light wash of the card's own text color: a lighter tile in
-                    // dark mode, a darker one in light mode.
-                    color = colors.content.copy(alpha = 0.12f),
-                    modifier = modifier,
-                ) {
-                    // Names centered, wrapped lines too.
-                    Column(
-                        Modifier.heightIn(min = 64.dp).padding(horizontal = NITNEM_CELL_PADDING, vertical = 8.dp),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(bani.nameGuru, style = gurmukhiStyle, textAlign = TextAlign.Center)
-                        // The English name a little quieter than the Gurmukhi.
-                        Text(
-                            bani.nameLatn,
-                            style = latinStyle,
-                            color = colors.content.copy(alpha = 0.8f),
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-private val NITNEM_CELL_PADDING = 12.dp
-
-private data class CardColors(val container: Color, val content: Color)
-
 /**
- * The Nitnem card's colors, all Material You roles (never hardcoded: they
- * follow the wallpaper). Dark mode: the primary color at tone 20 (the dark
- * palette's onPrimary) with near-white text (onSurface). Newer Android
- * palettes make the dark primaryContainer much lighter (a light blue card on
- * the owner's phone, with text that blended in); tone 30
- * (onPrimaryFixedVariant) was still not dark enough for the owner, and tone
- * 10 would vanish on AMOLED black. Light mode: primary, the page title's
- * color, with onPrimary (white) text; the light primaryContainer is a vivid
- * periwinkle in newer palettes, which clashed with the title (owner).
- * Dark or light is read from the theme on screen (its background), which
- * covers the app's own theme setting and AMOLED black.
+ * The four sections (owner's design "A"): Nitnem, Other banis, Bookmarks and
+ * Progress, two per row (one per row if the text doesn't fit). Each tile is
+ * the same surface as the recent-search rows, with an icon in a circle tinted
+ * with the page title's color, its name, and a short line about it.
  */
 @Composable
-private fun nitnemCardColors(): CardColors {
-    val scheme = MaterialTheme.colorScheme
-    return if (scheme.background.luminance() < 0.5f) {
-        CardColors(container = scheme.onPrimary, content = scheme.onSurface)
-    } else {
-        CardColors(container = scheme.primary, content = scheme.onPrimary)
-    }
-}
-
-// Corners (owner-approved design; smooth "squircle" corners, see SquircleShape).
-// Top-level surfaces 38; the Nitnem buttons nest inside the card's 8dp
-// padding, so 38 - 1.75 x 8 = 24; the corners where recent rows meet, 10.
-private val CARD_SHAPE = SquircleShape(38.dp)
-private val NITNEM_BUTTON_SHAPE = SquircleShape(24.dp)
-private val ROW_OUTER = 38.dp
-private val ROW_INNER = 10.dp
-
-/** Other banis, Bookmarks and Progress: three across, stacked if their names don't fit. */
-@Composable
-private fun SectionTiles(otherBaniCount: Int, actions: HomeActions) {
-    val colors = MaterialTheme.colorScheme
-    data class Tile(val label: String, val description: String, val icon: ImageVector, val bg: Color, val fg: Color, val onClick: () -> Unit)
+private fun HomeTiles(nitnemCount: Int, otherBaniCount: Int, actions: HomeActions) {
+    data class Tile(val label: String, val description: String, val icon: ImageVector, val onClick: () -> Unit)
     val tiles = listOf(
-        Tile("Other banis", "$otherBaniCount banis", Icons.AutoMirrored.Outlined.MenuBook, colors.secondaryContainer, colors.onSecondaryContainer, actions.openOtherBanis),
-        Tile("Bookmarks", "Coming soon", Icons.Outlined.BookmarkBorder, colors.tertiaryContainer, colors.onTertiaryContainer, actions.openBookmarks),
-        Tile("Progress", "Coming soon", Icons.Outlined.Insights, colors.surfaceVariant, colors.onSurfaceVariant, actions.openProgress),
+        Tile("Nitnem", "$nitnemCount daily banis", Icons.Outlined.WbSunny, actions.openNitnem),
+        Tile("Other banis", "$otherBaniCount banis", Icons.AutoMirrored.Outlined.MenuBook, actions.openOtherBanis),
+        Tile("Bookmarks", "Saved shabads", Icons.Outlined.BookmarkBorder, actions.openBookmarks),
+        Tile("Progress", "Paath and daswand", Icons.Outlined.Insights, actions.openProgress),
     )
-    val labelStyle = MaterialTheme.typography.labelLarge
+    val labelStyle = MaterialTheme.typography.titleMedium
+    val descriptionStyle = MaterialTheme.typography.bodySmall
+    val accent = MaterialTheme.colorScheme.primary
     FitColumnsGrid(
         count = tiles.size,
-        texts = tiles.map { CellText(it.label, labelStyle) },
-        columnChoices = listOf(3, 1),
+        texts = tiles.flatMap { listOf(CellText(it.label, labelStyle), CellText(it.description, descriptionStyle)) },
+        columnChoices = listOf(2, 1),
         maxLines = 2,
-        cellPadding = 12.dp,
+        cellPadding = 16.dp,
         spacing = 12.dp,
     ) { i, modifier ->
         val tile = tiles[i]
         Surface(
             onClick = tile.onClick,
             shape = CARD_SHAPE,
-            color = tile.bg,
-            contentColor = tile.fg,
-            // Read out as its name and what's in it ("Other banis, 22 banis").
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            // Read out as its name and what's in it ("Nitnem, 8 daily banis").
             modifier = modifier.semantics { contentDescription = "${tile.label}, ${tile.description}" },
         ) {
-            // Icon above the name, both centered.
             Column(
-                Modifier.heightIn(min = 96.dp).padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                Modifier.heightIn(min = 128.dp).padding(16.dp),
+                verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                Icon(tile.icon, contentDescription = null, modifier = Modifier.size(32.dp))
-                Text(tile.label, style = labelStyle, textAlign = TextAlign.Center)
+                Box(
+                    Modifier.size(44.dp).background(accent.copy(alpha = 0.16f), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(tile.icon, contentDescription = null, tint = accent, modifier = Modifier.size(24.dp))
+                }
+                Column(Modifier.padding(top = 12.dp)) {
+                    Text(tile.label, style = labelStyle)
+                    Text(tile.description, style = descriptionStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }
 }
+
+// Corners (smooth "squircle" corners, see SquircleShape): tiles, tip card and
+// the recent group's outer corners 38; the corners where recent rows meet, 10.
+private val CARD_SHAPE = SquircleShape(38.dp)
+private val ROW_OUTER = 38.dp
+private val ROW_INNER = 10.dp
 
 /** The latest shabads opened from search; "See all" opens search, which lists them all. */
 @Composable
@@ -476,7 +402,7 @@ private fun HomePreview() {
                 otherBaniCount = 22,
             ),
             recent = emptyList(),
-            actions = HomeActions({}, {}, {}, {}, {}, { _, _ -> }, {}),
+            actions = HomeActions({}, {}, {}, {}, {}, {}, { _, _ -> }, {}),
         )
     }
 }

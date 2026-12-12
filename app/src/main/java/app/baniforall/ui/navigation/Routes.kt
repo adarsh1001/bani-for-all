@@ -12,6 +12,10 @@ data object HomeRoute : NavKey
 @Serializable
 data object SearchRoute : NavKey
 
+/** Nitnem's 8 banis (home page tile). */
+@Serializable
+data object NitnemRoute : NavKey
+
 /** Every bani not in Nitnem (home page tile). */
 @Serializable
 data object OtherBanisRoute : NavKey

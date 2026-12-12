@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.Insights
 import app.baniforall.ui.home.ComingSoonScreen
 import app.baniforall.ui.home.HomeActions
 import app.baniforall.ui.home.OtherBanisScreen
+import app.baniforall.ui.home.NitnemScreen
 
 /**
  * The app's screens and how to move between them. The back stack is just a list
@@ -58,6 +59,7 @@ fun BaniNavHost(darkTheme: Boolean, appTextScale: Float) {
                     HomeScreen(
                         HomeActions(
                             openBani = { backStack.add(BaniRoute(it)) },
+                            openNitnem = { backStack.add(NitnemRoute) },
                             openOtherBanis = { backStack.add(OtherBanisRoute) },
                             openBookmarks = { backStack.add(BookmarksRoute) },
                             openProgress = { backStack.add(ProgressRoute) },
@@ -65,6 +67,14 @@ fun BaniNavHost(darkTheme: Boolean, appTextScale: Float) {
                             openShabad = { shabadId, lineId -> backStack.add(ShabadRoute(shabadId, lineId)) },
                             openSettings = { backStack.add(SettingsRoute) },
                         )
+                    )
+                }
+            }
+            entry<NitnemRoute> {
+                AppTextScale(appTextScale) {
+                    NitnemScreen(
+                        onOpenBani = { backStack.add(BaniRoute(it)) },
+                        onBack = { backStack.removeLastOrNull() },
                     )
                 }
             }

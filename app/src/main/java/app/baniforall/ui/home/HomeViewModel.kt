@@ -45,9 +45,8 @@ class HomeViewModel(
 
     init {
         viewModelScope.launch {
-            val banis = repository.banis().associateBy { it.id }
             _state.value = HomeState.Loaded(
-                nitnem = GurbaniRepository.NITNEM.mapNotNull { banis[it] },
+                nitnem = repository.nitnemBanis(),
                 otherBaniCount = repository.otherBanis().size,
             )
         }
