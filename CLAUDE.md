@@ -182,8 +182,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   aren't found it falls back to one page. It opens at the ashtpadi last
   opened (`sukhmani_ashtpadi` setting, page number only, never the scroll),
   from its top, with a "Continuing from ashtpadi N" snackbar offering "Start
-  from 1". Top bar: "Sukhmani Sahib · Ashtpadi N of 24", a 3dp progress
-  line, and a Go to button (grid of 24, 6 per row) before Aa. Previous/Next
+  from 1". Top bar: the Gurmukhi name over "Sukhmani Sahib · Ashtpadi N"
+  (owner; no "of 24", which wrapped beside the buttons), a 3dp progress line with a 12dp gap
+  before the first line (`PROGRESS_GAP`), and a Go to button (grid of 24, 6 per row) before Aa. Previous/Next
   after the last line, like Ang pages. Owner's rule: it resets to 1 **only**
   when the last line of ashtpadi 24 has been fully on screen
   (`onReachedEnd`), never just for opening or passing through 24. No progress
@@ -209,6 +210,12 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   Karta Purakh is everywhere, so its results all look the same.
 
 ## Gotchas
+
+- **Portrait only** (`android:screenOrientation="portrait"` on `MainActivity`;
+  owner: the Gurmukhi keypad doesn't fit in landscape, a problem for another
+  day). Android 16+ ignores this on large screens (tablets, unfolded
+  foldables, smallest width 600dp+) for apps targeting API 36+, so the app
+  can still rotate there; phones stay portrait.
 
 - compileSdk is 37.2 (newer Compose needs 37.1+). targetSdk 37.
 - Navigation 3: `rememberSaveableStateHolderNavEntryDecorator` lives in
