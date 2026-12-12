@@ -60,6 +60,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -408,6 +409,7 @@ private fun RecentList(
                 sizeFactor = RECENT_SIZE,
                 showSource = false,
                 leadingIcon = Icons.Outlined.History,
+                verticalPadding = RECENT_ROW_PADDING,
             )
             HorizontalDivider()
         }
@@ -420,9 +422,13 @@ private fun RecentList(
 private const val RESULT_SIZE = 0.65f
 private const val RECENT_SIZE = 0.5f
 
+// Space above and below the text in each Recent row (the owner found 4dp cramped).
+private val RECENT_ROW_PADDING = 8.dp
+
 /**
  * One search result: the matched line, left-aligned, then (if [showSource]) its
  * source and Ang. History rows drop the source and add a clock icon on the left.
+ * [verticalPadding] is the space above and below the row's content.
  */
 @Composable
 private fun HitRow(
@@ -432,12 +438,13 @@ private fun HitRow(
     sizeFactor: Float,
     showSource: Boolean = true,
     leadingIcon: ImageVector? = null,
+    verticalPadding: Dp = 4.dp,
 ) {
     Row(
         Modifier
             .fillMaxWidth()
             .clickable(enabled = hit.shabadId != null) { onOpen(hit) }
-            .padding(vertical = 4.dp)
+            .padding(vertical = verticalPadding)
             .padding(start = if (leadingIcon != null) 16.dp else 0.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

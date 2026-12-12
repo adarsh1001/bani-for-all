@@ -116,7 +116,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   https://claude.ai/artifact/8dGF36Z1TD9qnDL8zDUfeK
 - Search text sizes (owner's choice), as fractions of the reader size:
   results 0.65× with source · Ang underneath; Recent 0.5×, line only
-  (`RESULT_SIZE`, `RECENT_SIZE` in `SearchScreen.kt`).
+  (`RESULT_SIZE`, `RECENT_SIZE` in `SearchScreen.kt`). Recent rows have 8dp
+  above and below the text (`RECENT_ROW_PADDING`); result rows keep 4dp.
 - English search example is `ncr` (ਨਹੀ ਛੋਡਉ ਰੇ ਬਾਬਾ; shows c = ਛ), in the
   search placeholder and `README.md`; keep them in sync. Not `snkp`: Sat Naam
   Karta Purakh is everywhere, so its results all look the same.
