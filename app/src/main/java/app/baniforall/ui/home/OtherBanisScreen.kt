@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import app.baniforall.data.db.BaniEntity
 import app.baniforall.ui.components.repository
 import app.baniforall.ui.settings.SettingsScaffold
 
@@ -33,7 +32,9 @@ import app.baniforall.ui.settings.SettingsScaffold
 @Composable
 fun OtherBanisScreen(onOpenBani: (String) -> Unit, onBack: () -> Unit) {
     val repo = repository()
-    val banis by produceState<List<BaniEntity>?>(null) { value = repo.otherBanis() }
+    // Ready on the first frame when home has already read it (it has, for the
+    // tile's count), so nothing pops in while the page slides in.
+    val banis by produceState(repo.cachedOtherBanis()) { value = repo.otherBanis() }
     // Same frame as the settings pages: big centered title, then the list.
     SettingsScaffold("Other banis", onBack) {
         banis?.forEach { bani -> BaniCard(bani, onClick = { onOpenBani(bani.id) }) }

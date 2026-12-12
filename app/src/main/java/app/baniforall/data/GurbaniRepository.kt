@@ -57,10 +57,13 @@ class GurbaniRepository(private val context: Context) {
         // - TPSS: the "(Sravag Sudh)" suffix tells it apart from the other Tav Prasad
         //   Savaiye; Nitnem's is this one, and "Tav Prasad Savaiye (Deenan Ki)"
         //   keeps its suffix under Other banis.
+        // - BNCP: "Chaupai Sahib", as gutkas and other apps call it (owner).
+        //   Taksal's CPDT keeps Shabad OS's "Chaupai Sahib (T.)", so they differ.
         private fun BaniEntity.display(): BaniEntity = when (id) {
             "RHRS" -> copy(nameLatn = "Rehras Sahib", nameGuru = "ਰਹਰਾਸਿ ਸਾਹਿਬ")
             "JAPJ" -> copy(nameLatn = "Japji Sahib")
             "TPSS" -> copy(nameLatn = "Tav Prasad Savaiye", nameGuru = "ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵਯੇ")
+            "BNCP" -> copy(nameLatn = "Chaupai Sahib", nameGuru = "ਚੌਪਈ ਸਾਹਿਬ")
             else -> this
         }
 
@@ -85,8 +88,16 @@ class GurbaniRepository(private val context: Context) {
     suspend fun otherBanis(): List<BaniEntity> {
         val others = banis().filter { it.id !in NITNEM }
         val first = OTHER_BANIS_FIRST.mapNotNull { id -> others.firstOrNull { it.id == id } }
-        return first + others.filter { it.id !in OTHER_BANIS_FIRST }
+        return (first + others.filter { it.id !in OTHER_BANIS_FIRST }).also { otherBanisCache = it }
     }
+
+    // The home page reads Other banis (for its count) before anyone opens the
+    // page, so the page can show the list on its very first frame instead of
+    // popping it in mid-slide. The bundled data never changes while running.
+    @Volatile private var otherBanisCache: List<BaniEntity>? = null
+
+    /** [otherBanis] if already read, without waiting; null otherwise. */
+    fun cachedOtherBanis(): List<BaniEntity>? = otherBanisCache
 
     /** Sources (scriptures) in scripture order, with short names for the search filter. */
     suspend fun searchSources(): List<SourceEntity> =

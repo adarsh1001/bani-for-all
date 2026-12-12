@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Search
@@ -43,6 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.contentDescription
@@ -50,6 +50,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
@@ -63,6 +64,7 @@ import app.baniforall.ui.components.BigTitle
 import app.baniforall.ui.components.CellText
 import app.baniforall.ui.components.FitColumnsGrid
 import app.baniforall.ui.components.SmallTitle
+import app.baniforall.ui.components.SquircleShape
 import app.baniforall.ui.components.TopBarInsets
 import app.baniforall.ui.components.appTextGrowth
 import app.baniforall.ui.components.historyRepository
@@ -195,16 +197,22 @@ private val HOME_SPACING = 12.dp
 private fun NitnemCard(banis: List<BaniEntity>, onOpenBani: (String) -> Unit) {
     val gurmukhiStyle = GurmukhiSmallStyle.copy(fontSize = 17.sp, lineHeight = 26.sp)
     val latinStyle = MaterialTheme.typography.labelMedium
+    val colors = nitnemCardColors()
     Surface(
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        shape = CARD_SHAPE,
+        color = colors.container,
+        contentColor = colors.content,
     ) {
-        // 12dp at the sides (not 16): more room for the names, so even Benti
-        // Chaupai Sahib fits on one line on most phones.
-        Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 18.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Row(Modifier.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(Icons.Outlined.WbSunny, contentDescription = null)
+        // The card's padding equals the gap between its buttons (8dp): one even
+        // gutter, and nested corners that stay parallel (see SquircleShape).
+        Column(Modifier.padding(start = 8.dp, end = 8.dp, top = 16.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // The heading stays left aligned, 16dp in from the card's edge.
+            Row(
+                Modifier.height(28.dp).padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(Icons.Outlined.WbSunny, contentDescription = null, modifier = Modifier.size(24.dp))
                 Text("Nitnem", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Medium)
             }
             FitColumnsGrid(
@@ -218,19 +226,26 @@ private fun NitnemCard(banis: List<BaniEntity>, onOpenBani: (String) -> Unit) {
                 val bani = banis[i]
                 Surface(
                     onClick = { onOpenBani(bani.id) },
-                    shape = RoundedCornerShape(16.dp),
+                    shape = NITNEM_BUTTON_SHAPE,
                     // A light wash of the card's own text color: a lighter tile in
                     // dark mode, a darker one in light mode.
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.12f),
+                    color = colors.content.copy(alpha = 0.12f),
                     modifier = modifier,
                 ) {
+                    // Names centered, wrapped lines too.
                     Column(
-                        Modifier.heightIn(min = 64.dp).padding(horizontal = NITNEM_CELL_PADDING, vertical = 10.dp),
+                        Modifier.heightIn(min = 64.dp).padding(horizontal = NITNEM_CELL_PADDING, vertical = 8.dp),
                         verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(bani.nameGuru, style = gurmukhiStyle)
+                        Text(bani.nameGuru, style = gurmukhiStyle, textAlign = TextAlign.Center)
                         // The English name a little quieter than the Gurmukhi.
-                        Text(bani.nameLatn, style = latinStyle, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f))
+                        Text(
+                            bani.nameLatn,
+                            style = latinStyle,
+                            color = colors.content.copy(alpha = 0.75f),
+                            textAlign = TextAlign.Center,
+                        )
                     }
                 }
             }
@@ -239,6 +254,36 @@ private fun NitnemCard(banis: List<BaniEntity>, onOpenBani: (String) -> Unit) {
 }
 
 private val NITNEM_CELL_PADDING = 12.dp
+
+private data class CardColors(val container: Color, val content: Color)
+
+/**
+ * The Nitnem card's colors, all Material You roles (never hardcoded: they
+ * follow the wallpaper). Dark mode: the primary color at a fixed dark tone
+ * (onPrimaryFixedVariant, tone 30) with near-white text (onSurface). Newer
+ * Android palettes make the dark primaryContainer much lighter (a light blue
+ * card on the owner's phone, with text that blended in), so it isn't used
+ * there. Light mode: the usual light primaryContainer with its dark text.
+ * Dark or light is read from the theme on screen (its background), which
+ * covers the app's own theme setting and AMOLED black.
+ */
+@Composable
+private fun nitnemCardColors(): CardColors {
+    val scheme = MaterialTheme.colorScheme
+    return if (scheme.background.luminance() < 0.5f) {
+        CardColors(container = scheme.onPrimaryFixedVariant, content = scheme.onSurface)
+    } else {
+        CardColors(container = scheme.primaryContainer, content = scheme.onPrimaryContainer)
+    }
+}
+
+// Corners (owner-approved design; smooth "squircle" corners, see SquircleShape).
+// Top-level surfaces 38; the Nitnem buttons nest inside the card's 8dp
+// padding, so 38 - 1.75 x 8 = 24; the corners where recent rows meet, 10.
+private val CARD_SHAPE = SquircleShape(38.dp)
+private val NITNEM_BUTTON_SHAPE = SquircleShape(24.dp)
+private val ROW_OUTER = 38.dp
+private val ROW_INNER = 10.dp
 
 /** Other banis, Bookmarks and Progress: three across, stacked if their names don't fit. */
 @Composable
@@ -262,19 +307,20 @@ private fun SectionTiles(otherBaniCount: Int, actions: HomeActions) {
         val tile = tiles[i]
         Surface(
             onClick = tile.onClick,
-            shape = RoundedCornerShape(20.dp),
+            shape = CARD_SHAPE,
             color = tile.bg,
             contentColor = tile.fg,
             // Read out as its name and what's in it ("Other banis, 22 banis").
             modifier = modifier.semantics { contentDescription = "${tile.label}, ${tile.description}" },
         ) {
+            // Icon above the name, both centered.
             Column(
                 Modifier.heightIn(min = 96.dp).padding(12.dp),
-                verticalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(tile.icon, contentDescription = null)
-                Spacer(Modifier.size(8.dp))
-                Text(tile.label, style = labelStyle)
+                Icon(tile.icon, contentDescription = null, modifier = Modifier.size(32.dp))
+                Text(tile.label, style = labelStyle, textAlign = TextAlign.Center)
             }
         }
     }
@@ -284,8 +330,10 @@ private fun SectionTiles(otherBaniCount: Int, actions: HomeActions) {
 @Composable
 private fun RecentSection(recent: List<SearchHit>, onOpen: (SearchHit) -> Unit, onSeeAll: () -> Unit) {
     Column {
+        // 24dp above it in all (the list's 12 + 12): a new group. The title lines
+        // up with the content inside the cards, 16dp in.
         Row(
-            Modifier.fillMaxWidth().padding(start = 4.dp, top = 12.dp, bottom = 4.dp),
+            Modifier.fillMaxWidth().padding(top = 12.dp).height(48.dp).padding(start = 16.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -299,10 +347,10 @@ private fun RecentSection(recent: List<SearchHit>, onOpen: (SearchHit) -> Unit, 
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             recent.forEachIndexed { i, hit ->
                 val shape = when {
-                    recent.size == 1 -> RoundedCornerShape(16.dp)
-                    i == 0 -> RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 4.dp, bottomEnd = 4.dp)
-                    i == recent.lastIndex -> RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp, bottomStart = 16.dp, bottomEnd = 16.dp)
-                    else -> RoundedCornerShape(4.dp)
+                    recent.size == 1 -> SquircleShape(ROW_OUTER)
+                    i == 0 -> SquircleShape(ROW_OUTER, ROW_OUTER, ROW_INNER, ROW_INNER)
+                    i == recent.lastIndex -> SquircleShape(ROW_INNER, ROW_INNER, ROW_OUTER, ROW_OUTER)
+                    else -> SquircleShape(ROW_INNER)
                 }
                 Surface(
                     onClick = { onOpen(hit) },
@@ -312,7 +360,7 @@ private fun RecentSection(recent: List<SearchHit>, onOpen: (SearchHit) -> Unit, 
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Icon(
                             Icons.Outlined.History,
@@ -351,11 +399,12 @@ private fun RecentSection(recent: List<SearchHit>, onOpen: (SearchHit) -> Unit, 
 @Composable
 private fun SearchTip(onOpenSearch: () -> Unit) {
     Surface(
-        shape = RoundedCornerShape(24.dp),
+        shape = CARD_SHAPE,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        // 24dp above it in all (the list's 12 + 12): a new group.
         modifier = Modifier.padding(top = 12.dp),
     ) {
-        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(
                     Modifier.size(40.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),

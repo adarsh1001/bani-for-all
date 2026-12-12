@@ -72,11 +72,12 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   options (all on Google Fonts): Google Sans, Noto Serif Gurmukhi, Tiro, Mukta
   Mahee, Anek, Baloo Paaji 2.
 - Bani display-name overrides are in `GurbaniRepository.display()`: "Rehras Sahib"
-  (no "(S.)"), "Japji Sahib", "Tav Prasad Savaiye" (no "(Sravag Sudh)"). All other
-  names come from Shabad OS.
+  (no "(S.)"), "Japji Sahib", "Tav Prasad Savaiye" (no "(Sravag Sudh)"), and BNCP
+  as "Chaupai Sahib" / ਚੌਪਈ ਸਾਹਿਬ (owner: as in gutkas and other apps; was
+  "Benti Chaupai Sahib"). All other names come from Shabad OS.
 - Home page = owner's design "B2" (mockups on the keypad canvas; `ui/home/`):
-  - A **Nitnem** card (primaryContainer) with its 8 banis as buttons, Gurmukhi
-    over English: Japji, Jaap, Tav Prasad Savaiye, Benti Chaupai, Anand,
+  - A **Nitnem** card with its 8 banis as buttons, Gurmukhi
+    over English: Japji, Jaap, Tav Prasad Savaiye, Chaupai (BNCP), Anand,
     Rehras, Sohila, Ardaas (`GurbaniRepository.NITNEM`; RHRS and BNCP, never
     the Taksal versions).
   - Three tiles: **Other banis** (secondaryContainer), **Bookmarks**
@@ -89,6 +90,28 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     user (no history) gets a "Find any shabad" tip with a Search button
     instead; nothing shows until history has loaded. Latest bookmarks (cards
     to swipe sideways, with their folder) come with the bookmarks feature.
+  - **Refined look** (owner-approved "Home: refined tiles" mockups): smooth
+    "squircle" corners everywhere on home (`ui/components/SquircleShape.kt`,
+    superellipse, exponent 4; plain arcs showed a seam where the curve
+    starts). Corner extents: 38 for the Nitnem card, tiles, tip card and
+    the recent group's outer corners; 24 for Nitnem buttons (nested: inner =
+    outer - 1.75 x padding, 38 - 1.75 x 8); 10 where recent rows meet. The
+    owner tuned this: 28 was too flat, plain 28dp arcs too round. Spacing on
+    a 4dp grid: 16dp page margins, 12dp within a group, 24dp between groups,
+    Nitnem card padding 8 (= the gap between its buttons), section titles
+    16dp in (lined up with content inside cards). Nitnem buttons and the 3
+    tiles are centered (tile icons 32dp, above the label); the "Nitnem"
+    heading stays left aligned.
+  - Nitnem card colors (`nitnemCardColors()`), palette roles only, never
+    hardcoded: dark mode = `onPrimaryFixedVariant` (primary at tone 30)
+    with `onSurface` text; light mode = `primaryContainer` with
+    `onPrimaryContainer`. Newer Android palettes make the dark
+    primaryContainer light (a light blue card on the owner's phone, with
+    text that blended in). Buttons are a 12% wash of the text color; English
+    names at 75%. Dark/light is read from the theme's background luminance.
+  - Other banis is kept in memory after home reads it (`cachedOtherBanis`),
+    so its page shows the list on the first frame instead of popping it in
+    while sliding in.
   - **Text never overflows a button** (owner's rule): `FitColumnsGrid`
     measures every label at the real text size (app text size x phone font
     size) and drops the whole grid to fewer per row (Nitnem 2 -> 1, tiles
