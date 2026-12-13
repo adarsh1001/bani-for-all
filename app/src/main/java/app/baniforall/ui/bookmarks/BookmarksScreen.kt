@@ -33,9 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -76,7 +74,6 @@ fun BookmarksScreen(onOpenFolder: (FolderSummary) -> Unit, onOpenSearch: () -> U
     val folders by bookmarks.folders.collectAsStateWithLifecycle(initialValue = null)
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val haptics = LocalHapticFeedback.current
 
     // Long-press menu, and the dialogs it leads to.
     var menuFor by remember { mutableStateOf<FolderSummary?>(null) }
@@ -99,10 +96,8 @@ fun BookmarksScreen(onOpenFolder: (FolderSummary) -> Unit, onOpenSearch: () -> U
         FolderGrid(
             folders = list,
             onOpen = onOpenFolder,
-            onLongPress = { folder ->
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                menuFor = folder
-            },
+            // The long-press click comes with combinedClickable.
+            onLongPress = { folder -> menuFor = folder },
             onNewFolder = { creating = true },
         )
         if (list.isNotEmpty()) Hint("Long-press a folder to rename or delete it.")
@@ -255,7 +250,6 @@ fun FolderScreen(
     val folders by bookmarks.folders.collectAsStateWithLifecycle(initialValue = emptyList())
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val haptics = LocalHapticFeedback.current
 
     var menuFor by remember { mutableStateOf<BookmarkRow?>(null) }
     var moving by remember { mutableStateOf<BookmarkRow?>(null) }
@@ -276,10 +270,7 @@ fun FolderScreen(
                     GroupRow(
                         shape = groupShape(i, list.size),
                         onClick = { onOpenShabad(row.shabadId, row.lineId) },
-                        onLongClick = {
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                            menuFor = row
-                        },
+                        onLongClick = { menuFor = row },
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(

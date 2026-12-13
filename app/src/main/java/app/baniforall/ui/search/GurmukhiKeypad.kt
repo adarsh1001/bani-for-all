@@ -1,5 +1,9 @@
 package app.baniforall.ui.search
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,10 +21,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -48,12 +59,15 @@ private val DigitKeyHeight = 42.dp
 
 /**
  * An on-screen keyboard for typing the first letter of each word, or an Ang
- * number. [onHide] closes it; tapping the search field brings it back.
+ * number. [onHide] closes it; tapping the search field brings it back. Every
+ * key clicks as the finger goes down, like a phone's own keyboard; holding
+ * delete clears the whole query ([onClear]) with a heavier click.
  */
 @Composable
 fun GurmukhiKeypad(
     onLetter: (Char) -> Unit,
     onBackspace: () -> Unit,
+    onClear: () -> Unit,
     onHide: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -86,7 +100,7 @@ fun GurmukhiKeypad(
                     Key(onHide, colors.surfaceContainerHighest, colors.onSurface, LetterKeyHeight, weight = 2f) {
                         Icon(Icons.Default.KeyboardHide, contentDescription = "Hide keyboard")
                     }
-                    Key(onBackspace, colors.surfaceContainerHighest, colors.onSurface, LetterKeyHeight, weight = 3f) {
+                    Key(onBackspace, colors.surfaceContainerHighest, colors.onSurface, LetterKeyHeight, weight = 3f, onLongClick = onClear) {
                         Icon(Icons.AutoMirrored.Filled.Backspace, contentDescription = "Delete")
                     }
                 },
@@ -121,7 +135,12 @@ private fun RowScope.CharKeys(
     }
 }
 
-/** A rounded key that fills its share ([weight]) of the row. */
+/**
+ * A rounded key that fills its share ([weight]) of the row. It clicks (a
+ * haptic) as soon as it's pressed, as keyboards do, not on release. With
+ * [onLongClick], holding it does that instead, with a heavier click.
+ */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun RowScope.Key(
     onClick: () -> Unit,
@@ -129,14 +148,32 @@ private fun RowScope.Key(
     content: Color,
     height: Dp,
     weight: Float = 1f,
+    onLongClick: (() -> Unit)? = null,
     label: @Composable () -> Unit,
 ) {
+    val haptics = LocalHapticFeedback.current
+    val interactions = remember { MutableInteractionSource() }
+    LaunchedEffect(interactions) {
+        interactions.interactions.collect {
+            if (it is PressInteraction.Press) haptics.performHapticFeedback(HapticFeedbackType.KeyboardTap)
+        }
+    }
     Surface(
-        onClick = onClick,
         shape = KeyShape,
         color = container,
         contentColor = content,
-        modifier = Modifier.weight(weight).height(height),
+        modifier = Modifier
+            .weight(weight)
+            .height(height)
+            .clip(KeyShape)
+            .combinedClickable(
+                interactionSource = interactions,
+                indication = ripple(),
+                role = Role.Button,
+                // Holding gives the heavier long-press click by itself.
+                onLongClick = onLongClick,
+                onClick = onClick,
+            ),
     ) {
         Box(contentAlignment = Alignment.Center) { label() }
     }
@@ -145,5 +182,5 @@ private fun RowScope.Key(
 @Preview
 @Composable
 private fun KeypadPreview() {
-    BaniTheme { GurmukhiKeypad(onLetter = {}, onBackspace = {}, onHide = {}, modifier = Modifier.fillMaxWidth()) }
+    BaniTheme { GurmukhiKeypad(onLetter = {}, onBackspace = {}, onClear = {}, onHide = {}, modifier = Modifier.fillMaxWidth()) }
 }

@@ -15,6 +15,10 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.click
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import app.baniforall.data.user.PaathCounterEntity
 import app.baniforall.ui.components.SquircleShape
@@ -72,6 +76,21 @@ class TrackHapticsTest {
         // At 0, minus is off: no count change, no click.
         compose.onNodeWithContentDescription("Take one off Extra Japji").performClick()
         assertEquals(3, haptics.performed.size)
+    }
+
+    @Test
+    fun `long-pressing a counter clicks once, tapping its title doesn't click`() {
+        var menus = 0
+        show {
+            CounterRow(PaathCounterEntity(id = 1, title = "Extra Japji", count = 0, createdAt = 0), SquircleShape(38.dp), onChange = {}, onMenu = { menus++ })
+        }
+        // On the title, at the row's left (its middle is the - button).
+        compose.onNodeWithText("Extra Japji").performTouchInput { click(Offset(30f, centerY)) }
+        assertTrue(haptics.performed.isEmpty())
+        compose.onNodeWithText("Extra Japji").performTouchInput { longClick(Offset(30f, centerY)) }
+        compose.waitForIdle()
+        assertEquals(2, menus)
+        assertEquals(listOf(HapticFeedbackType.LongPress), haptics.performed)
     }
 
     @Test

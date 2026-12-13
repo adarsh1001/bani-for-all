@@ -233,7 +233,6 @@ fun TrackScreen(onOpenDaswand: () -> Unit, onBack: () -> Unit) {
     val vm = viewModel { TrackViewModel(track, gurbani) }
     val state by vm.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    val haptics = LocalHapticFeedback.current
 
     // A new day starts at midnight: check on coming back to the page, and at midnight while it's open.
     LifecycleResumeEffect(vm) {
@@ -258,11 +257,8 @@ fun TrackScreen(onOpenDaswand: () -> Unit, onBack: () -> Unit) {
     var addingCounter by remember { mutableStateOf(false) }
     var renamingCounter by remember { mutableStateOf<PaathCounterEntity?>(null) }
 
-    // A long-press buzzes, as elsewhere in the app; a tap on a title just opens the menu.
-    val openMenu: (TrackItem, Boolean) -> Unit = { item, longPress ->
-        if (longPress) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-        menuFor = item
-    }
+    // A long-press clicks (combinedClickable does that); a tap on a title opens the menu quietly.
+    val openMenu: (TrackItem) -> Unit = { menuFor = it }
     val addDaily: () -> Unit = { scope.launch { dailySheet = DailyEdit(null, track.nextDailyColor()) } }
     val addSehaj: () -> Unit = { sehajSheet = SehajEdit(null) }
     val addCounter: () -> Unit = { addingCounter = true }
@@ -279,7 +275,7 @@ fun TrackScreen(onOpenDaswand: () -> Unit, onBack: () -> Unit) {
                 ticks = s.ticks,
                 today = s.today,
                 onToggle = vm::setTick,
-                onMenu = { paath, longPress -> openMenu(TrackItem.Daily(paath), longPress) },
+                onMenu = { openMenu(TrackItem.Daily(it)) },
             )
         }
 
@@ -292,7 +288,7 @@ fun TrackScreen(onOpenDaswand: () -> Unit, onBack: () -> Unit) {
                 SehajCard(
                     row = row,
                     onUpdate = { sehajSheet = SehajEdit(row.paath) },
-                    onMenu = { openMenu(TrackItem.Sehaj(row.paath), true) },
+                    onMenu = { openMenu(TrackItem.Sehaj(row.paath)) },
                 )
             }
         }
@@ -308,7 +304,7 @@ fun TrackScreen(onOpenDaswand: () -> Unit, onBack: () -> Unit) {
                         counter = counter,
                         shape = groupShape(i, s.counters.size),
                         onChange = { vm.changeCount(counter.id, it) },
-                        onMenu = { longPress -> openMenu(TrackItem.Counter(counter), longPress) },
+                        onMenu = { openMenu(TrackItem.Counter(counter)) },
                     )
                 }
             }
@@ -520,7 +516,7 @@ private fun DailyGrid(
     ticks: Set<Pair<Long, Long>>,
     today: Long,
     onToggle: (paathId: Long, day: Long, done: Boolean) -> Unit,
-    onMenu: (DailyPaathEntity, longPress: Boolean) -> Unit,
+    onMenu: (DailyPaathEntity) -> Unit,
 ) {
     val scroll = rememberScrollState()
     val days = remember(today) { (0 until DAYS_KEPT).map { LocalDate.ofEpochDay(today - it) } }
@@ -563,7 +559,7 @@ private fun DailyGrid(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(12.dp))
-                        .combinedClickable(onClick = { onMenu(paath, false) }, onLongClick = { onMenu(paath, true) })
+                        .combinedClickable(onClick = { onMenu(paath) }, onLongClick = { onMenu(paath) })
                         .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                 )
                 Row(Modifier.width(DAY_WIDTH * VISIBLE_DAYS).edgeFade(scroll).horizontalScroll(scroll)) {
@@ -720,7 +716,7 @@ private fun SehajCard(row: SehajRow, onUpdate: () -> Unit, onMenu: () -> Unit) {
 /** A counter: its title, then -, the count and +, each press with a click you feel. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun CounterRow(counter: PaathCounterEntity, shape: SquircleShape, onChange: (Int) -> Unit, onMenu: (longPress: Boolean) -> Unit) {
+internal fun CounterRow(counter: PaathCounterEntity, shape: SquircleShape, onChange: (Int) -> Unit, onMenu: () -> Unit) {
     val haptics = LocalHapticFeedback.current
     val change: (Int) -> Unit = {
         haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)
@@ -731,7 +727,7 @@ internal fun CounterRow(counter: PaathCounterEntity, shape: SquircleShape, onCha
             .fillMaxWidth()
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .combinedClickable(onClick = { onMenu(false) }, onLongClick = { onMenu(true) })
+            .combinedClickable(onClick = onMenu, onLongClick = onMenu)
             .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),

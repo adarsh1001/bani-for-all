@@ -192,6 +192,7 @@ fun SearchScreen(
                     GurmukhiKeypad(
                         onLetter = vm::type,
                         onBackspace = vm::backspace,
+                        onClear = vm::clear,
                         onHide = { showKeyboard = false },
                         modifier = Modifier.fillMaxWidth(), // it pads for the navigation bar itself
                     )
