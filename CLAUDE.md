@@ -299,14 +299,25 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   - One folder per shabad (the bookmarks table's key is the shabad ID);
     flat folders, no nesting. The saved line is the one searched for (else
     the shabad's first), shown in lists and highlighted on opening.
-  - Bookmarks page (home tile): folders as a rounded group (name, "N
-    shabads"), a "New folder" row, and an empty state with a Search button.
+  - Bookmarks page (home tile): folders as a file manager's grid view
+    (owner's idea, after Nautilus; mockup "Bookmarks: file-manager folders,
+    VIBGYOR colors" on the keypad canvas): 3 per row, a big drawn folder
+    (`FolderIcon.kt`: darker back with the tab, lighter front) with its name
+    (up to 2 lines) and "N shabads" under it, no card behind; "New folder"
+    last as a dashed outline with +; an empty state with a Search button.
+    **Folder colors (owner's rule):** VIBGYOR by creation order (violet,
+    indigo, blue, green, yellow, orange, red, then violet again), from one
+    counter (`counters.next_folder_color` in user.db) that only moves
+    forward: deleting a folder never gives its color back. Each folder
+    stores its color (`folders.color`, 0-6). Muted, fixed tones (not the
+    wallpaper's), deeper in light mode. The "Save to folder" sheet and
+    home's Recent bookmarks cards show each folder's icon in its color.
     Long-press a folder: Rename, Delete (confirm dialog: deletes its
     bookmarks too). A folder's page lists its shabads newest first;
     long-press: Move to another folder (or a new one), Remove bookmark.
     Owner chose rename/move and the delete confirmation.
-  - Home: the Bookmarks tile shows the count; below Recent searches, the 3
-    latest bookmarks as cards to swipe sideways (folder, line, source and
+  - Home: the Bookmarks tile shows the count; below Recent searches, the 5
+    latest bookmarks ("Recent bookmarks") as cards to swipe sideways (folder, line, source and
     Ang), hidden when there are none.
   - Stored in **user.db**, a separate Room database (`UserDatabase`,
     schema exported to `app/schemas/app.baniforall.data.user.UserDatabase/`),
@@ -314,7 +325,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     `DatabaseInstaller` only deletes `gurbani-*` files). Shabads and lines by
     their stable Shabad OS IDs; lines missing after a data update are
     skipped. Any schema change needs a Room migration, never a destructive
-    fallback (it would wipe people's bookmarks). Android backup is allowed,
+    fallback (it would wipe people's bookmarks). Version 2 (0.1.19) added
+    folder colors (`MIGRATION_1_2`: existing folders colored in creation
+    order, the counter continuing after them). Android backup is allowed,
     so it's backed up with the phone.
 
 ## Gotchas

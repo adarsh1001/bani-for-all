@@ -31,7 +31,7 @@ class BookmarksRepository(context: Context) {
 
     /** Makes a folder and returns its ID. */
     suspend fun createFolder(name: String): Long =
-        dao.insertFolder(FolderEntity(name = cleanName(name), createdAt = System.currentTimeMillis()))
+        dao.createFolder(cleanName(name), System.currentTimeMillis())
 
     suspend fun renameFolder(id: Long, name: String) = dao.renameFolder(id, cleanName(name))
 

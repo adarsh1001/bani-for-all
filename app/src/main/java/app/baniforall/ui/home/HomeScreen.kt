@@ -76,7 +76,8 @@ import app.baniforall.ui.theme.GurmukhiSmallStyle
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.filled.Folder
+import app.baniforall.ui.bookmarks.folderColors
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import app.baniforall.ui.components.bookmarksRepository
@@ -315,7 +316,7 @@ private fun SectionHeader(title: String, onSeeAll: () -> Unit) {
 @Composable
 private fun BookmarksSection(bookmarks: List<HomeBookmark>, onOpen: (HomeBookmark) -> Unit, onSeeAll: () -> Unit) {
     Column {
-        SectionHeader("Bookmarks", onSeeAll)
+        SectionHeader("Recent bookmarks", onSeeAll)
         // Edge to edge: the cards scroll out under the page's 16dp margins.
         LazyRow(
             modifier = Modifier.bleedHorizontally(16.dp),
@@ -331,10 +332,11 @@ private fun BookmarksSection(bookmarks: List<HomeBookmark>, onOpen: (HomeBookmar
                 ) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            // The folder's own color, as on the Bookmarks page.
                             Icon(
-                                Icons.Outlined.Folder,
+                                Icons.Filled.Folder,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = folderColors(bookmark.folderColor).second,
                                 modifier = Modifier.size(16.dp),
                             )
                             Text(

@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** A bookmark as shown on the home page: its folder and its saved line. */
-data class HomeBookmark(val shabadId: String, val lineId: String, val folderName: String, val hit: SearchHit)
+data class HomeBookmark(val shabadId: String, val lineId: String, val folderName: String, val folderColor: Int, val hit: SearchHit)
 
 sealed interface HomeState {
     data object Loading : HomeState
@@ -56,7 +56,7 @@ class HomeViewModel(
     val latestBookmarks: StateFlow<List<HomeBookmark>?> = bookmarks.latest(BOOKMARKS_ON_HOME)
         .mapLatest { saved ->
             val hits = repository.linesAsHits(saved.map { it.lineId }).associateBy { it.id }
-            saved.mapNotNull { b -> hits[b.lineId]?.let { HomeBookmark(b.shabadId, b.lineId, b.folderName, it) } }
+            saved.mapNotNull { b -> hits[b.lineId]?.let { HomeBookmark(b.shabadId, b.lineId, b.folderName, b.folderColor, it) } }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -81,6 +81,6 @@ class HomeViewModel(
 
     companion object {
         const val RECENT_ON_HOME = 3
-        const val BOOKMARKS_ON_HOME = 3
+        const val BOOKMARKS_ON_HOME = 5
     }
 }

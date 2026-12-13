@@ -19,7 +19,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -108,7 +108,8 @@ fun FolderPickerSheet(
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 folders.filter { it.id != excludeId }.forEach { folder ->
                     SheetRow(
-                        icon = Icons.Outlined.Folder,
+                        icon = Icons.Filled.Folder,
+                        iconTint = folderColors(folder.color).second,
                         label = folder.name,
                         detail = shabadCount(folder.count),
                         onClick = { onPick(folder) },
@@ -154,7 +155,14 @@ fun ActionsSheet(
 }
 
 @Composable
-private fun SheetRow(icon: ImageVector, label: String, detail: String? = null, tint: Color? = null, onClick: () -> Unit) {
+private fun SheetRow(
+    icon: ImageVector,
+    label: String,
+    detail: String? = null,
+    tint: Color? = null,
+    iconTint: Color? = null,
+    onClick: () -> Unit,
+) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -164,7 +172,7 @@ private fun SheetRow(icon: ImageVector, label: String, detail: String? = null, t
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Icon(icon, contentDescription = null, tint = tint ?: MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(icon, contentDescription = null, tint = iconTint ?: tint ?: MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodyLarge, color = tint ?: MaterialTheme.colorScheme.onSurface)
             if (detail != null) {

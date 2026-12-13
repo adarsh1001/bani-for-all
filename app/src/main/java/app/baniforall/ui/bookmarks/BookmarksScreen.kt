@@ -6,14 +6,14 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.BookmarkRemove
-import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Folder
@@ -95,40 +95,18 @@ fun BookmarksScreen(onOpenFolder: (FolderSummary) -> Unit, onOpenSearch: () -> U
                 buttonLabel = "Search",
                 onButton = onOpenSearch,
             )
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                list.forEachIndexed { i, folder ->
-                    GroupRow(
-                        shape = groupShape(i, list.size),
-                        onClick = { onOpenFolder(folder) },
-                        onLongClick = {
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                            menuFor = folder
-                        },
-                    ) {
-                        TintedIcon(Icons.Outlined.Folder)
-                        Column(Modifier.weight(1f)) {
-                            Text(folder.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(
-                                shabadCount(folder.count),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Icon(
-                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-            Hint("Long-press a folder to rename or delete it.")
         }
-        GroupRow(shape = SquircleShape(38.dp), onClick = { creating = true }) {
-            TintedIcon(Icons.Outlined.CreateNewFolder)
-            Text("New folder", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        }
+        // Like a file manager's grid: 3 folders per row, "New folder" last.
+        FolderGrid(
+            folders = list,
+            onOpen = onOpenFolder,
+            onLongPress = { folder ->
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                menuFor = folder
+            },
+            onNewFolder = { creating = true },
+        )
+        if (list.isNotEmpty()) Hint("Long-press a folder to rename or delete it.")
     }
 
     menuFor?.let { folder ->
@@ -185,6 +163,62 @@ fun BookmarksScreen(onOpenFolder: (FolderSummary) -> Unit, onOpenSearch: () -> U
             },
             onDismiss = { creating = false },
         )
+    }
+}
+
+private const val FOLDER_COLUMNS = 3
+
+/**
+ * Folders as a file manager shows them (owner's mockup): a big colored
+ * folder with its name (up to 2 lines) and count under it, no card behind,
+ * 3 per row, then "New folder" as a dashed outline.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun FolderGrid(
+    folders: List<FolderSummary>,
+    onOpen: (FolderSummary) -> Unit,
+    onLongPress: (FolderSummary) -> Unit,
+    onNewFolder: () -> Unit,
+) {
+    val cells: List<FolderSummary?> = folders + null // null = New folder
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        cells.chunked(FOLDER_COLUMNS).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { folder ->
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(16.dp))
+                            .combinedClickable(
+                                onClick = { if (folder != null) onOpen(folder) else onNewFolder() },
+                                onLongClick = folder?.let { { onLongPress(it) } },
+                            )
+                            .padding(horizontal = 4.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        if (folder != null) FolderIcon(folder.color) else NewFolderIcon(MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            folder?.name ?: "New folder",
+                            style = MaterialTheme.typography.titleSmall,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                        if (folder != null) {
+                            Text(
+                                shabadCount(folder.count),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                }
+                repeat(FOLDER_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
     }
 }
 
