@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""
+Builds the app icon's three adaptive-icon layers from the app's own font.
+
+The design is the owner's pick "K" from the keypad canvas ("Sunrise B: ੴ as
+one unit"): a sun rising behind an open book on a dawn sky; ੴ printed across
+the book, ੧ on the left page and the onkar on the right, over faint lines of
+text. The letters are the real outlines of Noto Sans Gurmukhi (OFL), the font
+the app ships, so no other font or license is involved.
+
+Writes, in app/src/main/res/drawable/:
+  ic_launcher_background.xml   the dawn sky
+  ic_launcher_foreground.xml   sun, rays, book, fold, lines and ੴ
+  ic_launcher_monochrome.xml   one-color version for Android's themed icons:
+                               sun and book as one silhouette, the letters cut
+                               out of the pages, a gap between sun and book,
+                               no lines or shading
+
+Needs fontTools (MIT) and skia-pathops (BSD); only to build, never shipped:
+  python3 -m venv /tmp/iconenv && /tmp/iconenv/bin/pip install fonttools skia-pathops
+  /tmp/iconenv/bin/python tools/icon/build_icon.py
+
+Coordinates are the adaptive icon's 108 x 108 canvas; launchers show about
+the middle 72 (18..90), and every shape stays inside the 66-wide safe circle.
+"""
+from pathlib import Path
+
+import pathops
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.recordingPen import DecomposingRecordingPen
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.svgLib.path import parse_path
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+
+ROOT = Path(__file__).resolve().parents[2]
+FONT = ROOT / "app/src/main/res/font/noto_sans_gurmukhi.ttf"
+OUT = ROOT / "app/src/main/res/drawable"
+
+NAVY, PLUM, KESRI = "#1B2A55", "#6B3F6E", "#E8892B"
+CREAM, GOLD, FOLD = "#FFF4E0", "#FFC65C", "#D9C4A0"
+
+# The open book as one spread, meeting at a soft fold on x = 54.
+SPREAD = ("M28 49.5 C36 49 45 50 54 54 C63 50 72 49 80 49.5 L80 76 "
+          "C72 75.5 63 77 54 80 C45 77 36 75.5 28 76 Z")
+SUN = "M43 46 A11 11 0 1 0 65 46 A11 11 0 1 0 43 46 Z"
+RAYS = "M54 30 V25.5 M42 35 L39 32 M66 35 L69 32 M38 46 H33.5 M70 46 H74.5"
+FOLD_LINE = "M54 54.5 V79.5"
+LINES = " ".join(
+    f"M32 {y} C39 {y - 0.3} 46 {y + 0.4} 51.5 {y + 1.6} "
+    f"M56.5 {y + 1.6} C62 {y + 0.4} 69 {y - 0.3} 76 {y}"
+    for y in (56.5, 61, 65.5, 70, 74)
+)
+
+# ੴ: 14 units tall, centred on y 64.5; its ੧ and its onkar each 2.5 units
+# off the fold. The ੧ is drawn about 20% taller than it is inside ੴ (760 of
+# the onkar's 883 font units, owner's choice) and comes from the font's weight
+# 500 so its scaled-up strokes match the onkar's weight-600 strokes.
+SIZE, CENTER_Y, GAP = 14.0, 64.5, 2.5
+IK_HEIGHT, IK_WEIGHT, ONKAR_WEIGHT = 760, 500, 600
+
+
+def glyph_contours(weight):
+    """ੴ at a font weight, as (recording, bounds) per contour."""
+    font = instantiateVariableFont(TTFont(FONT), {"wght": weight})
+    glyphs = font.getGlyphSet()
+    rec = DecomposingRecordingPen(glyphs)
+    glyphs[font.getBestCmap()[ord("ੴ")]].draw(rec)
+    contours, current = [], []
+    for op, args in rec.value:
+        current.append((op, args))
+        if op in ("closePath", "endPath"):
+            contours.append(current)
+            current = []
+    result = []
+    for contour in contours:
+        bounds = BoundsPen(glyphs)
+        for op, args in contour:
+            getattr(bounds, op)(*args)
+        result.append((contour, bounds.bounds))
+    return result
+
+
+def to_path(contours, transform):
+    path = pathops.Path()
+    pen = TransformPen(path.getPen(), transform)
+    for contour, _ in contours:
+        for op, args in contour:
+            getattr(pen, op)(*args)
+    return path
+
+
+def svg_path(d):
+    path = pathops.Path()
+    parse_path(d, path.getPen())
+    return path
+
+
+def path_data(path):
+    pen = SVGPathPen(None, ntos=lambda v: f"{v:.3f}".rstrip("0").rstrip("."))
+    path.draw(pen)
+    return pen.getCommands()
+
+
+def onkar_path():
+    s = SIZE / 889                      # ੴ's height in font units: -6 to 883
+    tx = 54 - 525.5 * s                 # its ੧ / onkar gap (x 524-527) on the fold
+    ty = CENTER_Y + (883 - 6) / 2 * s   # baseline
+    regular = glyph_contours(ONKAR_WEIGHT)
+    onkar = [c for c in regular if c[1][0] > 525]       # ਓ with its arc, and the bar
+    lighter = glyph_contours(IK_WEIGHT)
+    ik = min(lighter, key=lambda c: c[1][0])            # the ੧: leftmost contour
+    b = ik[1]
+    k = IK_HEIGHT / (b[3] - b[1]) * s
+    ik_tx = (54 - GAP - 1.5 * s) - b[2] * k            # right edge just off the fold
+    letters = to_path(onkar, (s, 0, 0, -s, tx + GAP, ty))
+    letters = pathops.op(letters, to_path([ik], (k, 0, 0, -k, ik_tx, ty)), pathops.PathOp.UNION)
+    return letters
+
+
+def vector(body, aapt=False):
+    ns = ' xmlns:aapt="http://schemas.android.com/aapt"' if aapt else ""
+    return (
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        "<!-- Generated by tools/icon/build_icon.py: edit that, not this. -->\n"
+        f'<vector xmlns:android="http://schemas.android.com/apk/res/android"{ns}\n'
+        '    android:width="108dp"\n'
+        '    android:height="108dp"\n'
+        '    android:viewportWidth="108"\n'
+        '    android:viewportHeight="108">\n'
+        f"{body}"
+        "</vector>\n"
+    )
+
+
+def gradient(start, end, stops):
+    items = "".join(
+        f'                <item android:offset="{o}" android:color="{c}" />\n' for o, c in stops
+    )
+    (sx, sy), (ex, ey) = start, end
+    return (
+        '        <aapt:attr name="android:fillColor">\n'
+        f'            <gradient android:type="linear" android:startX="{sx}" android:startY="{sy}"\n'
+        f'                android:endX="{ex}" android:endY="{ey}">\n'
+        f"{items}"
+        "            </gradient>\n"
+        "        </aapt:attr>\n"
+    )
+
+
+def main():
+    letters = path_data(onkar_path())
+
+    background = vector(
+        '    <path android:pathData="M0,0h108v108h-108z">\n'
+        + gradient((0, 0), (0, 108), [(0, "#FF" + NAVY[1:]), (0.55, "#FF" + PLUM[1:]), (1, "#FF" + KESRI[1:])])
+        + "    </path>\n",
+        aapt=True,
+    )
+
+    foreground = vector(
+        f'    <path android:fillColor="{GOLD}" android:pathData="{SUN}" />\n'
+        f'    <path android:strokeColor="{GOLD}" android:strokeWidth="2.4" android:strokeLineCap="round"\n'
+        f'        android:pathData="{RAYS}" />\n'
+        f'    <path android:fillColor="{CREAM}" android:pathData="{SPREAD}" />\n'
+        f'    <path android:pathData="{SPREAD}">\n'
+        + gradient((28, 0), (80, 0), [(0.38, "#008A5A2B"), (0.5, "#298A5A2B"), (0.62, "#008A5A2B")])
+        + "    </path>\n"
+        f'    <path android:strokeColor="{FOLD}" android:strokeWidth="0.7" android:pathData="{FOLD_LINE}" />\n'
+        # Faint lines of text: navy at 12% (0x1F).
+        f'    <path android:strokeColor="#1F{NAVY[1:]}" android:strokeWidth="1.1" android:strokeLineCap="round"\n'
+        f'        android:pathData="{LINES}" />\n'
+        f'    <path android:fillColor="{NAVY}" android:pathData="{letters}" />\n',
+        aapt=True,
+    )
+
+    # Themed icon: the system tints every opaque pixel one color, so the
+    # letters are holes in the pages, and the sun stops 2 units short of the
+    # book so the two don't merge into one blob.
+    halo = svg_path(SPREAD)
+    halo.stroke(4, pathops.LineCap.ROUND_CAP, pathops.LineJoin.ROUND_JOIN, 4)
+    halo.convertConicsToQuads()  # round joins make conics, which path ops and Android lack
+    halo = pathops.op(halo, svg_path(SPREAD), pathops.PathOp.UNION)
+    sun = pathops.op(svg_path(SUN), halo, pathops.PathOp.DIFFERENCE)
+    pages = pathops.op(svg_path(SPREAD), onkar_path(), pathops.PathOp.DIFFERENCE)
+    monochrome = vector(
+        f'    <path android:fillColor="#FFFFFFFF" android:pathData="{path_data(sun)}" />\n'
+        f'    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round"\n'
+        f'        android:pathData="{RAYS}" />\n'
+        f'    <path android:fillColor="#FFFFFFFF" android:pathData="{path_data(pages)}" />\n'
+    )
+
+    (OUT / "ic_launcher_background.xml").write_text(background)
+    (OUT / "ic_launcher_foreground.xml").write_text(foreground)
+    (OUT / "ic_launcher_monochrome.xml").write_text(monochrome)
+    print("wrote", ", ".join(f.name for f in sorted(OUT.glob("ic_launcher_*.xml"))))
+
+
+if __name__ == "__main__":
+    main()

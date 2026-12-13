@@ -346,6 +346,20 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     order, the counter continuing after them). Android backup is allowed,
     so it's backed up with the phone.
 
+- **App icon** (owner's pick "K", 0.1.26; mockups "App icon: 5 new ideas"
+  and "Sunrise B: ੴ as one unit" on the keypad canvas): a sun rising behind
+  an open book on a dawn sky (neela to kesri), ੴ across the spread, ੧ on the
+  left page and the onkar on the right, each 2.5 units off the fold, over
+  faint lines of text. Owner's tuning: ੴ as one unit, not two separate
+  letters; the ੧ about 20% taller than inside ੴ (full onkar height was too
+  big), taken from a lighter weight (500) so its strokes match the onkar's.
+  All three adaptive layers (`ic_launcher_background/foreground/monochrome`)
+  are **generated** by `tools/icon/build_icon.py` from the app's own Noto
+  Sans Gurmukhi (fontTools + skia-pathops, build-time only); edit the
+  script, not the XML. The monochrome layer (themed icons) cuts the letters
+  out of the pages and keeps the sun clear of the book. About shows the
+  same layers.
+
 ## Gotchas
 
 - **Portrait only** (`android:screenOrientation="portrait"` on `MainActivity`;
