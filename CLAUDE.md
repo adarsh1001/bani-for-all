@@ -283,10 +283,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   slides in fully from the right over the current one, which drifts a
   quarter-screen left and dims; the back button plays the exact reverse.
   300 ms, Material's emphasized easing (`forwardTransition`,
-  `backTransition`). Opening waits 40 ms before moving (`OPEN_DELAY`, 0.1.35):
-  settings-style pages build all their content in the first frame, which
-  dropped the slide's first frames (jitter, owner); the wait lets the page
-  build off-screen first. Back has no wait. Navigation 3 scrubs one timeline
+  `backTransition`). Navigation 3 scrubs one timeline
   with gesture progress. Keep transitions short: a leaving screen catches taps
   while it animates.
 - Search: results from 3 letters (`MIN_QUERY_LENGTH`). With an empty box, search
@@ -559,12 +556,12 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 
 - Opening a settings-style page (`SettingsScaffold`: Settings, Appearance,
   More banis, Nitnem, Bookmarks, folders, Track) jittered on the way in,
-  readers didn't, and going back was smooth (owner, Dec 2026). Likely
-  cause: the page builds all its content in the first frame of the slide.
-  0.1.35 tries waiting 40 ms before the slide starts (`OPEN_DELAY` in
-  `Transitions.kt`). If it still jitters, measure with the phone over adb
-  (`dumpsys gfxinfo app.baniforall framestats`) and consider a Baseline
-  Profile (Macrobenchmark) so these screens run precompiled.
+  readers didn't, and going back was smooth (owner, Dec 2026). The jitter
+  is **towards the end of the slide**, as the page closes the last gap
+  (owner), not at the start: waiting 40 ms before the slide (0.1.35, so the
+  page could build off-screen) didn't help and was reverted in 0.1.36.
+  Next: measure with the phone over adb (`dumpsys gfxinfo app.baniforall
+  framestats`).
 
 ## Parked ideas
 

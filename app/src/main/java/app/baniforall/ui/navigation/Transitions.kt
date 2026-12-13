@@ -28,24 +28,12 @@ private const val PARALLAX = 4
 /** How visible the page underneath stays while covered: dimmed, more in dark mode. */
 private fun dimAlpha(darkTheme: Boolean) = if (darkTheme) 0.4f else 0.7f
 
-/**
- * Opening a page waits this long before it moves. The new page is built
- * (composed and laid out) in its first frame, and settings-style pages
- * (Settings, Nitnem, More banis, Bookmarks, Track) build all their content
- * at once: that took longer than a frame, so the slide's first frames were
- * dropped and the page jumped instead of gliding. Readers didn't show it:
- * their first frame is just a spinner. Waiting a few frames lets the page
- * build off-screen; the slide then has nothing else to do. Going back needs
- * no wait: the page underneath already exists.
- */
-private const val OPEN_DELAY = 40
-
-/** Opening a page: it slides in from the right, over the current one (after [OPEN_DELAY]). */
+/** Opening a page: it slides in from the right, over the current one. */
 fun forwardTransition(darkTheme: Boolean): ContentTransform =
-    slideInHorizontally(tween(DURATION, OPEN_DELAY, Emphasized)) { width -> width }
+    slideInHorizontally(tween(DURATION, easing = Emphasized)) { width -> width }
         .togetherWith(
-            slideOutHorizontally(tween(DURATION, OPEN_DELAY, Emphasized)) { width -> -width / PARALLAX } +
-                fadeOut(tween(DURATION, OPEN_DELAY, Emphasized), targetAlpha = dimAlpha(darkTheme))
+            slideOutHorizontally(tween(DURATION, easing = Emphasized)) { width -> -width / PARALLAX } +
+                fadeOut(tween(DURATION, easing = Emphasized), targetAlpha = dimAlpha(darkTheme))
         ).apply {
             // The arriving page slides over the one it covers.
             targetContentZIndex = 1f
