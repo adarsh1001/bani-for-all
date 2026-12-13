@@ -28,9 +28,13 @@ data object BookmarksRoute : NavKey
 @Serializable
 data class FolderRoute(val folderId: Long, val name: String) : NavKey
 
-/** Paath and daswand tracking. Coming soon. */
+/** The Track page: daily paaths, sehaj paaths, counters (home page's Track tile). */
 @Serializable
 data object ProgressRoute : NavKey
+
+/** Daswand, its own page (from the Track page). Coming soon. */
+@Serializable
+data object DaswandRoute : NavKey
 
 @Serializable
 data object SettingsRoute : NavKey

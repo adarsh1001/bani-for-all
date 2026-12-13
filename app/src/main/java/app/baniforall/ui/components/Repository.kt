@@ -10,6 +10,7 @@ import app.baniforall.data.GurbaniRepository
 import app.baniforall.data.HistoryRepository
 import app.baniforall.data.ReaderSettings
 import app.baniforall.data.SettingsRepository
+import app.baniforall.data.TrackRepository
 
 /** The app-wide repository, for creating ViewModels inside composables. */
 @Composable
@@ -20,6 +21,9 @@ fun historyRepository(): HistoryRepository = (LocalContext.current.applicationCo
 
 @Composable
 fun bookmarksRepository(): BookmarksRepository = (LocalContext.current.applicationContext as BaniApp).bookmarks
+
+@Composable
+fun trackRepository(): TrackRepository = (LocalContext.current.applicationContext as BaniApp).track
 
 @Composable
 fun settingsRepository(): SettingsRepository = (LocalContext.current.applicationContext as BaniApp).settings

@@ -5,6 +5,7 @@ import app.baniforall.data.BookmarksRepository
 import app.baniforall.data.GurbaniRepository
 import app.baniforall.data.HistoryRepository
 import app.baniforall.data.SettingsRepository
+import app.baniforall.data.TrackRepository
 
 /**
  * Created once when the app process starts, before any screen. It holds
@@ -16,4 +17,5 @@ class BaniApp : Application() {
     val settings by lazy { SettingsRepository(this) }
     val history by lazy { HistoryRepository(this) }
     val bookmarks by lazy { BookmarksRepository(this) }
+    val track by lazy { TrackRepository(this) }
 }

@@ -182,11 +182,12 @@ private fun SheetRow(
     }
 }
 
-/** Name a folder (new or renamed). The button stays off until there's a name. */
+/** Name a folder (new or renamed), or anything else titled ([label]). The button stays off until there's a name. */
 @Composable
 fun FolderNameDialog(
     title: String,
     initial: String = "",
+    label: String = "Folder name",
     confirmLabel: String,
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,
@@ -202,7 +203,7 @@ fun FolderNameDialog(
             OutlinedTextField(
                 value = name,
                 onValueChange = { if (it.length <= BookmarksRepository.MAX_NAME_LENGTH) name = it },
-                label = { Text("Folder name") },
+                label = { Text(label) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { if (clean.isNotEmpty()) onConfirm(clean) }),

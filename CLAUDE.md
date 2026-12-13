@@ -119,8 +119,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     looked like home's, so like folders that open to more (owner).
     More banis lists every other bani: ASKV, SHZR, TPDK (Tav Prasad
     Savaiye, Deenan Ki), ARTI, SKMI, SLK9 first (`OTHER_BANIS_FIRST`), then Shabad OS's order, RHRT/CPDT included.
-    Bookmarks opens the Bookmarks page (see "Bookmarks"); Progress still opens
-    a "Coming soon" page (paath and daswand tracking, later). Both lists are kept in memory once home reads
+    Bookmarks opens the Bookmarks page (see "Bookmarks"); Track (code:
+    Progress) opens the Track page (see "Track"). Both lists are kept in memory once home reads
     them (`cachedNitnemBanis`, `cachedOtherBanis`), so their pages show the
     list on the first frame instead of popping it in while sliding in.
   - **Recent searches**: the latest 3 from search history (source · Ang),
@@ -367,7 +367,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     skipped. Any schema change needs a Room migration, never a destructive
     fallback (it would wipe people's bookmarks). Version 2 (0.1.19) added
     folder colors (`MIGRATION_1_2`: existing folders colored in creation
-    order, the counter continuing after them). Android backup is allowed,
+    order, the counter continuing after them); version 3 the Track page's
+    tables. One shared `UserDatabase.open` instance. Android backup is allowed,
     so it's backed up with the phone.
 
 - **App icon** (owner's pick "K", 0.1.26; mockups "App icon: 5 new ideas"
@@ -383,6 +384,30 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   script, not the XML. The monochrome layer (themed icons) cuts the letters
   out of the pages and keeps the sun clear of the book. About shows the
   same layers.
+
+- **Track** (`ui/track/`, `data/TrackRepository.kt`; owner's spec, mockups
+  "Track page: daily grid, wheels, counters" on the keypad canvas, after the
+  owner's habit-tracker screenshot). One page, three sections, **all empty
+  by default** (dashed hint cards that also add), then a Daswand card that
+  opens its own page ("Coming soon" for now; full transactions later).
+  **Everything is by hand; nothing in the readers changes or reads it**
+  (owner: no one does sehaj paath on the phone). **No history, no dates**:
+  the only thing kept over time is 7 days of ticks.
+  - Daily paath: a habit tracker's grid. Rows are the person's own paaths
+    (own title, a color from the folders' VIBGYOR, no icons; a new one is
+    offered the color after the last one added, `next_daily_color`). Days
+    are columns, **today first**, then the 6 days before; 3 on screen, the
+    rest by swiping (all rows scroll together). Two states only: tick (in
+    the row's color) or -. A day starts at local midnight; a paath done
+    after midnight is ticked in yesterday's column (no special rule).
+    Ticks older than 6 days ago are deleted.
+  - Sehaj paath: own title, the Ang (SGGS, 1-1430) and pankti to start from
+    next time, set on two iPhone-style wheels (`WheelPicker`); the pankti
+    wheel lists every line on that Ang (start of the line, then "…"),
+    stored by Shabad OS line ID. No notes, no dates.
+  - Counters: own title, - and + (never below 0). No goal, no dates.
+  - Long-press (or tap a title) for Edit/Rename and Delete (with a confirm
+    dialog). Stored in user.db (version 3, `MIGRATION_2_3`: new tables only).
 
 ## Gotchas
 
@@ -466,6 +491,6 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 2. **Translations.** Check each translator's copyright and license first. Shabad
    OS lists sources (e.g. Sahib Singh, Bhai Vir Singh, Manmohan Singh) without
    clearing them, and v1 deliberately ships none.
-3. ~~Bookmarks in folders~~: done (see "Bookmarks" above). Next on the home
-   page's tiles: **Progress** (paath counts, and a daswand tracker with
-   transactions), still a "Coming soon" page.
+3. ~~Bookmarks in folders~~: done (see "Bookmarks" above).
+4. ~~Track page~~: done (see "Track" above). Next: the **Daswand** page
+   (its own page, with transactions and a balance), still "Coming soon".

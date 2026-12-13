@@ -19,7 +19,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 /*
- * The user's own data (bookmarks for now), in its own database file,
+ * The user's own data (bookmarks and the Track page's trackers), in its own database file,
  * user.db. Never in the bundled gurbani database: that file is replaced
  * whenever the gurbani data updates (see DatabaseInstaller), which would wipe
  * anything stored in it. Shabads and lines are referenced by their stable
@@ -27,7 +27,8 @@ import kotlinx.coroutines.flow.Flow
  *
  * Every schema change needs a Room migration (never
  * fallbackToDestructiveMigration: that would delete people's bookmarks).
- * Version 2 added folder colors ([MIGRATION_1_2]).
+ * Version 2 added folder colors ([MIGRATION_1_2]); version 3 the Track
+ * page's tables ([MIGRATION_2_3]).
  */
 
 /** How many folder colors there are: violet, indigo, blue, green, yellow, orange, red. */
@@ -57,6 +58,66 @@ data class CounterEntity(
 )
 
 const val NEXT_FOLDER_COLOR = "next_folder_color"
+
+/** The color offered for the next daily paath: the one after the last one added. */
+const val NEXT_DAILY_COLOR = "next_daily_color"
+
+/**
+ * A paath on the Track page's daily list, titled by the person, in a color
+ * of their choice (0-6, the folders' rainbow).
+ */
+@Entity(tableName = "daily_paaths")
+data class DailyPaathEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    val color: Int,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+)
+
+/**
+ * A tick: [paathId] was done on [day] (days since 1970-01-01 in the phone's
+ * time zone; a day starts at midnight). No row means not done. Only the last
+ * 7 days are kept (TrackRepository.pruneTicks).
+ */
+@Entity(
+    tableName = "daily_ticks",
+    primaryKeys = ["paath_id", "day"],
+    foreignKeys = [
+        ForeignKey(
+            entity = DailyPaathEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["paath_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+)
+data class DailyTickEntity(
+    @ColumnInfo(name = "paath_id") val paathId: Long,
+    val day: Long,
+)
+
+/**
+ * A sehaj paath: where to start next time, as an Ang of Sri Guru Granth
+ * Sahib and one of its lines (a stable Shabad OS line ID). Set by hand only;
+ * the readers never change it (owner).
+ */
+@Entity(tableName = "sehaj_paaths")
+data class SehajPaathEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    val ang: Int,
+    @ColumnInfo(name = "line_id") val lineId: String?,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+)
+
+/** A count of paaths, e.g. extra Japji Sahibs. Never below 0. */
+@Entity(tableName = "paath_counters")
+data class PaathCounterEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    val count: Int,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+)
 
 /**
  * A bookmarked shabad. The shabad ID is the key, so a shabad can be
@@ -172,6 +233,82 @@ interface UserDao {
 
     @Query("UPDATE bookmarks SET folder_id = :folderId WHERE shabad_id = :shabadId")
     suspend fun moveBookmark(shabadId: String, folderId: Long)
+
+    // Track page: daily paaths and their ticks.
+
+    @Query("SELECT * FROM daily_paaths ORDER BY created_at, id")
+    fun dailyPaaths(): Flow<List<DailyPaathEntity>>
+
+    @Query("SELECT * FROM daily_ticks WHERE day >= :fromDay")
+    fun ticksSince(fromDay: Long): Flow<List<DailyTickEntity>>
+
+    @Insert
+    suspend fun insertDailyPaath(paath: DailyPaathEntity): Long
+
+    /** Adds a daily paath; the next one is offered the color after this one's. */
+    @Transaction
+    suspend fun createDailyPaath(title: String, color: Int, createdAt: Long): Long {
+        val id = insertDailyPaath(DailyPaathEntity(title = title, color = color, createdAt = createdAt))
+        setCounter(CounterEntity(NEXT_DAILY_COLOR, (color + 1) % FOLDER_COLOR_COUNT))
+        return id
+    }
+
+    @Query("UPDATE daily_paaths SET title = :title, color = :color WHERE id = :id")
+    suspend fun updateDailyPaath(id: Long, title: String, color: Int)
+
+    @Query("DELETE FROM daily_ticks WHERE paath_id = :id")
+    suspend fun deleteTicksOf(id: Long)
+
+    @Query("DELETE FROM daily_paaths WHERE id = :id")
+    suspend fun deleteDailyPaathOnly(id: Long)
+
+    /** A daily paath and its ticks, together. */
+    @Transaction
+    suspend fun deleteDailyPaath(id: Long) {
+        deleteTicksOf(id)
+        deleteDailyPaathOnly(id)
+    }
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertTick(tick: DailyTickEntity)
+
+    @Query("DELETE FROM daily_ticks WHERE paath_id = :paathId AND day = :day")
+    suspend fun deleteTick(paathId: Long, day: Long)
+
+    @Query("DELETE FROM daily_ticks WHERE day < :day")
+    suspend fun deleteTicksBefore(day: Long)
+
+    // Track page: sehaj paaths.
+
+    @Query("SELECT * FROM sehaj_paaths ORDER BY created_at, id")
+    fun sehajPaaths(): Flow<List<SehajPaathEntity>>
+
+    @Insert
+    suspend fun insertSehajPaath(paath: SehajPaathEntity): Long
+
+    @Query("UPDATE sehaj_paaths SET title = :title, ang = :ang, line_id = :lineId WHERE id = :id")
+    suspend fun updateSehajPaath(id: Long, title: String, ang: Int, lineId: String?)
+
+    @Query("DELETE FROM sehaj_paaths WHERE id = :id")
+    suspend fun deleteSehajPaath(id: Long)
+
+    // Track page: counters.
+
+    @Query("SELECT * FROM paath_counters ORDER BY created_at, id")
+    fun paathCounters(): Flow<List<PaathCounterEntity>>
+
+    @Insert
+    suspend fun insertPaathCounter(counter: PaathCounterEntity): Long
+
+    @Query("UPDATE paath_counters SET title = :title WHERE id = :id")
+    suspend fun renamePaathCounter(id: Long, title: String)
+
+    /** Adds [delta] (+1 or -1), never going below 0. */
+    @Query("UPDATE paath_counters SET count = MAX(0, count + :delta) WHERE id = :id")
+    suspend fun changePaathCount(id: Long, delta: Int)
+
+    @Query("DELETE FROM paath_counters WHERE id = :id")
+    suspend fun deletePaathCounter(id: Long)
 }
 
 /**
@@ -197,14 +334,53 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
     }
 }
 
-@Database(entities = [FolderEntity::class, BookmarkEntity::class, CounterEntity::class], version = 2, exportSchema = true)
+/**
+ * 2 -> 3: the Track page's tables (daily paaths and their ticks, sehaj
+ * paaths, counters). New and empty: nothing existing changes.
+ */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `daily_paaths` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`title` TEXT NOT NULL, `color` INTEGER NOT NULL, `created_at` INTEGER NOT NULL)"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `daily_ticks` (`paath_id` INTEGER NOT NULL, `day` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`paath_id`, `day`), FOREIGN KEY(`paath_id`) REFERENCES `daily_paaths`(`id`) " +
+                "ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `sehaj_paaths` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`title` TEXT NOT NULL, `ang` INTEGER NOT NULL, `line_id` TEXT, `created_at` INTEGER NOT NULL)"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `paath_counters` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`title` TEXT NOT NULL, `count` INTEGER NOT NULL, `created_at` INTEGER NOT NULL)"
+        )
+    }
+}
+
+@Database(
+    entities = [
+        FolderEntity::class, BookmarkEntity::class, CounterEntity::class,
+        DailyPaathEntity::class, DailyTickEntity::class, SehajPaathEntity::class, PaathCounterEntity::class,
+    ],
+    version = 3,
+    exportSchema = true,
+)
 abstract class UserDatabase : RoomDatabase() {
     abstract fun dao(): UserDao
 
     companion object {
+        @Volatile private var instance: UserDatabase? = null
+
+        /** The one shared instance (bookmarks and Track both use it). */
         fun open(context: Context): UserDatabase =
-            Room.databaseBuilder(context, UserDatabase::class.java, "user.db")
-                .addMigrations(MIGRATION_1_2)
-                .build()
+            instance ?: synchronized(this) {
+                instance ?: Room.databaseBuilder(context.applicationContext, UserDatabase::class.java, "user.db")
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .build()
+                    .also { instance = it }
+            }
     }
 }

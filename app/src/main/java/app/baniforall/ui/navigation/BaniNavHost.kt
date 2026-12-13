@@ -16,13 +16,14 @@ import app.baniforall.ui.settings.AboutScreen
 import app.baniforall.ui.settings.AppearanceScreen
 import app.baniforall.ui.settings.SettingsScreen
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import app.baniforall.ui.home.ComingSoonScreen
 import app.baniforall.ui.home.HomeActions
 import app.baniforall.ui.home.OtherBanisScreen
 import app.baniforall.ui.home.NitnemScreen
 import app.baniforall.ui.bookmarks.BookmarksScreen
 import app.baniforall.ui.bookmarks.FolderScreen
+import app.baniforall.ui.track.TrackScreen
 
 /**
  * The app's screens and how to move between them. The back stack is just a list
@@ -108,10 +109,18 @@ fun BaniNavHost(darkTheme: Boolean, appTextScale: Float) {
             }
             entry<ProgressRoute> {
                 AppTextScale(appTextScale) {
+                    TrackScreen(
+                        onOpenDaswand = { backStack.add(DaswandRoute) },
+                        onBack = { backStack.removeLastOrNull() },
+                    )
+                }
+            }
+            entry<DaswandRoute> {
+                AppTextScale(appTextScale) {
                     ComingSoonScreen(
-                        "Track",
-                        Icons.Outlined.Insights,
-                        "Keep track of the paaths you\u2019ve done, and of your daswand.",
+                        "Daswand",
+                        Icons.Outlined.AccountBalanceWallet,
+                        "Keep track of your daswand: what\u2019s due and what you\u2019ve given.",
                         onBack = { backStack.removeLastOrNull() },
                     )
                 }
