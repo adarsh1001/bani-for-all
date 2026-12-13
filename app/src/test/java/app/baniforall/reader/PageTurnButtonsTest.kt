@@ -3,6 +3,8 @@ package app.baniforall.reader
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -10,6 +12,7 @@ import app.baniforall.data.db.SearchHit
 import app.baniforall.ui.reader.AshtpadiButton
 import app.baniforall.ui.reader.PageTurnButtons
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,6 +57,9 @@ class PageTurnButtonsTest {
         compose.onNodeWithText("Ashtpadi 9").assertExists()
         compose.onNodeWithContentDescription("Ashtpadi 9. Go to another ashtpadi").assertHasClickAction().performClick()
         assertEquals(1, opened)
+        // Not padded to 48dp: that left a big gap under the Gurmukhi title.
+        val height = compose.onNodeWithContentDescription("Ashtpadi 9. Go to another ashtpadi").getUnclippedBoundsInRoot().height
+        assertTrue("pill is $height tall", height < 40.dp)
     }
 
     @Test

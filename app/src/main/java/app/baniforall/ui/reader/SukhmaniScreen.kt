@@ -1,5 +1,8 @@
 package app.baniforall.ui.reader
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.setValue
@@ -247,9 +250,15 @@ private fun AshtpadiJumpSheet(
 
 private const val COLUMNS = 6
 
-/** "Ashtpadi 9 ▾" in a small filled pill beside the title: opens Go to. */
+/**
+ * "Ashtpadi 9 ▾" in a small filled pill beside the title: opens Go to. Not
+ * padded to Material's 48dp touch height: that pushed "Sukhmani Sahib" well
+ * below the Gurmukhi title (0.1.35). The pill alone is the tap target.
+ */
 @Composable
-internal fun AshtpadiButton(page: Int, onClick: () -> Unit) {
+internal fun AshtpadiButton(page: Int, onClick: () -> Unit) = CompositionLocalProvider(
+    LocalMinimumInteractiveComponentSize provides Dp.Unspecified,
+) {
     Surface(
         onClick = onClick,
         shape = CircleShape,

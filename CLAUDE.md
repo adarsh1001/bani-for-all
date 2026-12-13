@@ -318,7 +318,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   from 1". Top bar: the Gurmukhi name over "Sukhmani Sahib" and, beside
   it, **"Ashtpadi N ▾" as a small filled pill that is the Go to button**
   (grid of 24, 6 per row; `AshtpadiButton`; owner's design A, "Sukhmani
-  Sahib: the ashtpadi as the Go to button" on the keypad canvas, 0.1.35).
+  Sahib: the ashtpadi as the Go to button" on the keypad canvas, 0.1.35). Not padded to
+  Material's 48dp touch height (that left a big gap under the Gurmukhi
+  title, owner, 0.1.36): the pill alone is the tap target.
   It replaced a separate Go to icon: with Play and Aa, three icons pushed
   "Ashtpadi N" onto a second line. No "of 24" (owner: everyone knows).
   Then a 3dp progress line with a 12dp gap before the first line
