@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Settings
+import app.baniforall.ui.maala.MaalaIcon
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -101,6 +102,7 @@ class HomeActions(
     val openSearch: () -> Unit,
     val openShabad: (shabadId: String, lineId: String) -> Unit,
     val openSettings: () -> Unit,
+    val openMaala: () -> Unit,
 )
 
 /** Connects the ViewModel to the UI. Everything visual is in [HomeContent]. */
@@ -142,6 +144,10 @@ fun HomeContent(
                 expandedHeight = TopAppBarDefaults.TopAppBarExpandedHeight + appTextGrowth(MaterialTheme.typography.titleLarge),
                 windowInsets = TopBarInsets,
                 actions = {
+                    // The simran maala (for now; its place on home isn't settled, owner).
+                    IconButton(onClick = actions.openMaala) {
+                        Icon(MaalaIcon, contentDescription = "Simran maala")
+                    }
                     IconButton(onClick = actions.openSettings) {
                         Icon(Icons.Outlined.Settings, contentDescription = "Settings")
                     }
@@ -510,7 +516,7 @@ private fun HomePreview() {
                 otherBaniCount = 22,
             ),
             recent = emptyList(),
-            actions = HomeActions({}, {}, {}, {}, {}, {}, { _, _ -> }, {}),
+            actions = HomeActions({}, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}),
         )
     }
 }

@@ -93,6 +93,7 @@ class SettingsRepository(private val context: Context) {
         val vishraamColors = booleanPreferencesKey("vishraam_colors")
         val fontWeight = intPreferencesKey("font_weight")
         val amoledBlack = booleanPreferencesKey("amoled_black")
+        val maalaSound = booleanPreferencesKey("maala_sound")
         val lineSpacing = floatPreferencesKey("line_spacing")
         val searchMode = stringPreferencesKey("search_mode")
         val themeMode = stringPreferencesKey("theme_mode")
@@ -155,6 +156,13 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSearchMode(mode: String) {
         context.dataStore.edit { it[Keys.searchMode] = mode }
+    }
+
+    /** The simran maala's bead tick (its speaker button); on by default. */
+    val maalaSound: Flow<Boolean> = context.dataStore.data.map { it[Keys.maalaSound] ?: true }
+
+    suspend fun setMaalaSound(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.maalaSound] = enabled }
     }
 
     suspend fun setAmoledBlack(enabled: Boolean) {

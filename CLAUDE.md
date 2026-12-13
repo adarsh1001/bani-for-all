@@ -428,6 +428,24 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   the currency. Dates are epoch days; the date picker works in UTC days so
   dates never shift with the time zone. user.db version 4 (`MIGRATION_3_4`).
 
+- **Simran maala** (`ui/maala/`; owner's idea, design C of the mockups
+  "Simran maala: 3 designs" on the keypad canvas). Opened from a small
+  maala icon left of Settings on home (owner: for now; its place isn't
+  settled). A 27-bead hand maala, white on **pure black whatever the
+  theme**, **full screen** (status and navigation bars hidden, unlike the
+  readers; a Close button since the first edge swipe may only reveal the
+  bars), screen kept on. The thumb pulls a bead in the strip right of the
+  maala: **only downward, one bead per pull** (counts after one bead's
+  length, then nothing until the finger lifts; let go early and it slips
+  back). Each bead: a click (`HapticFeedbackConstants.CONFIRM`, no
+  permission, follows the phone's touch-vibration setting) and a tick
+  (`res/raw/bead_tick.wav`, **our own synthesized sound**,
+  `tools/sound/bead_tick.py`; SoundPool, media volume). A finished round
+  (27): a heavier buzz and "Round N complete". The guru bead (sumeru)
+  stays at the top; beads slip behind it. **The count starts from 0 on
+  every opening** (owner); only the sound on/off is saved (`maala_sound`).
+  Not scaled by the app text size.
+
 ## Gotchas
 
 - **Portrait only** (`android:screenOrientation="portrait"` on `MainActivity`;

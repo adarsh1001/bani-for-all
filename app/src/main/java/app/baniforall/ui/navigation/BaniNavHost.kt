@@ -23,6 +23,7 @@ import app.baniforall.ui.bookmarks.FolderScreen
 import app.baniforall.ui.track.DaswandHistoryScreen
 import app.baniforall.ui.track.DaswandScreen
 import app.baniforall.ui.track.TrackScreen
+import app.baniforall.ui.maala.MaalaScreen
 
 /**
  * The app's screens and how to move between them. The back stack is just a list
@@ -67,6 +68,7 @@ fun BaniNavHost(darkTheme: Boolean, appTextScale: Float) {
                             openSearch = { backStack.add(SearchRoute) },
                             openShabad = { shabadId, lineId -> backStack.add(ShabadRoute(shabadId, lineId)) },
                             openSettings = { backStack.add(SettingsRoute) },
+                            openMaala = { backStack.add(MaalaRoute) },
                         )
                     )
                 }
@@ -126,6 +128,10 @@ fun BaniNavHost(darkTheme: Boolean, appTextScale: Float) {
                 AppTextScale(appTextScale) {
                     DaswandHistoryScreen(onBack = { backStack.removeLastOrNull() })
                 }
+            }
+            // Its own fixed sizes, like the readers: not scaled by the app text size.
+            entry<MaalaRoute> {
+                MaalaScreen(onBack = { backStack.removeLastOrNull() })
             }
             entry<SettingsRoute> {
                 AppTextScale(appTextScale) {

@@ -40,6 +40,10 @@ data object DaswandRoute : NavKey
 @Serializable
 data object DaswandHistoryRoute : NavKey
 
+/** The simran maala (home page, beside Settings). Full screen. */
+@Serializable
+data object MaalaRoute : NavKey
+
 @Serializable
 data object SettingsRoute : NavKey
 
