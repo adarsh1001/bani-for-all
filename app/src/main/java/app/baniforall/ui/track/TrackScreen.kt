@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -53,7 +54,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -68,7 +76,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -104,7 +115,9 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import java.time.LocalDateTime
+import java.time.Duration
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import java.time.format.TextStyle as DateTextStyle
 import java.util.Locale
 
@@ -217,9 +230,15 @@ fun TrackScreen(onOpenDaswand: () -> Unit, onBack: () -> Unit) {
         vm.refreshToday()
         onPauseOrDispose {}
     }
-    LaunchedEffect(state?.today) {
-        delay(millisToMidnight())
-        vm.refreshToday()
+    // The midnight timer runs only while the page is on screen (never in the background).
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(vm, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(millisToMidnight())
+                vm.refreshToday()
+            }
+        }
     }
 
     var menuFor by remember { mutableStateOf<TrackItem?>(null) }
@@ -403,11 +422,16 @@ fun TrackScreen(onOpenDaswand: () -> Unit, onBack: () -> Unit) {
     }
 }
 
-/** Milliseconds until the next midnight on the phone (and a little after, to be past it). */
+/**
+ * Milliseconds until the next midnight on the phone (and a little after, to
+ * be past it). In the phone's time zone, so a day with a clock change (23 or
+ * 25 hours) is counted right.
+ */
 private fun millisToMidnight(): Long {
-    val now = LocalDateTime.now()
-    val midnight = now.toLocalDate().plusDays(1).atStartOfDay()
-    return java.time.Duration.between(now, midnight).toMillis() + 500
+    val zone = ZoneId.systemDefault()
+    val now = ZonedDateTime.now(zone)
+    val midnight = now.toLocalDate().plusDays(1).atStartOfDay(zone)
+    return Duration.between(now, midnight).toMillis() + 500
 }
 
 /**
@@ -494,7 +518,7 @@ private fun DailyGrid(
     Column {
         Row(verticalAlignment = Alignment.Bottom) {
             Spacer(Modifier.weight(1f))
-            Row(Modifier.width(DAY_WIDTH * VISIBLE_DAYS).horizontalScroll(scroll)) {
+            Row(Modifier.width(DAY_WIDTH * VISIBLE_DAYS).edgeFade(scroll).horizontalScroll(scroll)) {
                 days.forEachIndexed { i, date ->
                     val isToday = i == 0
                     val color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
@@ -504,13 +528,13 @@ private fun DailyGrid(
                     ) {
                         Text(
                             date.dayOfMonth.toString(),
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 24.sp),
                             fontWeight = FontWeight.SemiBold,
                             color = color,
                         )
                         Text(
                             date.dayOfWeek.getDisplayName(DateTextStyle.SHORT, locale),
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.labelLarge,
                             color = if (isToday) color else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -522,7 +546,9 @@ private fun DailyGrid(
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     paath.title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp, lineHeight = 26.sp),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                     color = color,
                     modifier = Modifier
                         .weight(1f)
@@ -530,7 +556,7 @@ private fun DailyGrid(
                         .combinedClickable(onClick = { onMenu(paath, false) }, onLongClick = { onMenu(paath, true) })
                         .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                 )
-                Row(Modifier.width(DAY_WIDTH * VISIBLE_DAYS).horizontalScroll(scroll)) {
+                Row(Modifier.width(DAY_WIDTH * VISIBLE_DAYS).edgeFade(scroll).horizontalScroll(scroll)) {
                     days.forEachIndexed { i, date ->
                         val day = date.toEpochDay()
                         val done = (paath.id to day) in ticks
@@ -547,6 +573,43 @@ private fun DailyGrid(
         }
     }
 }
+
+/** How wide the fade at an edge of the day columns is. */
+private val EDGE_FADE = 28.dp
+
+/**
+ * Fades the day columns out at an edge that has more days beyond it (left
+ * once scrolled from today, right until the oldest day), so it's clear they
+ * scroll and which way. The fade grows in over the first [EDGE_FADE] of
+ * scrolling. Goes before horizontalScroll, so the fade stays at the edges.
+ */
+private fun Modifier.edgeFade(scroll: ScrollState): Modifier = this
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val fade = EDGE_FADE.toPx()
+        val left = (scroll.value / fade).coerceIn(0f, 1f)
+        val right = ((scroll.maxValue - scroll.value) / fade).coerceIn(0f, 1f)
+        if (left > 0f) {
+            drawRect(
+                Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 1f - left), Color.Black), startX = 0f, endX = fade),
+                size = Size(fade, size.height),
+                blendMode = BlendMode.DstIn,
+            )
+        }
+        if (right > 0f) {
+            drawRect(
+                Brush.horizontalGradient(
+                    listOf(Color.Black, Color.Black.copy(alpha = 1f - right)),
+                    startX = size.width - fade,
+                    endX = size.width,
+                ),
+                topLeft = Offset(size.width - fade, 0f),
+                size = Size(fade, size.height),
+                blendMode = BlendMode.DstIn,
+            )
+        }
+    }
 
 /** One day of one paath: a tick in its color, or a dash. Tap to switch. */
 @Composable
@@ -587,12 +650,19 @@ private fun SehajCard(row: SehajRow, onUpdate: () -> Unit, onMenu: () -> Unit) {
             .clip(SquircleShape(38.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .combinedClickable(onClick = onUpdate, onLongClick = onMenu)
-            .padding(16.dp),
+            // A little more room under the progress bar than above the title.
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             TintedIcon(Icons.AutoMirrored.Outlined.MenuBook, 44.dp)
-            Text(row.paath.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(
+                row.paath.title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
             FilledTonalButton(onClick = onUpdate, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
                 Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
@@ -644,7 +714,13 @@ private fun CounterRow(counter: PaathCounterEntity, shape: SquircleShape, onChan
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(counter.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        Text(
+            counter.title,
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
         OutlinedIconButton(onClick = { onChange(-1) }, enabled = counter.count > 0) {
             Icon(Icons.Outlined.Remove, contentDescription = "Take one off ${counter.title}")
         }
