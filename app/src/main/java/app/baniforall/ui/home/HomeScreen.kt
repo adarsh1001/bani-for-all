@@ -187,7 +187,11 @@ fun HomeContent(
                         spacingAfter = HOME_SPACING,
                     )
                 }
-                item(key = "tiles") { HomeTiles(state.nitnem.size, state.otherBaniCount, bookmarkCount, actions) }
+                item(key = "tiles") {
+                    // Ardaas is a prayer, not a bani (owner): "7 daily banis",
+                    // though the Nitnem page lists all 8.
+                    HomeTiles(state.nitnem.count { it.id != "ARDS" }, state.otherBaniCount, bookmarkCount, actions)
+                }
                 // Nothing until history has loaded, so a returning user never sees
                 // the new-user tip flash first.
                 when {

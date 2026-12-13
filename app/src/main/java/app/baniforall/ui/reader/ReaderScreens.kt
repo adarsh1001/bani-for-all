@@ -304,8 +304,10 @@ internal fun ReaderContentScreen(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
-                        // With a progress line, a gap so the first line doesn't touch it.
-                        top = innerPadding.calculateTopPadding() + if (progress != null) PROGRESS_GAP else 0.dp,
+                        // A little air below the title; with a progress line
+                        // (Sukhmani Sahib) its own gap instead, so the first line
+                        // doesn't touch it.
+                        top = innerPadding.calculateTopPadding() + if (progress != null) PROGRESS_GAP else TITLE_GAP,
                         bottom = innerPadding.calculateBottomPadding(),
                     ),
                 ) {
@@ -344,7 +346,10 @@ internal fun ReaderContentScreen(
     }
 }
 
-/** Space between the progress line (Sukhmani Sahib) and the first line of gurbani. */
+/** Space between the top bar and the first line of gurbani, except Sukhmani Sahib's (owner: 0 looked tight, 0.1.25). */
+private val TITLE_GAP = 4.dp
+
+/** Space between the progress line (Sukhmani Sahib) and the first line of gurbani, in place of [TITLE_GAP]. */
 private val PROGRESS_GAP = 12.dp
 
 /** "Ang 37", or "Ang 37–38" for a shabad spanning pages; null if pages are unknown. */

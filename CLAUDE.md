@@ -96,7 +96,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   It replaced design "B2" (a Nitnem card with its 8 banis as buttons, shown
   in 0.1.11-0.1.15): the owner preferred tiles that each open a page, and
   plain surfaces to Material You container colors on the tiles.
-  - Four tiles, two per row: **Nitnem** ("8 daily banis"), **More banis**
+  - Four tiles, two per row: **Nitnem** ("7 daily banis": Ardaas isn't counted, it's a
+    prayer, not a bani, owner; the page still lists all 8), **More banis**
     ("22 banis"; named "Other banis" until 0.1.18, and code names still
     say "Other"), **Bookmarks** ("Saved shabads"), **Track** ("Paath/Daswand";
     was "Progress" / "Paath and daswand" until 0.1.19; code names still say
@@ -260,7 +261,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   from its top, with a "Continuing from ashtpadi N" snackbar offering "Start
   from 1". Top bar: the Gurmukhi name over "Sukhmani Sahib · Ashtpadi N"
   (owner; no "of 24", which wrapped beside the buttons), a 3dp progress line with a 12dp gap
-  before the first line (`PROGRESS_GAP`), and a Go to button (grid of 24, 6 per row) before Aa. Previous/Next
+  before the first line (`PROGRESS_GAP`; it replaces the other readers' 4dp
+  `TITLE_GAP` below the top bar, owner kept Sukhmani out of that, 0.1.25), and a Go to button (grid of 24, 6 per row) before Aa. Previous/Next
   after the last line, like Ang pages. Owner's rule: it resets to 1 **only**
   when the last line of ashtpadi 24 has been fully on screen
   (`onReachedEnd`), never just for opening or passing through 24; finishing
