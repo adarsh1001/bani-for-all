@@ -22,7 +22,7 @@ data class HomeBookmark(val shabadId: String, val lineId: String, val folderName
 sealed interface HomeState {
     data object Loading : HomeState
 
-    /** Nitnem's banis in reading order, and how many banis Other banis lists. */
+    /** Nitnem's banis in reading order, and how many banis More banis lists. */
     data class Loaded(val nitnem: List<BaniEntity>, val otherBaniCount: Int) : HomeState
 }
 

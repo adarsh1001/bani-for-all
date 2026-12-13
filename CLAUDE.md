@@ -54,7 +54,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   Nitnem's Rehras is RHRS ("Rehras Sahib") and its Chaupai is BNCP (Benti
   Chaupai Sahib), as is. The Taksal RHRT and CPDT were hidden
   (`GurbaniRepository.HIDDEN_BANIS`) until the home redesign (Dec 2026), when
-  the owner brought them back **in Other banis only**, under Shabad OS's own
+  the owner brought them back **in More banis only**, under Shabad OS's own
   names ("Rehras Sahib (T.)", "Chaupai Sahib (T.)", no display override).
   Nitnem never changes.
 - **Variable fonts only get a weight setting.** Never simulate bolding (e.g. stroke tricks).
@@ -96,8 +96,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   It replaced design "B2" (a Nitnem card with its 8 banis as buttons, shown
   in 0.1.11-0.1.15): the owner preferred tiles that each open a page, and
   plain surfaces to Material You container colors on the tiles.
-  - Four tiles, two per row: **Nitnem** ("8 daily banis"), **Other banis**
-    ("22 banis"), **Bookmarks** ("Saved shabads"), **Progress** ("Paath and
+  - Four tiles, two per row: **Nitnem** ("8 daily banis"), **More banis**
+    ("22 banis"; named "Other banis" until 0.1.18, and code names still
+    say "Other"), **Bookmarks** ("Saved shabads"), **Progress** ("Paath and
     daswand"; no "Coming soon" on the tiles, owner). Each is
     `surfaceContainerHigh` (as the recent-search rows), with a 44dp circle
     of `primary` at 16% holding a `primary` icon (the title's color), the
@@ -106,9 +107,14 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     make them vivid (a light blue in dark mode, periwinkle in light).
   - Nitnem opens a page of its 8 banis in reading order: Japji, Jaap, Tav
     Prasad Savaiye, Chaupai (BNCP), Anand, Rehras, Sohila, Ardaas
-    (`GurbaniRepository.NITNEM`; RHRS and BNCP, never the Taksal versions).
-    Other banis lists every other bani: ASKV, SHZR, ARTI, SKMI, SLK9 first
-    (`OTHER_BANIS_FIRST`), then Shabad OS's order, RHRT/CPDT included.
+    (`GurbaniRepository.NITNEM`; RHRS and BNCP, never the Taksal versions),
+    as tiles like home's (owner's mockup A on the keypad canvas, 0.1.18):
+    two per row, `FitColumnsGrid`, a 44dp tinted circle with a time-of-day
+    icon (sun: Japji to Anand; twilight: Rehras; moon: Sohila; praying
+    hands for Ardaas, owner's choice, our own vector `PrayingHands.kt`),
+    then the Gurmukhi name over the English one.
+    More banis lists every other bani: ASKV, SHZR, TPDK (Tav Prasad
+    Savaiye, Deenan Ki), ARTI, SKMI, SLK9 first (`OTHER_BANIS_FIRST`), then Shabad OS's order, RHRT/CPDT included.
     Bookmarks opens the Bookmarks page (see "Bookmarks"); Progress still opens
     a "Coming soon" page (paath and daswand tracking, later). Both lists are kept in memory once home reads
     them (`cachedNitnemBanis`, `cachedOtherBanis`), so their pages show the
@@ -367,7 +373,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 ## Known issues
 
 - Opening a settings-style page (`SettingsScaffold`: Settings, Appearance,
-  Other banis, Nitnem, Bookmarks, folders) can look slightly less smooth
+  More banis, Nitnem, Bookmarks, folders) can look slightly less smooth
   than opening a reader. Not confirmed: "Profile HWUI rendering" bars showed
   about the same first-frame cost for both. Lists are ready on the first
   frame (cached), so no content pops in mid-slide. Ideas not tried, since

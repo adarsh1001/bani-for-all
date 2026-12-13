@@ -37,13 +37,13 @@ class GurbaniRepository(private val context: Context) {
         // Nitnem, in reading order. It follows the SGPC (Sikh Rehat Maryada)
         // versions where banis differ by tradition: RHRS for Rehras Sahib, and
         // BNCP (Benti Chaupai Sahib) for Chaupai. Damdami Taksal's versions,
-        // RHRT and CPDT (both with a longer Chaupai), are under Other banis
+        // RHRT and CPDT (both with a longer Chaupai), are under More banis
         // with Shabad OS's own names, "(T.)" included (owner's choice).
         val NITNEM = listOf("JAPJ", "JAAP", "TPSS", "BNCP", "ANND", "RHRS", "SHLA", "ARDS")
 
-        // Other banis start with these, in this order (owner's choice); the
+        // More banis start with these, in this order (owner's choice); the
         // rest follow in Shabad OS's order.
-        val OTHER_BANIS_FIRST = listOf("ASKV", "SHZR", "ARTI", "SKMI", "SLK9")
+        val OTHER_BANIS_FIRST = listOf("ASKV", "SHZR", "TPDK", "ARTI", "SKMI", "SLK9")
 
         // Sources that can be opened by Ang: Sri Guru Granth Sahib and Sri Dasam
         // Granth. (Ganj Nama also has page numbers, 1-10, but nobody looks it up
@@ -56,7 +56,7 @@ class GurbaniRepository(private val context: Context) {
         // - JAPJ: Shabad OS writes "Jap Ji Sahib"; "Japji Sahib" is the common spelling.
         // - TPSS: the "(Sravag Sudh)" suffix tells it apart from the other Tav Prasad
         //   Savaiye; Nitnem's is this one, and "Tav Prasad Savaiye (Deenan Ki)"
-        //   keeps its suffix under Other banis.
+        //   keeps its suffix under More banis.
         // - BNCP: "Chaupai Sahib", as gutkas and other apps call it (owner).
         //   Taksal's CPDT keeps Shabad OS's "Chaupai Sahib (T.)", so they differ.
         private fun BaniEntity.display(): BaniEntity = when (id) {
@@ -102,7 +102,7 @@ class GurbaniRepository(private val context: Context) {
         return (first + others.filter { it.id !in OTHER_BANIS_FIRST }).also { otherBanisCache = it }
     }
 
-    // The home page reads Other banis (for its count) before anyone opens the
+    // The home page reads More banis (for its count) before anyone opens the
     // page, so the page can show the list on its very first frame instead of
     // popping it in mid-slide. The bundled data never changes while running.
     @Volatile private var otherBanisCache: List<BaniEntity>? = null

@@ -82,7 +82,7 @@ import androidx.compose.ui.unit.Dp
 import app.baniforall.ui.components.bookmarksRepository
 
 /*
- * The home page (owner's design "A"): four tiles, Nitnem, Other banis,
+ * The home page (owner's design "A"): four tiles, Nitnem, More banis,
  * Bookmarks and Progress, each opening its own page; then the latest shabads
  * opened from search (or, for a new user, a tip on how to search). Text never
  * overflows a tile: the grid drops to one per row when the text is large
@@ -223,7 +223,7 @@ fun HomeContent(
 private val HOME_SPACING = 12.dp
 
 /**
- * The four sections (owner's design "A"): Nitnem, Other banis, Bookmarks and
+ * The four sections (owner's design "A"): Nitnem, More banis, Bookmarks and
  * Progress, two per row (one per row if the text doesn't fit). Each tile is
  * the same surface as the recent-search rows, with an icon in a circle tinted
  * with the page title's color, its name, and a short line about it.
@@ -233,7 +233,7 @@ private fun HomeTiles(nitnemCount: Int, otherBaniCount: Int, bookmarkCount: Int,
     data class Tile(val label: String, val description: String, val icon: ImageVector, val onClick: () -> Unit)
     val tiles = listOf(
         Tile("Nitnem", "$nitnemCount daily banis", Icons.Outlined.WbSunny, actions.openNitnem),
-        Tile("Other banis", "$otherBaniCount banis", Icons.AutoMirrored.Outlined.MenuBook, actions.openOtherBanis),
+        Tile("More banis", "$otherBaniCount banis", Icons.AutoMirrored.Outlined.MenuBook, actions.openOtherBanis),
         Tile(
             "Bookmarks",
             when (bookmarkCount) { 0 -> "Saved shabads"; 1 -> "1 saved shabad"; else -> "$bookmarkCount saved shabads" },
@@ -282,7 +282,7 @@ private fun HomeTiles(nitnemCount: Int, otherBaniCount: Int, bookmarkCount: Int,
 
 // Corners (smooth "squircle" corners, see SquircleShape): tiles, tip card and
 // the recent group's outer corners 38; the corners where recent rows meet, 10.
-private val CARD_SHAPE = SquircleShape(38.dp)
+internal val CARD_SHAPE = SquircleShape(38.dp)
 private val ROW_OUTER = 38.dp
 private val ROW_INNER = 10.dp
 
@@ -472,7 +472,7 @@ private fun SearchTip(onOpenSearch: () -> Unit) {
     }
 }
 
-/** A bani as a card: Gurmukhi name over English name. Used by Other banis. */
+/** A bani as a card: Gurmukhi name over English name. Used by More banis. */
 @Composable
 internal fun BaniCard(bani: BaniEntity, onClick: () -> Unit) {
     Card(
