@@ -47,8 +47,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   feature: search (first letters, ranking, filters, Angs, Recent), banis
   (Nitnem, More banis, morning Next), readers (marker joining, vishraams,
   Sukhmani's 24 pages, reader defaults, auto-scroll speeds), bookmarks,
-  Track, daswand, money, the simran maala (its rules, and its screen driven
-  by swipes), and every user.db migration. **When a feature changes or a
+  Track (and its haptics), daswand, money, the simran maala (its rules, and
+  its screen driven by swipes), and every user.db migration. **When a feature changes or a
   new one lands, add or update its tests in the same change.**
 - They run on the computer under **Robolectric** (no phone, no emulator):
   `./gradlew testDebugUnitTest` (a Gradle run: ask first, like builds).
@@ -432,6 +432,11 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     wheel lists every line on that Ang (start of the line, then "…"),
     stored by Shabad OS line ID. No notes, no dates.
   - Counters: own title, - and + (never below 0). No goal, no dates.
+  - Haptics, no sound (owner): ticking a day `ToggleOn`, unticking
+    `ToggleOff`; counters' + and − `VirtualKey`; the Ang and pankti wheels
+    a `SegmentFrequentTick` for each row passing the middle band, like
+    iPhone pickers (not on opening). Through Compose's `LocalHapticFeedback`,
+    so they follow the phone's touch-vibration setting.
   - Long-press (or tap a title) for Edit/Rename and Delete (with a confirm
     dialog). Stored in user.db (version 3, `MIGRATION_2_3`: new tables only).
 
