@@ -1,6 +1,12 @@
 package app.baniforall.ui.home
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,8 +33,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.baniforall.data.db.BaniEntity
-import app.baniforall.ui.components.CellText
-import app.baniforall.ui.components.FitColumnsGrid
 import app.baniforall.ui.components.repository
 import app.baniforall.ui.theme.GurmukhiSmallStyle
 import app.baniforall.ui.settings.SettingsScaffold
@@ -52,10 +56,12 @@ fun OtherBanisScreen(onOpenBani: (String) -> Unit, onBack: () -> Unit) {
 }
 
 /**
- * Nitnem's banis, in reading order (from the home page's Nitnem tile), as
- * tiles like home's (owner's mockup A): two per row, each with a time-of-day
- * icon in a tinted circle, then the Gurmukhi name over the English one. One
- * per row when a name doesn't fit in 2 lines, as on home.
+ * Nitnem's banis, in reading order (from the home page's Nitnem tile), like
+ * the contents page of a gutka (owner's mockup D, "Nitnem page: banis, not
+ * folders" on the keypad canvas): each row is its place in Nitnem (੧-੮), the
+ * Gurmukhi name over the English one, and a time-of-day icon at the end, with
+ * thin lines between and no cards (tiles looked like folders that open to
+ * more).
  */
 @Composable
 fun NitnemScreen(onOpenBani: (String) -> Unit, onBack: () -> Unit) {
@@ -63,7 +69,7 @@ fun NitnemScreen(onOpenBani: (String) -> Unit, onBack: () -> Unit) {
     // Ready on the first frame: home has already read it (for the tile).
     val banis by produceState(repo.cachedNitnemBanis()) { value = repo.nitnemBanis() }
     SettingsScaffold("Nitnem", onBack) {
-        banis?.let { NitnemTiles(it, onOpenBani) }
+        banis?.let { NitnemContents(it, onOpenBani) }
     }
 }
 
@@ -76,43 +82,48 @@ private fun nitnemIcon(id: String): ImageVector = when (id) {
 }
 
 @Composable
-private fun NitnemTiles(banis: List<BaniEntity>, onOpenBani: (String) -> Unit) {
-    val nameStyle = GurmukhiSmallStyle
-    val latinStyle = MaterialTheme.typography.bodySmall
-    val accent = MaterialTheme.colorScheme.primary
-    FitColumnsGrid(
-        count = banis.size,
-        texts = banis.flatMap { listOf(CellText(it.nameGuru, nameStyle), CellText(it.nameLatn, latinStyle)) },
-        columnChoices = listOf(2, 1),
-        maxLines = 2,
-        cellPadding = 16.dp,
-        spacing = 12.dp,
-    ) { i, modifier ->
-        val bani = banis[i]
-        Surface(
-            onClick = { onOpenBani(bani.id) },
-            shape = CARD_SHAPE,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = modifier,
-        ) {
-            Column(
-                Modifier.heightIn(min = 128.dp).padding(16.dp),
-                verticalArrangement = Arrangement.SpaceBetween,
+private fun NitnemContents(banis: List<BaniEntity>, onOpenBani: (String) -> Unit) {
+    Column {
+        banis.forEachIndexed { i, bani ->
+            if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 64.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable { onOpenBani(bani.id) }
+                    .padding(horizontal = 8.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Box(
-                    Modifier.size(44.dp).background(accent.copy(alpha = 0.16f), CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(nitnemIcon(bani.id), contentDescription = null, tint = accent, modifier = Modifier.size(24.dp))
+                Text(
+                    gurmukhiNumber(i + 1),
+                    style = GurmukhiSmallStyle.copy(fontSize = 18.sp, lineHeight = 24.sp),
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.widthIn(min = 24.dp),
+                )
+                Column(Modifier.weight(1f)) {
+                    Text(bani.nameGuru, style = GurmukhiSmallStyle)
+                    Text(
+                        bani.nameLatn,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
-                Column(Modifier.padding(top = 12.dp)) {
-                    Text(bani.nameGuru, style = nameStyle)
-                    Text(bani.nameLatn, style = latinStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                Icon(
+                    nitnemIcon(bani.id),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp),
+                )
             }
         }
     }
 }
+
+/** [n] in Gurmukhi digits (੧, ੨, ...). */
+private fun gurmukhiNumber(n: Int): String = n.toString().map { '੦' + (it - '0') }.joinToString("")
 
 /** A page for a feature not built yet (Bookmarks, Progress): what it will do. */
 @Composable

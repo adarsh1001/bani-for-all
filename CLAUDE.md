@@ -109,11 +109,13 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   - Nitnem opens a page of its 8 banis in reading order: Japji, Jaap, Tav
     Prasad Savaiye, Chaupai (BNCP), Anand, Rehras, Sohila, Ardaas
     (`GurbaniRepository.NITNEM`; RHRS and BNCP, never the Taksal versions),
-    as tiles like home's (owner's mockup A on the keypad canvas, 0.1.18):
-    two per row, `FitColumnsGrid`, a 44dp tinted circle with a time-of-day
-    icon (sun: Japji to Anand; twilight: Rehras; moon: Sohila; praying
-    hands for Ardaas, owner's choice, our own vector `PrayingHands.kt`),
-    then the Gurmukhi name over the English one.
+    like a gutka's contents page (owner's mockup D, "Nitnem page: banis,
+    not folders" on the keypad canvas, 0.1.24): rows with its place
+    (੧-੮, `primary`), the Gurmukhi name over the English one, and a
+    time-of-day icon at the end (sun: Japji to Anand; twilight: Rehras;
+    moon: Sohila; praying hands for Ardaas, owner's choice, our own vector
+    `PrayingHands.kt`), thin dividers, no cards. Tiles (0.1.18-0.1.23)
+    looked like home's, so like folders that open to more (owner).
     More banis lists every other bani: ASKV, SHZR, TPDK (Tav Prasad
     Savaiye, Deenan Ki), ARTI, SKMI, SLK9 first (`OTHER_BANIS_FIRST`), then Shabad OS's order, RHRT/CPDT included.
     Bookmarks opens the Bookmarks page (see "Bookmarks"); Progress still opens
@@ -284,7 +286,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   0.5×, line only (`RESULT_SIZE`, `RECENT_SIZE` in `SearchScreen.kt`).
   Search never follows the reader settings (owner: reader settings apply to
   the reader only); it uses the defaults (`SEARCH_TEXT`). Recent rows have 12dp
-  above and below the text (`RECENT_ROW_PADDING`); result rows keep 4dp.
+  above and below the text (`RECENT_ROW_PADDING`); result rows 8dp (`RESULT_ROW_PADDING`; 4dp until
+  0.1.23).
 - Search bar (owner's design B, mockup "Search: a rounder search bar" on
   the keypad canvas, 0.1.20): one `surfaceContainerHigh` pill at the top
   with back, the box, Clear and a small ਗੁਰਮੁਖੀ / ABC switch; no title bar,

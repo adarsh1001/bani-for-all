@@ -447,7 +447,7 @@ private fun ResultsList(
     LazyColumn {
         when (result) {
             is SearchResult.Lines -> items(result.hits, key = { it.id }) { hit ->
-                HitRow(hit, settings, onOpen, sizeFactor = RESULT_SIZE)
+                HitRow(hit, settings, onOpen, sizeFactor = RESULT_SIZE, verticalPadding = RESULT_ROW_PADDING)
                 HorizontalDivider()
             }
             is SearchResult.Angs -> items(result.hits, key = { it.sourceId }) { hit ->
@@ -556,6 +556,9 @@ private const val RECENT_SIZE = 0.5f
 
 // Space above and below the text in each Recent row (owner: 4dp, then 8dp, looked cramped).
 private val RECENT_ROW_PADDING = 12.dp
+
+// The same for result rows (owner: 4dp was cramped, 0.1.24).
+private val RESULT_ROW_PADDING = 8.dp
 
 /**
  * One search result: the matched line, left-aligned, then (if [showSource]) its
