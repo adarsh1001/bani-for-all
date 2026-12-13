@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
@@ -123,11 +122,11 @@ import java.time.format.TextStyle as DateTextStyle
 import java.util.Locale
 
 /*
- * The Track page (home page's Track tile; owner's spec and mockups "Track
+ * The Track page (home page's Track tile; our spec and mockups "Track
  * page: daily grid, wheels, counters" on the keypad canvas). Three sections,
  * each empty until the person adds something, then a card to Daswand, which
  * has its own page:
- * - Daily paath: a grid like a habit tracker's (owner's screenshot): the
+ * - Daily paath: a grid like a habit tracker's: the
  *   person's paaths as rows, in their own titles and colors; days as
  *   columns, today first, then the 6 days before (3 on screen, swipe for
  *   the rest). Tick or -, by hand. A day starts at midnight on the phone,
@@ -624,7 +623,7 @@ private fun Modifier.edgeFade(scroll: ScrollState): Modifier = this
 
 /**
  * One day of one paath: a tick in its color, or a dash. Tap to switch, with
- * a click you feel (Android's switch on / off feedback; no sound, owner).
+ * a click you feel (Android's switch on / off feedback; no sound).
  */
 @Composable
 internal fun TickCell(done: Boolean, color: Color, description: String, onToggle: (Boolean) -> Unit) {
@@ -761,10 +760,9 @@ internal fun CounterRow(counter: PaathCounterEntity, shape: SquircleShape, onCha
     }
 }
 
-/** Opens the Daswand page (its own page, owner). */
+/** Opens the Daswand page (its own page). */
 @Composable
 private fun DaswandCard(summary: String?, onOpen: () -> Unit) {
-    val accent = MaterialTheme.colorScheme.tertiary
     Row(
         Modifier
             .fillMaxWidth()
@@ -775,9 +773,7 @@ private fun DaswandCard(summary: String?, onOpen: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Box(Modifier.size(44.dp).background(accent.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.AccountBalanceWallet, contentDescription = null, tint = accent, modifier = Modifier.size(24.dp))
-        }
+        TintedIcon(Icons.Outlined.AccountBalanceWallet, 44.dp, MaterialTheme.colorScheme.tertiary)
         Column(Modifier.weight(1f)) {
             Text("Daswand", style = MaterialTheme.typography.titleMedium)
             Text(

@@ -7,7 +7,7 @@ damped tones plus a tiny burst of noise. Deterministic (fixed noise seed).
 Variants (the maala plays one; the others are kept to switch back):
 - bead_tick.wav: the first tick (0.1.31), lower, around 2.3 kHz.
 - bead_tick_high.wav: higher and brighter, around 4.4 kHz, and a single
-  hit (owner, 0.1.32): with a rebound it could sound like two ticks,
+  hit (0.1.32): with a rebound it could sound like two ticks,
   "ta-tak", through a phone speaker.
 
 Run: python3 tools/sound/bead_tick.py

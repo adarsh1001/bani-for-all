@@ -4,7 +4,6 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
@@ -38,7 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,6 +48,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.baniforall.data.Money
 import app.baniforall.data.TrackRepository
 import app.baniforall.data.user.DaswandEntryEntity
+import app.baniforall.ui.bookmarks.TintedIcon
 import app.baniforall.ui.bookmarks.groupShape
 import app.baniforall.ui.components.SquircleShape
 import app.baniforall.ui.components.trackRepository
@@ -65,7 +63,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /*
- * Daswand (from the Track page's Daswand card; owner's spec, mockups
+ * Daswand (from the Track page's Daswand card; our spec, mockups
  * "Daswand page" on the keypad canvas). The big number is what's set aside
  * and ready to give. Only entries change it: Add (money set aside, e.g. 10%
  * of a salary) or Give (e.g. to a gurdwara), each with an amount, a date
@@ -323,9 +321,9 @@ private fun EntryRow(entry: DaswandEntryEntity, money: Money, shape: SquircleSha
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        EntryIcon(
+        TintedIcon(
             if (given) Icons.Outlined.FavoriteBorder else Icons.Outlined.Add,
-            if (given) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+            color = if (given) MaterialTheme.colorScheme.tertiary else null,
         )
         Column(Modifier.weight(1f)) {
             Text(
@@ -343,13 +341,6 @@ private fun EntryRow(entry: DaswandEntryEntity, money: Money, shape: SquircleSha
             fontWeight = FontWeight.SemiBold,
             color = if (given) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
         )
-    }
-}
-
-@Composable
-private fun EntryIcon(icon: ImageVector, color: androidx.compose.ui.graphics.Color) {
-    Box(Modifier.size(40.dp).background(color.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
-        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
     }
 }
 

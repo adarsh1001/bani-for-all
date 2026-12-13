@@ -132,7 +132,7 @@ fun SearchScreen(
         }
     }
 
-    // Owner's design B (keypad canvas, "Search: a rounder search bar"): the back
+    // Design B (keypad canvas, "Search: a rounder search bar"): the back
     // arrow, the search box and the ਗੁਰਮੁਖੀ / ABC switch share one pill at the
     // top, in place of a title bar.
     Scaffold(
@@ -317,7 +317,7 @@ private fun QueryField(
 }
 
 /**
- * The empty box's hint, cycling every 2 s (owner's copy): first letters, an
+ * The empty box's hint, cycling every 2 s: first letters, an
  * example, Ang, an example. Short steps, so each fits beside the switch at
  * the default text size (2 longer hints barely did). Always one line: it shrinks to fit, down to
  * [HINT_MIN_SIZE], and only then ends in "…". Gurmukhi mode shows its
@@ -362,7 +362,7 @@ private val HINT_MIN_SIZE = 12.sp
 /** ਗੁਰਮੁਖੀ / ABC, a small two-way switch at the end of the search pill. */
 @Composable
 internal fun ModeSwitch(mode: InputMode, onSelect: (InputMode) -> Unit) {
-    // A tick you feel when the mode changes (owner); none for tapping the one already on.
+    // A tick you feel when the mode changes; none for tapping the one already on.
     val haptics = LocalHapticFeedback.current
     Row(
         Modifier
@@ -565,10 +565,10 @@ private val SEARCH_TEXT = ReaderSettings()
 private const val RESULT_SIZE = 0.65f
 private const val RECENT_SIZE = 0.5f
 
-// Space above and below the text in each Recent row (owner: 4dp, then 8dp, looked cramped).
+// Space above and below the text in each Recent row (4dp, then 8dp, looked cramped).
 private val RECENT_ROW_PADDING = 12.dp
 
-// The same for result rows (owner: 4dp was cramped, 0.1.24).
+// The same for result rows (4dp was cramped, 0.1.24).
 private val RESULT_ROW_PADDING = 8.dp
 
 /**
@@ -613,7 +613,7 @@ private fun HitRow(
             )
             if (showSource) {
                 Text(
-                    text = listOfNotNull(hit.sourceNameLatn, hit.page?.let { "Ang $it" }).joinToString(" · "),
+                    text = hit.sourceAndAng,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(horizontal = 16.dp),

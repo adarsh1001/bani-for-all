@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /*
- * Bookmark folders drawn like a file manager's (owner's mockup on the keypad
+ * Bookmark folders drawn like a file manager's (our mockup on the keypad
  * canvas, "Bookmarks: file-manager folders, VIBGYOR colors"): a darker back
  * with the tab, and a lighter front. Folders take the rainbow in the order
  * they're made (FolderEntity.color). Muted, fixed tones: they don't follow
@@ -107,8 +107,8 @@ fun NewFolderIcon(color: Color, width: Dp = 88.dp) {
             color,
             style = Stroke(width = 2 * s, pathEffect = PathEffect.dashPathEffect(floatArrayOf(5 * s, 4 * s))),
         )
-        val plus = Stroke(width = 2.5f * s, cap = StrokeCap.Round)
-        drawLine(color, Offset(44 * s, 30 * s), Offset(44 * s, 46 * s), plus.width, StrokeCap.Round)
-        drawLine(color, Offset(36 * s, 38 * s), Offset(52 * s, 38 * s), plus.width, StrokeCap.Round)
+        val plusWidth = 2.5f * s
+        drawLine(color, Offset(44 * s, 30 * s), Offset(44 * s, 46 * s), plusWidth, StrokeCap.Round)
+        drawLine(color, Offset(36 * s, 38 * s), Offset(52 * s, 38 * s), plusWidth, StrokeCap.Round)
     }
 }

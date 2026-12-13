@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
 /**
- * The Track page (owner's spec, mockups "Track page: daily grid, wheels,
+ * The Track page (our spec, mockups "Track page: daily grid, wheels,
  * counters" on the keypad canvas). Everything is set by hand, nothing is
  * automatic, and nothing is dated or logged except the last 7 days of ticks:
  * - daily paaths: the person's own titles and colors, ticked per day, for

@@ -19,7 +19,6 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -169,7 +168,7 @@ fun BookmarksScreen(onOpenFolder: (FolderSummary) -> Unit, onOpenSearch: () -> U
 private const val FOLDER_COLUMNS = 3
 
 /**
- * Folders as a file manager shows them (owner's mockup): a big colored
+ * Folders as a file manager shows them (our mockup): a big colored
  * folder with its name (up to 2 lines) and count under it, no card behind,
  * 3 per row, then "New folder" as a dashed outline.
  */
@@ -289,7 +288,7 @@ fun FolderScreen(
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            val meta = listOfNotNull(row.hit.sourceNameLatn, row.hit.page?.let { "Ang $it" }).joinToString(" · ")
+                            val meta = row.hit.sourceAndAng
                             if (meta.isNotEmpty()) {
                                 Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }

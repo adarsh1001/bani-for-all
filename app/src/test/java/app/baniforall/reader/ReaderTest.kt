@@ -59,7 +59,7 @@ class ReaderTest {
     }
 
     @Test
-    fun `reader defaults are the owner's`() {
+    fun `reader defaults are the ones we chose`() {
         val defaults = ReaderSettings()
         assertEquals(36f, defaults.gurmukhiSize)
         assertEquals(450, defaults.fontWeight)

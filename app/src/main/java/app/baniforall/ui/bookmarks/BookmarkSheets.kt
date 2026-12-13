@@ -71,10 +71,13 @@ fun groupShape(index: Int, size: Int): SquircleShape {
     }
 }
 
-/** An icon in a circle tinted with the theme's primary color (the page title's). */
+/**
+ * An icon in a lightly tinted circle of its own color: the theme's primary
+ * (the page title's) unless [color] says otherwise.
+ */
 @Composable
-fun TintedIcon(icon: ImageVector, size: androidx.compose.ui.unit.Dp = 40.dp) {
-    val accent = MaterialTheme.colorScheme.primary
+fun TintedIcon(icon: ImageVector, size: androidx.compose.ui.unit.Dp = 40.dp, color: Color? = null) {
+    val accent = color ?: MaterialTheme.colorScheme.primary
     Box(
         Modifier.size(size).background(accent.copy(alpha = 0.16f), CircleShape),
         contentAlignment = Alignment.Center,

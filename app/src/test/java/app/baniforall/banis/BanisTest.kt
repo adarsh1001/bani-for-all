@@ -49,7 +49,7 @@ class BanisTest {
     }
 
     @Test
-    fun `More banis has every other bani, the owner's six first`() = runBlocking {
+    fun `More banis has every other bani, our six first`() = runBlocking {
         val others = gurbani.otherBanis()
         assertEquals(22, others.size)
         assertEquals(OTHER_BANIS_FIRST, others.take(6).map { it.id })

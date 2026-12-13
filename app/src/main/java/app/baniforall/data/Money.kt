@@ -13,7 +13,7 @@ import java.util.Locale
  * exact; this turns them into text and back. Grouping and the decimal mark
  * follow the phone's settings (₹1,00,000 in India, 100.000 € in Germany),
  * from Android's own data: nothing is hand-written per currency. No
- * conversion between currencies, ever (offline; owner).
+ * conversion between currencies, ever (we're offline).
  */
 class Money(val currencyCode: String, private val locale: Locale = Locale.getDefault()) {
     val currency: Currency = Currency.getInstance(currencyCode)

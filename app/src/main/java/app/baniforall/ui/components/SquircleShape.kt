@@ -18,7 +18,7 @@ import kotlin.math.sqrt
  *
  * A plain rounded corner (RoundedCornerShape) is a circular arc: the straight
  * edge stops and a full curve starts at once, which shows as a slight
- * sharpness where the roundness ends (owner's feedback). Here each corner is
+ * sharpness where the roundness ends. Here each corner is
  * a quarter of a superellipse, |x|^4 + |y|^4 = R^4: the bend starts at zero
  * and grows smoothly. It's what CSS `corner-shape: squircle` draws, so the
  * app matches the design mockups.

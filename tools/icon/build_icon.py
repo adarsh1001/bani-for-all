@@ -2,7 +2,7 @@
 """
 Builds the app icon's three adaptive-icon layers from the app's own font.
 
-The design is the owner's pick "K" from the keypad canvas ("Sunrise B: ੴ as
+The design is our pick "K" from the keypad canvas ("Sunrise B: ੴ as
 one unit"): a sun rising behind an open book on a dawn sky; ੴ printed across
 the book, ੧ on the left page and the onkar on the right, over faint lines of
 text. The letters are the real outlines of Noto Sans Gurmukhi (OFL), the font
@@ -55,7 +55,7 @@ LINES = " ".join(
 
 # ੴ: 14 units tall, centred on y 64.5; its ੧ and its onkar each 2.5 units
 # off the fold. The ੧ is drawn about 20% taller than it is inside ੴ (760 of
-# the onkar's 883 font units, owner's choice) and comes from the font's weight
+# the onkar's 883 font units, our choice) and comes from the font's weight
 # 500 so its scaled-up strokes match the onkar's weight-600 strokes.
 SIZE, CENTER_Y, GAP = 14.0, 64.5, 2.5
 IK_HEIGHT, IK_WEIGHT, ONKAR_WEIGHT = 760, 500, 600

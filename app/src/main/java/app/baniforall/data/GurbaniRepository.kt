@@ -43,11 +43,11 @@ class GurbaniRepository(
         // versions where banis differ by tradition: RHRS for Rehras Sahib, and
         // BNCP (Benti Chaupai Sahib) for Chaupai. Damdami Taksal's versions,
         // RHRT and CPDT (both with a longer Chaupai), are under More banis
-        // with Shabad OS's own names, "(T.)" included (owner's choice).
+        // with Shabad OS's own names, "(T.)" included (our choice).
         val NITNEM = listOf("JAPJ", "JAAP", "TPSS", "BNCP", "ANND", "RHRS", "SHLA", "ARDS")
 
         /**
-         * The morning Nitnem banis, read in one sitting (owner): each ends with a
+         * The morning Nitnem banis, read in one sitting: each ends with a
          * Next button to the following one. Anand Sahib, the last, has none.
          */
         val MORNING_NITNEM = listOf("JAPJ", "JAAP", "TPSS", "BNCP", "ANND")
@@ -56,7 +56,7 @@ class GurbaniRepository(
         fun nextInMorningNitnem(id: String): String? =
             MORNING_NITNEM.zipWithNext().firstOrNull { it.first == id }?.second
 
-        // More banis start with these, in this order (owner's choice); the
+        // More banis start with these, in this order (our choice); the
         // rest follow in Shabad OS's order.
         val OTHER_BANIS_FIRST = listOf("ASKV", "SHZR", "TPDK", "ARTI", "SKMI", "SLK9")
 
@@ -72,7 +72,7 @@ class GurbaniRepository(
         // - TPSS: the "(Sravag Sudh)" suffix tells it apart from the other Tav Prasad
         //   Savaiye; Nitnem's is this one, and "Tav Prasad Savaiye (Deenan Ki)"
         //   keeps its suffix under More banis.
-        // - BNCP: "Chaupai Sahib", as gutkas and other apps call it (owner).
+        // - BNCP: "Chaupai Sahib", as gutkas and other apps call it.
         //   Taksal's CPDT keeps Shabad OS's "Chaupai Sahib (T.)", so they differ.
         private fun BaniEntity.display(): BaniEntity = when (id) {
             "RHRS" -> copy(nameLatn = "Rehras Sahib", nameGuru = "ਰਹਰਾਸਿ ਸਾਹਿਬ")
@@ -157,8 +157,6 @@ class GurbaniRepository(
     suspend fun lastAng(sourceId: String): Int? = dao().lastAng(sourceId)
 
     suspend fun sourceName(sourceId: String): String? = dao().sourceName(sourceId)
-
-    suspend fun dataVersion(): String? = dao().dataInfo("shabados_commit")
 
     /**
      * First-letter search. Gurmukhi input is matched directly; English input is

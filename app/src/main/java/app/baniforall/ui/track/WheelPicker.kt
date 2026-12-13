@@ -44,7 +44,7 @@ import kotlin.math.abs
 private const val VISIBLE_ROWS = 5
 
 /**
- * A scroll wheel, like the iPhone's pickers (owner): [count] rows, the one in
+ * A scroll wheel, like the iPhone's pickers: [count] rows, the one in
  * the middle band is chosen. Flings snap to a row; tapping a row turns the
  * wheel to it. Rows fade and tilt away from the middle. [onSelected] is told
  * once the wheel comes to rest. Each row passing the middle ticks (haptic).

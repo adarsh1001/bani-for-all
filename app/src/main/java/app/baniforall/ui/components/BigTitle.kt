@@ -49,7 +49,7 @@ fun rememberBigTitleState(): BigTitleState = remember { BigTitleState() }
 
 /**
  * The first item's visible top sits this far down the screen: 34.1%, where
- * Samsung's Settings app starts its first card (owner's request, measured on
+ * Samsung's Settings app starts its first card (measured on
  * a Galaxy S25+: 799px of 2340). Samsung centers its title the same way we
  * do, so the title lands where Samsung's does too. A share of the height, so
  * it looks the same on any phone. (Was 27.5%, from an earlier mockup.)
@@ -95,8 +95,8 @@ fun BigTitle(
         content = {
             Text(
                 title,
-                // 34sp: the size of Samsung's Settings title (owner's request,
-                // measured from screenshots: 1.2x Material's 28sp headlineMedium).
+                // 34sp: the size of Samsung's Settings title (measured
+                // from screenshots: 1.2x Material's 28sp headlineMedium).
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontSize = 34.sp,
                     lineHeight = 42.sp,

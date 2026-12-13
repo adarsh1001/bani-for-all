@@ -12,7 +12,10 @@ data class SearchHit(
     val page: Int?,
     val sourceNameGuru: String?,
     val sourceNameLatn: String?,
-)
+) {
+    /** Where it's from, as far as known: "Sri Guru Granth Sahib · Ang 1194". */
+    val sourceAndAng: String get() = listOfNotNull(sourceNameLatn, page?.let { "Ang $it" }).joinToString(" · ")
+}
 
 /** An Ang search result: one source's Ang, previewed by its first line. */
 data class AngHit(
@@ -173,7 +176,4 @@ interface GurbaniDao {
 
     @Query("SELECT name_latn FROM sources WHERE id = :sourceId")
     suspend fun sourceName(sourceId: String): String?
-
-    @Query("SELECT value FROM data_info WHERE `key` = :key")
-    suspend fun dataInfo(key: String): String?
 }

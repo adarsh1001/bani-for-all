@@ -79,7 +79,7 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /*
- * Simran maala (home page, the maala icon beside Settings; owner's idea,
+ * Simran maala (home page, the maala icon beside Settings;
  * design C of the mockups "Simran maala: 3 designs" on the keypad canvas):
  * a 27-bead hand maala, white on pure black whatever the theme, full
  * screen (no status or navigation bar), screen kept on. The thumb pulls one
@@ -87,7 +87,7 @@ import kotlin.math.sin
  * one bead per pull however far the thumb goes. Each bead clicks (a heavy
  * vibration) and ticks (our own sound, res/raw/bead_tick_high.wav from
  * tools/sound/bead_tick.py); a finished round clicks twice. The count
- * starts from 0 every time the page opens (owner); nothing is saved but the
+ * starts from 0 every time the page opens; nothing is saved but the
  * sound on/off.
  */
 
@@ -349,7 +349,7 @@ private class BeadTicker(context: Context) {
                 .build()
         )
         .build()
-    // The higher tick (owner, 0.1.32); R.raw.bead_tick is the first one, kept to switch back.
+    // The higher tick (0.1.32); R.raw.bead_tick is the first one, kept to switch back.
     private val tick = pool.load(context, R.raw.bead_tick_high, 1)
 
     fun play() {

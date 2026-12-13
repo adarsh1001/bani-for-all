@@ -1,6 +1,5 @@
 package app.baniforall.ui.home
 
-import androidx.compose.foundation.background
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.HorizontalDivider
@@ -8,13 +7,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DarkMode
@@ -22,7 +19,6 @@ import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material.icons.outlined.WbTwilight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -57,7 +53,7 @@ fun OtherBanisScreen(onOpenBani: (String) -> Unit, onBack: () -> Unit) {
 
 /**
  * Nitnem's banis, in reading order (from the home page's Nitnem tile), like
- * the contents page of a gutka (owner's mockup D, "Nitnem page: banis, not
+ * the contents page of a gutka (mockup D, "Nitnem page: banis, not
  * folders" on the keypad canvas): each row is its place in Nitnem (੧-੮), the
  * Gurmukhi name over the English one, and a time-of-day icon at the end, with
  * thin lines between and no cards (tiles looked like folders that open to
@@ -124,31 +120,3 @@ private fun NitnemContents(banis: List<BaniEntity>, onOpenBani: (String) -> Unit
 
 /** [n] in Gurmukhi digits (੧, ੨, ...). */
 private fun gurmukhiNumber(n: Int): String = n.toString().map { '੦' + (it - '0') }.joinToString("")
-
-/** A page for a feature not built yet (Bookmarks, Progress): what it will do. */
-@Composable
-fun ComingSoonScreen(title: String, icon: ImageVector, message: String, onBack: () -> Unit) {
-    SettingsScaffold(title, onBack) {
-        Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-            Column(
-                Modifier.fillMaxWidth().padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Box(
-                    Modifier.size(56.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                }
-                Text("Coming soon", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    message,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-            }
-        }
-    }
-}

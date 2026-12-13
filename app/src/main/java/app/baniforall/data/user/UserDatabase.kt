@@ -49,7 +49,7 @@ data class FolderEntity(
 /**
  * Small counters, by name. `next_folder_color` is the color the next new
  * folder gets: it only moves forward (wrapping after red), so deleting a
- * folder doesn't give its color back (owner's rule).
+ * folder doesn't give its color back (our rule).
  */
 @Entity(tableName = "counters")
 data class CounterEntity(
@@ -99,7 +99,7 @@ data class DailyTickEntity(
 /**
  * A sehaj paath: where to start next time, as an Ang of Sri Guru Granth
  * Sahib and one of its lines (a stable Shabad OS line ID). Set by hand only;
- * the readers never change it (owner).
+ * the readers never change it (no one reads sehaj paath on the phone).
  */
 @Entity(tableName = "sehaj_paaths")
 data class SehajPaathEntity(
@@ -112,7 +112,7 @@ data class SehajPaathEntity(
 
 /**
  * Daswand's setup: one row (id 1) once it's set up. [currency] is an ISO
- * 4217 code (e.g. "INR"), chosen once and never changed (owner).
+ * 4217 code (e.g. "INR"), chosen once and never changed.
  */
 @Entity(tableName = "daswand")
 data class DaswandEntity(

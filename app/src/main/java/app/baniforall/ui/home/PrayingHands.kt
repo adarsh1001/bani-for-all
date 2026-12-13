@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Praying hands (folded hands), for Ardaas on the Nitnem page: our own
- * outline drawing (owner asked for 🙏), 24dp, stroked to match the outlined
+ * outline drawing (a 🙏), 24dp, stroked to match the outlined
  * Material icons beside it. `Icon` tints it.
  */
 val PrayingHands: ImageVector by lazy {

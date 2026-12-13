@@ -37,6 +37,10 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 - **Typical loop:** the owner asks for a change, then "commit and release";
   each round is a new pre-release (bump `versionCode`/`versionName`, build,
   verify, commit, push, release, check). The owner tests after.
+- **Code comments speak as "we"** (we're both working on it): "we chose",
+  "our spec", never "the owner" or "the user" for the maintainer. "User"
+  is fine for whoever uses the app ("user data"). This file (CLAUDE.md) is
+  the exception: it records decisions as the owner's.
 - **Keep subagents short and focused.** A read-only investigation agent once
   ran 11 minutes and ~175k tokens before the owner stopped it; investigate
   directly, or give agents a tight scope.

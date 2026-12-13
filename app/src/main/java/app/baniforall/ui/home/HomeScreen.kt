@@ -42,7 +42,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -79,12 +78,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.Folder
 import app.baniforall.ui.bookmarks.folderColors
+import app.baniforall.ui.bookmarks.groupShape
+import app.baniforall.ui.bookmarks.TintedIcon
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import app.baniforall.ui.components.bookmarksRepository
 
 /*
- * The home page (owner's design "A"): four tiles, Nitnem, More banis,
+ * The home page (design "A"): four tiles, Nitnem, More banis,
  * Bookmarks and Progress, each opening its own page; then the latest shabads
  * opened from search (or, for a new user, a tip on how to search). Text never
  * overflows a tile: the grid drops to one per row when the text is large
@@ -144,7 +145,7 @@ fun HomeContent(
                 expandedHeight = TopAppBarDefaults.TopAppBarExpandedHeight + appTextGrowth(MaterialTheme.typography.titleLarge),
                 windowInsets = TopBarInsets,
                 actions = {
-                    // The simran maala (for now; its place on home isn't settled, owner).
+                    // The simran maala (for now; its place on home isn't settled yet).
                     IconButton(onClick = actions.openMaala) {
                         Icon(MaalaIcon, contentDescription = "Simran maala")
                     }
@@ -158,7 +159,7 @@ fun HomeContent(
         // The main action floats bottom-right, within thumb reach. Light mode:
         // primary, the page title's color (the default primaryContainer is a
         // vivid periwinkle in newer light palettes). Dark mode: the default
-        // primaryContainer, as before the redesign (owner: primary, a pale
+        // primaryContainer, as before the redesign (primary, a pale
         // lavender there, was too light).
         floatingActionButton = {
             val scheme = MaterialTheme.colorScheme
@@ -194,7 +195,7 @@ fun HomeContent(
                     )
                 }
                 item(key = "tiles") {
-                    // Ardaas is a prayer, not a bani (owner): "7 daily banis",
+                    // Ardaas is a prayer, not a bani: "7 daily banis",
                     // though the Nitnem page lists all 8.
                     HomeTiles(state.nitnem.count { it.id != "ARDS" }, state.otherBaniCount, bookmarkCount, actions)
                 }
@@ -234,10 +235,10 @@ fun HomeContent(
 private val HOME_SPACING = 12.dp
 
 /**
- * The four sections (owner's design "A"): Nitnem, More banis, Bookmarks and
- * Progress, two per row (one per row if the text doesn't fit). Each tile is
- * the same surface as the recent-search rows, with an icon in a circle tinted
- * with the page title's color, its name, and a short line about it.
+ * The four sections (design "A"): Nitnem, More banis, Bookmarks and Track,
+ * two per row (one per row if the text doesn't fit). Each tile is the same
+ * surface as the recent-search rows, with an icon in a circle tinted with the
+ * page title's color, its name, and a short line about it.
  */
 @Composable
 private fun HomeTiles(nitnemCount: Int, otherBaniCount: Int, bookmarkCount: Int, actions: HomeActions) {
@@ -255,7 +256,6 @@ private fun HomeTiles(nitnemCount: Int, otherBaniCount: Int, bookmarkCount: Int,
     )
     val labelStyle = MaterialTheme.typography.titleMedium
     val descriptionStyle = MaterialTheme.typography.bodySmall
-    val accent = MaterialTheme.colorScheme.primary
     FitColumnsGrid(
         count = tiles.size,
         texts = tiles.flatMap { listOf(CellText(it.label, labelStyle), CellText(it.description, descriptionStyle)) },
@@ -269,19 +269,14 @@ private fun HomeTiles(nitnemCount: Int, otherBaniCount: Int, bookmarkCount: Int,
             onClick = tile.onClick,
             shape = CARD_SHAPE,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            // Read out as its name and what's in it ("Nitnem, 8 daily banis").
+            // Read out as its name and what's in it ("Nitnem, 7 daily banis").
             modifier = modifier.semantics { contentDescription = "${tile.label}, ${tile.description}" },
         ) {
             Column(
                 Modifier.heightIn(min = 128.dp).padding(16.dp),
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                Box(
-                    Modifier.size(44.dp).background(accent.copy(alpha = 0.16f), CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(tile.icon, contentDescription = null, tint = accent, modifier = Modifier.size(24.dp))
-                }
+                TintedIcon(tile.icon, 44.dp)
                 Column(Modifier.padding(top = 12.dp)) {
                     Text(tile.label, style = labelStyle)
                     Text(tile.description, style = descriptionStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -291,11 +286,9 @@ private fun HomeTiles(nitnemCount: Int, otherBaniCount: Int, bookmarkCount: Int,
     }
 }
 
-// Corners (smooth "squircle" corners, see SquircleShape): tiles, tip card and
-// the recent group's outer corners 38; the corners where recent rows meet, 10.
+// Corners (smooth "squircle" corners, see SquircleShape): tiles and cards 38.
+// The recent group's rows use groupShape: 38 outside, 10 where rows meet.
 internal val CARD_SHAPE = SquircleShape(38.dp)
-private val ROW_OUTER = 38.dp
-private val ROW_INNER = 10.dp
 
 /**
  * A section's title and its "See all". 24dp above it in all (the list's 12 +
@@ -364,9 +357,8 @@ private fun BookmarksSection(bookmarks: List<HomeBookmark>, onOpen: (HomeBookmar
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        val meta = listOfNotNull(bookmark.hit.sourceNameLatn, bookmark.hit.page?.let { "Ang $it" }).joinToString(" · ")
                         Text(
-                            meta,
+                            bookmark.hit.sourceAndAng,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -394,15 +386,9 @@ private fun RecentSection(recent: List<SearchHit>, onOpen: (SearchHit) -> Unit, 
         SectionHeader("Recent searches", onSeeAll)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             recent.forEachIndexed { i, hit ->
-                val shape = when {
-                    recent.size == 1 -> SquircleShape(ROW_OUTER)
-                    i == 0 -> SquircleShape(ROW_OUTER, ROW_OUTER, ROW_INNER, ROW_INNER)
-                    i == recent.lastIndex -> SquircleShape(ROW_INNER, ROW_INNER, ROW_OUTER, ROW_OUTER)
-                    else -> SquircleShape(ROW_INNER)
-                }
                 Surface(
                     onClick = { onOpen(hit) },
-                    shape = shape,
+                    shape = groupShape(i, recent.size),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ) {
                     Row(
@@ -423,7 +409,7 @@ private fun RecentSection(recent: List<SearchHit>, onOpen: (SearchHit) -> Unit, 
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            val meta = listOfNotNull(hit.sourceNameLatn, hit.page?.let { "Ang $it" }).joinToString(" · ")
+                            val meta = hit.sourceAndAng
                             if (meta.isNotEmpty()) {
                                 Text(
                                     meta,

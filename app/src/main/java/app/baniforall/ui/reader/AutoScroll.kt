@@ -19,7 +19,7 @@ import app.baniforall.data.db.LineEntity
 import kotlinx.coroutines.isActive
 
 /*
- * Auto-scroll for banis (owner's spec, mockups "Banis: auto-scroll" on the
+ * Auto-scroll for banis (our spec, mockups "Banis: auto-scroll" on the
  * keypad canvas): a Play button left of Aa scrolls the page at the reading
  * speed set in the Aa sheet, and turns to Pause while it runs. Banis only
  * (Nitnem, More banis, Sukhmani Sahib), never shabads or Angs.
@@ -29,7 +29,7 @@ import kotlinx.coroutines.isActive
  * - Speed is in words a minute, turned into pixels from the lines on screen,
  *   so it holds at any text size, thickness or line spacing.
  * - It stops at the end (Sukhmani Sahib: the end of the ashtpadi; it never
- *   turns the page by itself, owner) and the button goes back to Play.
+ *   turns the page by itself) and the button goes back to Play.
  * - The screen stays on while it runs, so the phone doesn't lock mid-paath.
  */
 

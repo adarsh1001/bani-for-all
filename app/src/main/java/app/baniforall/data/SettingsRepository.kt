@@ -31,7 +31,7 @@ data class ReaderSettings(
     /**
      * One auto-scroll speed, named by how long Japji Sahib takes at it. Speed is
      * in words a minute so it holds at any text size or line spacing, and one
-     * speed serves every bani (owner: no per-bani speeds).
+     * speed serves every bani (we chose no per-bani speeds).
      */
     data class ScrollSpeed(val japjiMinutes: Int) {
         val wordsPerMinute: Float get() = JAPJI_WORDS / japjiMinutes.toFloat()
@@ -53,7 +53,7 @@ data class ReaderSettings(
         const val JAPJI_WORDS = 2150
 
         /**
-         * Owner's range: Japji Sahib in 22 minutes at the slowest (about 98
+         * Our range: Japji Sahib in 22 minutes at the slowest (about 98
          * words a minute), 15 by default (about 143), 8 at the fastest (about
          * 269), in 10 steps.
          */
@@ -75,7 +75,7 @@ enum class TextColor { STANDARD, SOFT, TINTED }
  * Text size for every screen except the reader (home, search, settings): each
  * text keeps its own size, multiplied by [scale]. The reader has its own size.
  * Medium and Large match Android's own font size steps (1.15x, 1.3x); 1.5x
- * and 2x proved far too big (owner). Saved by name: an old "LARGEST" (2x,
+ * and 2x proved far too big. Saved by name: an old "LARGEST" (2x,
  * 0.1.7 only) reads back as DEFAULT.
  */
 enum class AppTextSize(val scale: Float) { DEFAULT(1f), MEDIUM(1.15f), LARGE(1.3f) }

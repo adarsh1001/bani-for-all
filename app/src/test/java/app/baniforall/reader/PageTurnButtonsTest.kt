@@ -1,0 +1,54 @@
+package app.baniforall.reader
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import app.baniforall.data.db.SearchHit
+import app.baniforall.ui.reader.PageTurnButtons
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/** Previous / Next after an Ang page or a Sukhmani Sahib ashtpadi, and where a line is from. */
+@RunWith(RobolectricTestRunner::class)
+class PageTurnButtonsTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun `Previous and Next turn the page, and a missing side shows nothing`() {
+        val turned = mutableListOf<String>()
+        compose.setContent {
+            MaterialTheme {
+                PageTurnButtons(previous = null, onPrevious = { turned += "prev" }, next = "Ang 2", onNext = { turned += "next" })
+            }
+        }
+        compose.onNodeWithText("Ang 2").performClick()
+        compose.onNodeWithText("Ang 0").assertDoesNotExist()
+        assertEquals(listOf("next"), turned)
+    }
+
+    @Test
+    fun `Sukhmani Sahib's last page offers Start from 1`() {
+        var started = false
+        compose.setContent {
+            MaterialTheme {
+                PageTurnButtons(previous = "Ashtpadi 23", onPrevious = {}, next = "Start from 1", onNext = { started = true }, nextArrow = false)
+            }
+        }
+        compose.onNodeWithText("Ashtpadi 23").assertExists()
+        compose.onNodeWithText("Start from 1").performClick()
+        assertEquals(true, started)
+    }
+
+    @Test
+    fun `a line shows its source and Ang, as far as known`() {
+        fun hit(source: String?, page: Int?) = SearchHit("L", "S", "ਸਚੁ", null, page, null, source)
+        assertEquals("Sri Guru Granth Sahib · Ang 1194", hit("Sri Guru Granth Sahib", 1194).sourceAndAng)
+        assertEquals("Vaaran Bhai Gurdas", hit("Vaaran Bhai Gurdas", null).sourceAndAng)
+        assertEquals("", hit(null, null).sourceAndAng)
+    }
+}

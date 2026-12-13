@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -69,7 +68,7 @@ private const val DAY_MS = 86_400_000L
 
 /**
  * The first time: the currency (the phone region's by default; any
- * currency; can't be changed later, owner) and what's already set aside.
+ * currency; can't be changed later) and what's already set aside.
  */
 @Composable
 fun DaswandSetup(onStart: (currency: String, startAmount: Long) -> Unit) {

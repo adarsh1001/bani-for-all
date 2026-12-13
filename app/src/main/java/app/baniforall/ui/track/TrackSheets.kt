@@ -136,7 +136,7 @@ private fun Swatch(color: Color, name: String, selected: Boolean, onClick: () ->
 
 /**
  * Add or update a sehaj paath: its title, and where to start next time on
- * two wheels (owner): the Ang (1-1430), and the pankti, from every line on
+ * two wheels: the Ang (1-1430), and the pankti, from every line on
  * that Ang, each shown as its start and "…". Turning the Ang wheel loads
  * that Ang's lines and starts the pankti wheel at its first line.
  */

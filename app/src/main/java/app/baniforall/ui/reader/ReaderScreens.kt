@@ -1,5 +1,7 @@
 package app.baniforall.ui.reader
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -35,10 +37,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -67,7 +67,7 @@ import kotlinx.coroutines.flow.first
 /**
  * Reads a whole bani, e.g. Japji Sahib. Sukhmani Sahib is paged by ashtpadi.
  * The morning Nitnem banis end with a Next button to the following one
- * (owner: they're read in one sitting). It turns the page in place, like Ang
+ * (they're read in one sitting). It turns the page in place, like Ang
  * pages, so Back still returns to where the first one was opened. Only Next:
  * no Previous, no Go to, nothing remembered.
  */
@@ -181,38 +181,56 @@ fun AngScreen(sourceId: String, startAng: Int, onBack: () -> Unit) {
     // key(ang): a new page starts fresh, scrolled to the top with the title bar showing.
     key(ang) {
         ReaderContentScreen(state, highlightLineId = null, onBack = onBack, footer = {
-            AngPager(
-                ang = ang,
-                lastAng = lastAng,
+            // Next is hidden on the last Ang, and until the last Ang is known.
+            val last = lastAng
+            PageTurnButtons(
+                previous = if (ang > 1) "Ang ${ang - 1}" else null,
                 onPrevious = { ang -= 1 },
+                next = if (last != null && ang < last) "Ang ${ang + 1}" else null,
                 onNext = { ang += 1 },
             )
         })
     }
 }
 
-/** Previous and Next Ang buttons, shown after the last line of an Ang. */
+/**
+ * Previous and Next after the last line of a page (Ang pages, Sukhmani
+ * Sahib's ashtpadis), each half of the row; a null label leaves its half
+ * empty. With [nextArrow] false, Next is a plain button (Sukhmani Sahib's
+ * "Start from 1" on its last page).
+ */
 @Composable
-private fun AngPager(ang: Int, lastAng: Int?, onPrevious: () -> Unit, onNext: () -> Unit) {
+internal fun PageTurnButtons(
+    previous: String?,
+    onPrevious: () -> Unit,
+    next: String?,
+    onNext: () -> Unit,
+    nextArrow: Boolean = true,
+) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (ang > 1) {
+        if (previous != null) {
             FilledTonalButton(onClick = onPrevious, contentPadding = ICON_START_PADDING, modifier = Modifier.weight(1f)) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null)
                 Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                Text("Ang ${ang - 1}")
+                Text(previous)
             }
         } else {
             Spacer(Modifier.weight(1f))
         }
-        // Hidden on the last Ang, and until the last Ang is known.
-        if (lastAng != null && ang < lastAng) {
-            FilledTonalButton(onClick = onNext, contentPadding = ICON_END_PADDING, modifier = Modifier.weight(1f)) {
-                Text("Ang ${ang + 1}")
-                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+        if (next != null) {
+            FilledTonalButton(
+                onClick = onNext,
+                contentPadding = if (nextArrow) ICON_END_PADDING else ButtonDefaults.ContentPadding,
+                modifier = Modifier.weight(1f),
+            ) {
+                Text(next)
+                if (nextArrow) {
+                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                }
             }
         } else {
             Spacer(Modifier.weight(1f))
@@ -397,7 +415,7 @@ internal fun ReaderContentScreen(
     }
 }
 
-/** Space between the top bar and the first line of gurbani, except Sukhmani Sahib's (owner: 0 looked tight, 0.1.25). */
+/** Space between the top bar and the first line of gurbani, except Sukhmani Sahib's (0 looked tight, 0.1.25). */
 private val TITLE_GAP = 4.dp
 
 /** Space between the progress line (Sukhmani Sahib) and the first line of gurbani, in place of [TITLE_GAP]. */

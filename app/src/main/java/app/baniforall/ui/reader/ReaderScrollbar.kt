@@ -37,7 +37,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-// Sizes (owner-approved mockup "3a", without the bubble). The handle is a pill
+// Sizes (mockup "3a", without the bubble). The handle is a pill
 // at the right edge: slim while the page scrolls, wider and in the accent color
 // while held. The touch area is much wider than the pill, so it's easy to grab.
 private val THUMB_SLOT_HEIGHT = 64.dp // the touch area's height; the pill is centered in it

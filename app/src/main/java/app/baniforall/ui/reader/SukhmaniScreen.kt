@@ -1,23 +1,21 @@
 package app.baniforall.ui.reader
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.FormatListNumbered
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -29,13 +27,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -139,7 +135,7 @@ fun SukhmaniScreen(onBack: () -> Unit) {
         val from = starts[page - 1]
         val to = if (page < count) starts[page] else all.size
         ReaderState.Loaded(
-            // "Sukhmani Sahib · Ashtpadi 9" (owner): no "of 24", which made it wrap
+            // "Sukhmani Sahib · Ashtpadi 9": no "of 24", which made it wrap
             // beside the Go to and Aa buttons.
             loaded.content.copy(lines = all.subList(from, to), titleLatn = "$name · Ashtpadi $page")
         )
@@ -168,13 +164,17 @@ fun SukhmaniScreen(onBack: () -> Unit) {
             pageState,
             highlightLineId = null,
             onBack = onBack,
+            // After the last line: Previous and Next ashtpadi; on the last one,
+            // Start from 1 instead of Next. Only buttons: no sentences of ours in
+            // the reader, so finishing (which resets to 1 for next time) isn't
+            // announced.
             footer = {
-                AshtpadiPager(
-                    page = page,
-                    count = count,
+                PageTurnButtons(
+                    previous = if (page > 1) "Ashtpadi ${page - 1}" else null,
                     onPrevious = { goTo(page - 1) },
-                    onNext = { goTo(page + 1) },
-                    onStartOver = { goTo(1) },
+                    next = if (page < count) "Ashtpadi ${page + 1}" else "Start from 1",
+                    onNext = { goTo(if (page < count) page + 1 else 1) },
+                    nextArrow = page < count,
                 )
             },
             actions = {
@@ -184,7 +184,7 @@ fun SukhmaniScreen(onBack: () -> Unit) {
             },
             progress = page / count.toFloat(),
             snackbarHostState = snackbar,
-            // Stops at the end of the ashtpadi: never turns the page by itself (owner).
+            // Stops at the end of the ashtpadi: never turns the page by itself.
             autoScroll = true,
             // Finished: reading the end of the last ashtpadi, never just opening it.
             onReachedEnd = if (page == count) {
@@ -207,56 +207,10 @@ fun SukhmaniScreen(onBack: () -> Unit) {
 }
 
 /**
- * After the last line: Previous and Next ashtpadi; on the last one, Start
- * from 1 instead of Next. Only buttons: no sentences in the reader (owner),
- * so finishing (which resets to 1 for next time) isn't announced.
- */
-@Composable
-private fun AshtpadiPager(
-    page: Int,
-    count: Int,
-    onPrevious: () -> Unit,
-    onNext: () -> Unit,
-    onStartOver: () -> Unit,
-) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (page > 1) {
-                FilledTonalButton(
-                    onClick = onPrevious,
-                    contentPadding = ICON_START_PADDING,
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null)
-                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                    Text("Ashtpadi ${page - 1}")
-                }
-            } else {
-                Spacer(Modifier.weight(1f))
-            }
-            if (page < count) {
-                FilledTonalButton(
-                    onClick = onNext,
-                    contentPadding = ICON_END_PADDING,
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text("Ashtpadi ${page + 1}")
-                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                }
-            } else {
-                FilledTonalButton(onClick = onStartOver, modifier = Modifier.weight(1f)) {
-                    Text("Start from 1")
-                }
-            }
-        }
-    }
-}
-
-/**
- * Material's padding for a button with an icon: 16dp on the icon's side
- * instead of 24, which leaves "Ashtpadi 23" room for one line (with 24dp
- * both sides, the left button, whose arrow comes first, wrapped it to two).
+ * Material's padding for a button with an icon ([PageTurnButtons]): 16dp
+ * on the icon's side instead of 24, which leaves "Ashtpadi 23" room for one
+ * line (with 24dp both sides, the left button, whose arrow comes first,
+ * wrapped it to two).
  */
 internal val ICON_START_PADDING = ButtonDefaults.ButtonWithIconContentPadding
 internal val ICON_END_PADDING = PaddingValues(start = 24.dp, top = 8.dp, end = 16.dp, bottom = 8.dp)
