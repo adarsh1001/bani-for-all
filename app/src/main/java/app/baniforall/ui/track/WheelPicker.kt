@@ -25,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -32,6 +34,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -44,7 +47,7 @@ private const val VISIBLE_ROWS = 5
  * A scroll wheel, like the iPhone's pickers (owner): [count] rows, the one in
  * the middle band is chosen. Flings snap to a row; tapping a row turns the
  * wheel to it. Rows fade and tilt away from the middle. [onSelected] is told
- * once the wheel comes to rest.
+ * once the wheel comes to rest. Each row passing the middle ticks (haptic).
  *
  * Starts at [initial]; to start it again elsewhere (e.g. a new list of
  * lines), wrap it in key(...).
@@ -62,6 +65,18 @@ fun WheelPicker(
     val scope = rememberCoroutineScope()
     val currentOnSelected by rememberUpdatedState(onSelected)
     val centered by remember(state) { derivedStateOf { state.centeredIndex() } }
+
+    // A fine tick each time a new row reaches the middle band, as iPhone
+    // pickers do (Android's feedback for scroll wheels). Not for the row it
+    // opens on.
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(state) {
+        snapshotFlow { state.centeredIndex() }
+            .filter { it >= 0 }
+            .distinctUntilChanged()
+            .drop(1)
+            .collect { haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick) }
+    }
 
     LaunchedEffect(state) {
         snapshotFlow { state.isScrollInProgress to state.centeredIndex() }

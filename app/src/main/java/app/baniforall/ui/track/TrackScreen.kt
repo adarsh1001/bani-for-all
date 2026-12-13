@@ -622,9 +622,13 @@ private fun Modifier.edgeFade(scroll: ScrollState): Modifier = this
         }
     }
 
-/** One day of one paath: a tick in its color, or a dash. Tap to switch. */
+/**
+ * One day of one paath: a tick in its color, or a dash. Tap to switch, with
+ * a click you feel (Android's switch on / off feedback; no sound, owner).
+ */
 @Composable
-private fun TickCell(done: Boolean, color: Color, description: String, onToggle: (Boolean) -> Unit) {
+internal fun TickCell(done: Boolean, color: Color, description: String, onToggle: (Boolean) -> Unit) {
+    val haptics = LocalHapticFeedback.current
     Box(
         Modifier
             .width(DAY_WIDTH)
@@ -634,7 +638,10 @@ private fun TickCell(done: Boolean, color: Color, description: String, onToggle:
                 interactionSource = remember { MutableInteractionSource() },
                 indication = ripple(bounded = false, radius = 24.dp),
                 role = Role.Checkbox,
-                onValueChange = onToggle,
+                onValueChange = {
+                    haptics.performHapticFeedback(if (it) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
+                    onToggle(it)
+                },
             )
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
@@ -711,10 +718,15 @@ private fun SehajCard(row: SehajRow, onUpdate: () -> Unit, onMenu: () -> Unit) {
     }
 }
 
-/** A counter: its title, then -, the count and +. */
+/** A counter: its title, then -, the count and +, each press with a click you feel. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun CounterRow(counter: PaathCounterEntity, shape: SquircleShape, onChange: (Int) -> Unit, onMenu: (longPress: Boolean) -> Unit) {
+internal fun CounterRow(counter: PaathCounterEntity, shape: SquircleShape, onChange: (Int) -> Unit, onMenu: (longPress: Boolean) -> Unit) {
+    val haptics = LocalHapticFeedback.current
+    val change: (Int) -> Unit = {
+        haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)
+        onChange(it)
+    }
     Row(
         Modifier
             .fillMaxWidth()
@@ -732,7 +744,7 @@ private fun CounterRow(counter: PaathCounterEntity, shape: SquircleShape, onChan
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        OutlinedIconButton(onClick = { onChange(-1) }, enabled = counter.count > 0) {
+        OutlinedIconButton(onClick = { change(-1) }, enabled = counter.count > 0) {
             Icon(Icons.Outlined.Remove, contentDescription = "Take one off ${counter.title}")
         }
         Text(
@@ -743,7 +755,7 @@ private fun CounterRow(counter: PaathCounterEntity, shape: SquircleShape, onChan
             textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(min = 52.dp),
         )
-        FilledIconButton(onClick = { onChange(1) }, modifier = Modifier.size(48.dp)) {
+        FilledIconButton(onClick = { change(1) }, modifier = Modifier.size(48.dp)) {
             Icon(Icons.Outlined.Add, contentDescription = "Add one to ${counter.title}")
         }
     }
