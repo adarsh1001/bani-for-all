@@ -333,7 +333,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   row (4 letter rows), a quieter Gurmukhi digit row on top, and hide + delete
   keys beside ਯਰਲਵੜ. Rounded-square keys, panel with rounded top corners.
   Key sizes match the owner's English keyboard: letters 50dp (24sp), digits
-  42dp (20sp), 8dp between rows.
+  42dp (20sp), 8dp between rows. Every key clicks (`KeyboardTap` haptic) as
+  the finger goes down, like a phone keyboard; holding delete clears the
+  whole query with the long-press click (owner, 0.1.34).
   Mockups of the 3 options vs the old keypad (private canvas):
   https://claude.ai/artifact/8dGF36Z1TD9qnDL8zDUfeK
 - Search text sizes (owner's choice), as fractions of the reader's
@@ -485,6 +487,10 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   Not scaled by the app text size.
 
 ## Gotchas
+
+- **Long-press haptics come with `combinedClickable`** (it performs
+  `LongPress` itself when there's an `onLongClick`). Don't add another by
+  hand: until 0.1.34 bookmarks and Track did, so a long-press buzzed twice.
 
 - **Portrait only** (`android:screenOrientation="portrait"` on `MainActivity`;
   owner: the Gurmukhi keypad doesn't fit in landscape, a problem for another
