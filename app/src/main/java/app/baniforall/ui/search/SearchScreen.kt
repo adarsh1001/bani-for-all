@@ -315,8 +315,8 @@ private fun QueryField(
 }
 
 /**
- * The empty box's hint, cycling every 3 s (owner's copy): what to type, an
- * example, Ang search, and an Ang example. Always one line: it shrinks to fit, down to
+ * The empty box's hint, alternating every 3 s (owner's copy): first-letter
+ * search and Ang search, each with an example. Always one line: it shrinks to fit, down to
  * [HINT_MIN_SIZE], and only then ends in "…". Gurmukhi mode shows its
  * examples in Gurmukhi, as typed on the keypad. The English example `ncr` is
  * the same as the home page's tip and README.md.
@@ -324,8 +324,8 @@ private fun QueryField(
 @Composable
 private fun CyclingHint(mode: InputMode) {
     val hints = when (mode) {
-        InputMode.Latin -> listOf("First letters", "E.g. ncr", "Or Ang", "E.g. 123")
-        InputMode.Gurmukhi -> listOf("First letters", "E.g. ਨਛਰ", "Or Ang", "E.g. ੧੨੩")
+        InputMode.Latin -> listOf("First letters, e.g. ncr", "Ang, e.g. 123")
+        InputMode.Gurmukhi -> listOf("First letters, e.g. ਨਛਰ", "Ang, e.g. ੧੨੩")
     }
     var index by remember(mode) { mutableIntStateOf(0) }
     LaunchedEffect(mode) {
