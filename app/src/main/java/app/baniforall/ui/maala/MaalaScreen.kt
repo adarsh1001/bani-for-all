@@ -40,6 +40,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -84,15 +85,25 @@ import kotlin.math.sin
  * a 27-bead hand maala, white on pure black whatever the theme, full
  * screen (no status or navigation bar), screen kept on. The thumb pulls one
  * bead down at a time in the strip to the maala's right: only downward,
- * one bead per pull however far the thumb goes. Each bead clicks (a
- * vibration) and ticks (our own sound, res/raw/bead_tick.wav from
- * tools/sound/bead_tick.py); a finished round buzzes harder. The count
+ * one bead per pull however far the thumb goes. Each bead clicks (a heavy
+ * vibration) and ticks (our own sound, res/raw/bead_tick_high.wav from
+ * tools/sound/bead_tick.py); a finished round clicks twice. The count
  * starts from 0 every time the page opens (owner); nothing is saved but the
  * sound on/off.
  */
 
 /** Beads in the maala (a hand maala); one round. */
 private const val BEADS = 27
+
+/**
+ * After a bead counts, nothing more counts for this long: if the screen
+ * loses the thumb for a moment mid-pull, Android sees two touches, which
+ * would count two beads (and tick twice). No real pull is this quick.
+ */
+private const val MIN_PULL_GAP_MS = 80L
+
+/** Between the two heavy clicks that mark a finished round. */
+private const val ROUND_BUZZ_GAP_MS = 140L
 
 /** Places around the ring: the beads and the guru bead (sumeru) at the top. */
 private const val SLOTS = BEADS + 1
@@ -122,6 +133,7 @@ fun MaalaScreen(onBack: () -> Unit) {
     // Beads moved so far: whole beads, plus a part while a pull is under way.
     val turn = remember { Animatable(0f) }
     var settled by remember { mutableFloatStateOf(0f) }
+    var lastPullAt by remember { mutableLongStateOf(0L) }
 
     val pull: () -> Unit = {
         if (count == BEADS) {
@@ -130,9 +142,11 @@ fun MaalaScreen(onBack: () -> Unit) {
         } else {
             count++
         }
-        view.performHapticFeedback(
-            if (count == BEADS) HapticFeedbackConstants.LONG_PRESS else HapticFeedbackConstants.CONFIRM
-        )
+        // The heavy click (Android's long-press strength) for every bead,
+        // twice in quick succession for a finished round. Stronger than this
+        // would need the vibrate permission.
+        view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        if (count == BEADS) view.postDelayed({ view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) }, ROUND_BUZZ_GAP_MS)
         if (soundOn) ticker.play()
     }
     val currentPull by rememberUpdatedState(pull)
@@ -183,8 +197,11 @@ fun MaalaScreen(onBack: () -> Unit) {
                                 // Only downward; the maala gives a little before the bead goes.
                                 val progress = (moved / pullLength).coerceIn(0f, 1f)
                                 scope.launch { turn.snapTo(settled + progress * 0.6f) }
-                                if (progress >= 1f) {
+                                if (progress >= 1f && change.uptimeMillis - lastPullAt < MIN_PULL_GAP_MS) {
+                                    counted = true // too soon after the last bead: a glitch, not a pull
+                                } else if (progress >= 1f) {
                                     counted = true
+                                    lastPullAt = change.uptimeMillis
                                     settled += 1f
                                     currentPull()
                                     scope.launch {
@@ -369,7 +386,8 @@ private class BeadTicker(context: Context) {
                 .build()
         )
         .build()
-    private val tick = pool.load(context, R.raw.bead_tick, 1)
+    // The higher tick (owner, 0.1.32); R.raw.bead_tick is the first one, kept to switch back.
+    private val tick = pool.load(context, R.raw.bead_tick_high, 1)
 
     fun play() {
         pool.play(tick, 1f, 1f, 1, 0, 1f)

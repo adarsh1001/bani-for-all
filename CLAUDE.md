@@ -437,11 +437,13 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   bars), screen kept on. The thumb pulls a bead in the strip right of the
   maala: **only downward, one bead per pull** (counts after one bead's
   length, then nothing until the finger lifts; let go early and it slips
-  back). Each bead: a click (`HapticFeedbackConstants.CONFIRM`, no
-  permission, follows the phone's touch-vibration setting) and a tick
-  (`res/raw/bead_tick.wav`, **our own synthesized sound**,
-  `tools/sound/bead_tick.py`; SoundPool, media volume). A finished round
-  (27): a heavier buzz and "Round N complete". The guru bead (sumeru)
+  back). Each bead: a heavy click (`HapticFeedbackConstants.LONG_PRESS`;
+  owner asked for stronger than 0.1.31's `CONFIRM`; no permission, follows
+  the phone's touch-vibration setting; stronger still would need the
+  VIBRATE permission) and a tick (**our own synthesized sounds**,
+  `tools/sound/bead_tick.py`: `bead_tick_high.wav` played, owner asked for
+  higher; `bead_tick.wav`, 0.1.31's, kept to switch back; SoundPool, media
+  volume). A finished round (27): two heavy clicks and "Round N complete". The guru bead (sumeru)
   stays at the top; beads slip behind it. **The count starts from 0 on
   every opening** (owner); only the sound on/off is saved (`maala_sound`).
   Not scaled by the app text size.
