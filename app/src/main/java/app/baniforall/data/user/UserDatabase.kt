@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.Flow
  * Every schema change needs a Room migration (never
  * fallbackToDestructiveMigration: that would delete people's bookmarks).
  * Version 2 added folder colors ([MIGRATION_1_2]); version 3 the Track
- * page's tables ([MIGRATION_2_3]).
+ * page's tables ([MIGRATION_2_3]); version 4 daswand ([MIGRATION_3_4]).
  */
 
 /** How many folder colors there are: violet, indigo, blue, green, yellow, orange, red. */
@@ -107,6 +107,34 @@ data class SehajPaathEntity(
     val title: String,
     val ang: Int,
     @ColumnInfo(name = "line_id") val lineId: String?,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+)
+
+/**
+ * Daswand's setup: one row (id 1) once it's set up. [currency] is an ISO
+ * 4217 code (e.g. "INR"), chosen once and never changed (owner).
+ */
+@Entity(tableName = "daswand")
+data class DaswandEntity(
+    @PrimaryKey val id: Int = 1,
+    val currency: String,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+)
+
+/**
+ * A daswand entry: money set aside (positive [amount]) or given (negative),
+ * in the currency's smallest unit (paise, cents), so sums are exact. [day]
+ * is the date it happened (days since 1970-01-01), chosen by the person.
+ * [isStart] marks the starting amount, the first entry. The balance is
+ * always the sum of the entries: there is no balance to set by hand.
+ */
+@Entity(tableName = "daswand_entries")
+data class DaswandEntryEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val amount: Long,
+    val day: Long,
+    val note: String?,
+    @ColumnInfo(name = "is_start") val isStart: Boolean,
     @ColumnInfo(name = "created_at") val createdAt: Long,
 )
 
@@ -309,6 +337,35 @@ interface UserDao {
 
     @Query("DELETE FROM paath_counters WHERE id = :id")
     suspend fun deletePaathCounter(id: Long)
+
+    // Daswand.
+
+    @Query("SELECT * FROM daswand WHERE id = 1")
+    fun daswand(): Flow<DaswandEntity?>
+
+    /** Newest first: by date, then the order they were entered. */
+    @Query("SELECT * FROM daswand_entries ORDER BY day DESC, id DESC")
+    fun daswandEntries(): Flow<List<DaswandEntryEntity>>
+
+    /** -1 if daswand is already set up. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertDaswand(daswand: DaswandEntity): Long
+
+    @Insert
+    suspend fun insertDaswandEntry(entry: DaswandEntryEntity): Long
+
+    /** Sets up daswand with its currency and starting amount (once; again does nothing). */
+    @Transaction
+    suspend fun setUpDaswand(currency: String, startAmount: Long, day: Long, now: Long) {
+        if (insertDaswand(DaswandEntity(currency = currency, createdAt = now)) == -1L) return
+        insertDaswandEntry(DaswandEntryEntity(amount = startAmount, day = day, note = null, isStart = true, createdAt = now))
+    }
+
+    @Query("UPDATE daswand_entries SET amount = :amount, day = :day, note = :note WHERE id = :id")
+    suspend fun updateDaswandEntry(id: Long, amount: Long, day: Long, note: String?)
+
+    @Query("DELETE FROM daswand_entries WHERE id = :id")
+    suspend fun deleteDaswandEntry(id: Long)
 }
 
 /**
@@ -360,12 +417,28 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
+/** 3 -> 4: daswand (its setup and its entries). New and empty. */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `daswand` (`id` INTEGER NOT NULL, `currency` TEXT NOT NULL, " +
+                "`created_at` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `daswand_entries` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`amount` INTEGER NOT NULL, `day` INTEGER NOT NULL, `note` TEXT, `is_start` INTEGER NOT NULL, " +
+                "`created_at` INTEGER NOT NULL)"
+        )
+    }
+}
+
 @Database(
     entities = [
         FolderEntity::class, BookmarkEntity::class, CounterEntity::class,
         DailyPaathEntity::class, DailyTickEntity::class, SehajPaathEntity::class, PaathCounterEntity::class,
+        DaswandEntity::class, DaswandEntryEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class UserDatabase : RoomDatabase() {
@@ -378,7 +451,7 @@ abstract class UserDatabase : RoomDatabase() {
         fun open(context: Context): UserDatabase =
             instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(context.applicationContext, UserDatabase::class.java, "user.db")
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .build()
                     .also { instance = it }
             }

@@ -368,7 +368,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     fallback (it would wipe people's bookmarks). Version 2 (0.1.19) added
     folder colors (`MIGRATION_1_2`: existing folders colored in creation
     order, the counter continuing after them); version 3 the Track page's
-    tables. One shared `UserDatabase.open` instance. Android backup is allowed,
+    tables; version 4 daswand. One shared `UserDatabase.open` instance. Android backup is allowed,
     so it's backed up with the phone.
 
 - **App icon** (owner's pick "K", 0.1.26; mockups "App icon: 5 new ideas"
@@ -389,7 +389,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   "Track page: daily grid, wheels, counters" on the keypad canvas, after the
   owner's habit-tracker screenshot). One page, three sections, **all empty
   by default** (dashed hint cards that also add), then a Daswand card that
-  opens its own page ("Coming soon" for now; full transactions later).
+  opens its own page (see "Daswand"; the card shows the live balance once
+  it's set up).
   **Everything is by hand; nothing in the readers changes or reads it**
   (owner: no one does sehaj paath on the phone). **No history, no dates**:
   the only thing kept over time is 7 days of ticks.
@@ -408,6 +409,24 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   - Counters: own title, - and + (never below 0). No goal, no dates.
   - Long-press (or tap a title) for Edit/Rename and Delete (with a confirm
     dialog). Stored in user.db (version 3, `MIGRATION_2_3`: new tables only).
+
+- **Daswand** (`ui/track/DaswandScreen.kt`, `DaswandSheets.kt`,
+  `data/Money.kt`; owner's spec, mockups "Daswand page" on the keypad
+  canvas). The big number is what's set aside and ready to give; **only
+  entries change it** (Add: set aside; Give: given), each with an amount,
+  a date (today by default, any past date, never future) and an optional
+  note. **No manual balance** (owner): mistakes are fixed by editing or
+  deleting the entry. First time: pick the currency (default: the phone
+  region's; every currency in use today; **set once, never changed, no
+  conversion**, owner; **no "Start over"**, owner: clearing the app's data
+  does that) and a starting amount (the first entry, `is_start`, may be
+  0). The balance can go below zero ("Given ahead"). The page shows the
+  latest 10 entries, then "See all history" (only when there are more);
+  both grouped by month with the month's totals. "This year" excludes the
+  starting amount. Amounts are stored as whole minor units (paise, cents);
+  formatting and the decimal mark follow the phone (ICU), decimals follow
+  the currency. Dates are epoch days; the date picker works in UTC days so
+  dates never shift with the time zone. user.db version 4 (`MIGRATION_3_4`).
 
 ## Gotchas
 
@@ -492,5 +511,4 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
    OS lists sources (e.g. Sahib Singh, Bhai Vir Singh, Manmohan Singh) without
    clearing them, and v1 deliberately ships none.
 3. ~~Bookmarks in folders~~: done (see "Bookmarks" above).
-4. ~~Track page~~: done (see "Track" above). Next: the **Daswand** page
-   (its own page, with transactions and a balance), still "Coming soon".
+4. ~~Track page~~ and ~~Daswand~~: done (see "Track" and "Daswand" above).

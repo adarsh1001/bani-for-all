@@ -85,6 +85,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.baniforall.data.GurbaniRepository
+import app.baniforall.data.Money
 import app.baniforall.data.TrackRepository
 import app.baniforall.data.TrackRepository.Companion.DAYS_KEPT
 import app.baniforall.data.TrackRepository.Companion.SGGS_ANGS
@@ -153,6 +154,8 @@ data class TrackState(
     val ticks: Set<Pair<Long, Long>>,
     val sehaj: List<SehajRow>,
     val counters: List<PaathCounterEntity>,
+    /** "₹12,000 ready to give", or null before daswand is set up. */
+    val daswand: String?,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -178,10 +181,18 @@ class TrackViewModel(private val track: TrackRepository, gurbani: GurbaniReposit
         list.map { SehajRow(it, it.lineId?.let { id -> lines[id]?.gurmukhi }) }
     }
 
+    private val daswand = combine(track.daswand, track.daswandEntries) { daswand, entries ->
+        daswand?.let {
+            val money = Money(it.currency)
+            val balance = entries.sumOf { e -> e.amount }
+            money.format(balance) + if (balance < 0) " given ahead" else " ready to give"
+        }
+    }
+
     /** Null while loading. */
     val state: StateFlow<TrackState?> =
-        combine(track.dailyPaaths, ticks, sehaj, track.counters) { daily, (day, tickSet), sehaj, counters ->
-            TrackState(day, daily, tickSet, sehaj, counters)
+        combine(track.dailyPaaths, ticks, sehaj, track.counters, daswand) { daily, (day, tickSet), sehaj, counters, daswand ->
+            TrackState(day, daily, tickSet, sehaj, counters, daswand)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun setTick(paathId: Long, day: Long, done: Boolean) {
@@ -305,7 +316,7 @@ fun TrackScreen(onOpenDaswand: () -> Unit, onBack: () -> Unit) {
         }
 
         Spacer(Modifier.height(12.dp))
-        DaswandCard(onOpenDaswand)
+        DaswandCard(s.daswand, onOpenDaswand)
 
         if (s.daily.isNotEmpty() || s.sehaj.isNotEmpty() || s.counters.isNotEmpty()) {
             Text(
@@ -740,7 +751,7 @@ private fun CounterRow(counter: PaathCounterEntity, shape: SquircleShape, onChan
 
 /** Opens the Daswand page (its own page, owner). */
 @Composable
-private fun DaswandCard(onOpen: () -> Unit) {
+private fun DaswandCard(summary: String?, onOpen: () -> Unit) {
     val accent = MaterialTheme.colorScheme.tertiary
     Row(
         Modifier
@@ -758,7 +769,7 @@ private fun DaswandCard(onOpen: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text("Daswand", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Track what’s due and what you’ve given",
+                summary ?: "Track what’s due and what you’ve given",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

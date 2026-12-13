@@ -15,14 +15,13 @@ import app.baniforall.ui.search.SearchScreen
 import app.baniforall.ui.settings.AboutScreen
 import app.baniforall.ui.settings.AppearanceScreen
 import app.baniforall.ui.settings.SettingsScreen
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountBalanceWallet
-import app.baniforall.ui.home.ComingSoonScreen
 import app.baniforall.ui.home.HomeActions
 import app.baniforall.ui.home.OtherBanisScreen
 import app.baniforall.ui.home.NitnemScreen
 import app.baniforall.ui.bookmarks.BookmarksScreen
 import app.baniforall.ui.bookmarks.FolderScreen
+import app.baniforall.ui.track.DaswandHistoryScreen
+import app.baniforall.ui.track.DaswandScreen
 import app.baniforall.ui.track.TrackScreen
 
 /**
@@ -117,12 +116,15 @@ fun BaniNavHost(darkTheme: Boolean, appTextScale: Float) {
             }
             entry<DaswandRoute> {
                 AppTextScale(appTextScale) {
-                    ComingSoonScreen(
-                        "Daswand",
-                        Icons.Outlined.AccountBalanceWallet,
-                        "Keep track of your daswand: what\u2019s due and what you\u2019ve given.",
+                    DaswandScreen(
+                        onOpenHistory = { backStack.add(DaswandHistoryRoute) },
                         onBack = { backStack.removeLastOrNull() },
                     )
+                }
+            }
+            entry<DaswandHistoryRoute> {
+                AppTextScale(appTextScale) {
+                    DaswandHistoryScreen(onBack = { backStack.removeLastOrNull() })
                 }
             }
             entry<SettingsRoute> {

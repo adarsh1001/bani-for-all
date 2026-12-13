@@ -2,6 +2,8 @@ package app.baniforall.data
 
 import android.content.Context
 import app.baniforall.data.user.DailyPaathEntity
+import app.baniforall.data.user.DaswandEntity
+import app.baniforall.data.user.DaswandEntryEntity
 import app.baniforall.data.user.DailyTickEntity
 import app.baniforall.data.user.FOLDER_COLOR_COUNT
 import app.baniforall.data.user.NEXT_DAILY_COLOR
@@ -67,6 +69,27 @@ class TrackRepository(context: Context) {
 
     suspend fun deleteCounter(id: Long) = dao.deletePaathCounter(id)
 
+    // Daswand: its own page. The balance is the sum of the entries, never set by hand.
+
+    /** Null until daswand is set up. */
+    val daswand: Flow<DaswandEntity?> get() = dao.daswand()
+
+    /** Newest first. */
+    val daswandEntries: Flow<List<DaswandEntryEntity>> get() = dao.daswandEntries()
+
+    /** [startAmount] in the currency's smallest unit; it becomes the first entry, dated [day]. */
+    suspend fun setUpDaswand(currency: String, startAmount: Long, day: Long) =
+        dao.setUpDaswand(currency, startAmount, day, System.currentTimeMillis())
+
+    /** [amount]: positive when set aside, negative when given. */
+    suspend fun addDaswandEntry(amount: Long, day: Long, note: String?) =
+        dao.insertDaswandEntry(DaswandEntryEntity(amount = amount, day = day, note = cleanNote(note), isStart = false, createdAt = System.currentTimeMillis()))
+
+    suspend fun updateDaswandEntry(id: Long, amount: Long, day: Long, note: String?) =
+        dao.updateDaswandEntry(id, amount, day, cleanNote(note))
+
+    suspend fun deleteDaswandEntry(id: Long) = dao.deleteDaswandEntry(id)
+
     companion object {
         /** Days of ticks kept and shown: today and the 6 before. */
         const val DAYS_KEPT = 7
@@ -81,5 +104,11 @@ class TrackRepository(context: Context) {
         fun today(): Long = LocalDate.now().toEpochDay()
 
         fun cleanTitle(title: String): String = BookmarksRepository.cleanName(title)
+
+        const val MAX_NOTE_LENGTH = 60
+
+        /** One line, single spaces; null when empty. */
+        fun cleanNote(note: String?): String? =
+            note?.replace(Regex("\\s+"), " ")?.trim()?.take(MAX_NOTE_LENGTH)?.ifEmpty { null }
     }
 }
