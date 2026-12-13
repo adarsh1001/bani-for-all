@@ -109,7 +109,7 @@ fun BaniNavHost(darkTheme: Boolean, appTextScale: Float) {
             entry<ProgressRoute> {
                 AppTextScale(appTextScale) {
                     ComingSoonScreen(
-                        "Progress",
+                        "Track",
                         Icons.Outlined.Insights,
                         "Keep track of the paaths you\u2019ve done, and of your daswand.",
                         onBack = { backStack.removeLastOrNull() },

@@ -98,8 +98,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   plain surfaces to Material You container colors on the tiles.
   - Four tiles, two per row: **Nitnem** ("8 daily banis"), **More banis**
     ("22 banis"; named "Other banis" until 0.1.18, and code names still
-    say "Other"), **Bookmarks** ("Saved shabads"), **Progress** ("Paath and
-    daswand"; no "Coming soon" on the tiles, owner). Each is
+    say "Other"), **Bookmarks** ("Saved shabads"), **Track** ("Paath/Daswand";
+    was "Progress" / "Paath and daswand" until 0.1.19; code names still say
+    Progress; no "Coming soon" on the tiles, owner). Each is
     `surfaceContainerHigh` (as the recent-search rows), with a 44dp circle
     of `primary` at 16% holding a `primary` icon (the title's color), the
     name (titleMedium) and a short line (bodySmall, onSurfaceVariant), left
@@ -282,10 +283,18 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   **default** size 36: results 0.65× with source · Ang underneath; Recent
   0.5×, line only (`RESULT_SIZE`, `RECENT_SIZE` in `SearchScreen.kt`).
   Search never follows the reader settings (owner: reader settings apply to
-  the reader only); it uses the defaults (`SEARCH_TEXT`). Recent rows have 8dp
+  the reader only); it uses the defaults (`SEARCH_TEXT`). Recent rows have 12dp
   above and below the text (`RECENT_ROW_PADDING`); result rows keep 4dp.
+- Search bar (owner's design B, mockup "Search: a rounder search bar" on
+  the keypad canvas, 0.1.20): one `surfaceContainerHigh` pill at the top
+  with back, the box, Clear and a small ਗੁਰਮੁਖੀ / ABC switch; no title bar,
+  no separate mode row; scripture filter pills fully round. Always one
+  line: it grows taller with text size, never to 2 lines. The empty box's
+  hint cycles every 2 s (owner's copy): "First letters" -> "E.g. ncr" ->
+  "Or Ang, e.g. 12" (Gurmukhi mode: ਨਛਰ, ੧੨), shrinking to fit (min 12sp)
+  before it ellipsizes (`CyclingHint`).
 - English search example is `ncr` (ਨਹੀ ਛੋਡਉ ਰੇ ਬਾਬਾ; shows c = ਛ), in the
-  search placeholder, the home page's new-user tip and `README.md`; keep them
+  search hint (Gurmukhi mode: ਨਛਰ), the home page's new-user tip and `README.md`; keep them
   in sync. Not `snkp`: Sat Naam
   Karta Purakh is everywhere, so its results all look the same.
 

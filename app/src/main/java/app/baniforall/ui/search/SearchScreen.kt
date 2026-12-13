@@ -1,5 +1,31 @@
 package app.baniforall.ui.search
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import app.baniforall.ui.theme.GurmukhiFont
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -43,13 +69,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -69,7 +90,6 @@ import app.baniforall.ui.components.GurbaniLine
 import app.baniforall.ui.components.repository
 import app.baniforall.data.ReaderSettings
 import app.baniforall.ui.theme.GurmukhiSmallStyle
-import androidx.compose.material3.TopAppBarDefaults
 import app.baniforall.ui.components.WithoutAppTextScale
 import app.baniforall.ui.components.appTextGrowth
 import app.baniforall.ui.components.TopBarInsets
@@ -110,23 +130,28 @@ fun SearchScreen(
         }
     }
 
+    // Owner's design B (keypad canvas, "Search: a rounder search bar"): the back
+    // arrow, the search box and the ਗੁਰਮੁਖੀ / ABC switch share one pill at the
+    // top, in place of a title bar.
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Search") },
-                // Taller when the app text size makes the title taller.
-                expandedHeight = TopAppBarDefaults.TopAppBarExpandedHeight + appTextGrowth(MaterialTheme.typography.titleLarge),
-                windowInsets = TopBarInsets,
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
+            SearchBar(
+                mode = mode,
+                query = query,
+                showKeyboard = showKeyboard,
+                onBack = onBack,
+                onTap = { showKeyboard = true },
+                onChange = vm::setQuery,
+                onClear = { vm.clear(); showKeyboard = true },
+                onMode = { m ->
+                    if (m != mode) showKeyboard = true
+                    vm.setMode(m)
                 },
             )
         },
     ) { innerPadding ->
         // Until the last-used mode has been read (a few milliseconds), show only
-        // the top bar, rather than one input that then flips to the other.
+        // the back arrow, rather than one input that then flips to the other.
         val currentMode = mode ?: return@Scaffold
         Column(
             Modifier
@@ -134,23 +159,6 @@ fun SearchScreen(
                 .padding(top = innerPadding.calculateTopPadding())
                 .imePadding(), // leave room for the system keyboard
         ) {
-            ModeSelector(currentMode) { m ->
-                if (m != currentMode) showKeyboard = true
-                vm.setMode(m)
-            }
-
-            val showKeyboardNow = { showKeyboard = true }
-            val clear = { vm.clear(); showKeyboard = true }
-            when (currentMode) {
-                InputMode.Gurmukhi -> GurmukhiQueryField(query, onTap = showKeyboardNow, onClear = clear)
-                InputMode.Latin -> LatinQueryField(
-                    query,
-                    showKeyboard = showKeyboard,
-                    onTap = showKeyboardNow,
-                    onChange = vm::setQuery,
-                    onClear = clear,
-                )
-            }
             // Filters letter results only: Recent always shows everything, and an
             // Ang search (digits) always shows both scriptures, so it's hidden then.
             if (!hasDigits(query)) SourceFilter(sources, sourceFilter, vm::setSourceFilter)
@@ -191,16 +199,57 @@ fun SearchScreen(
     }
 }
 
+/**
+ * The search pill: back, the search box, Clear (once something's typed) and
+ * the input switch. One line at every text size: it grows taller with the
+ * text, never to two lines, and the hint shrinks to fit (see [CyclingHint]).
+ */
 @Composable
-private fun ModeSelector(mode: InputMode, onSelect: (InputMode) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-        InputMode.entries.forEachIndexed { index, m ->
-            SegmentedButton(
-                selected = mode == m,
-                onClick = { onSelect(m) },
-                shape = SegmentedButtonDefaults.itemShape(index, InputMode.entries.size),
+private fun SearchBar(
+    mode: InputMode?,
+    query: String,
+    showKeyboard: Boolean,
+    onBack: () -> Unit,
+    onTap: () -> Unit,
+    onChange: (String) -> Unit,
+    onClear: () -> Unit,
+    onMode: (InputMode) -> Unit,
+) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(TopBarInsets)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp + appTextGrowth(MaterialTheme.typography.bodyLarge))
+                    .padding(start = 4.dp, end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(if (m == InputMode.Gurmukhi) "ਗੁਰਮੁਖੀ" else "English")
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                }
+                Box(Modifier.weight(1f).padding(start = 4.dp)) {
+                    when (mode) {
+                        InputMode.Gurmukhi -> QueryField(
+                            query,
+                            InputMode.Gurmukhi,
+                            readOnly = true, // typed on the keypad; keeps the system keyboard away
+                            showKeyboard = false,
+                            onTap = onTap,
+                            onChange = {},
+                        )
+                        InputMode.Latin -> QueryField(query, InputMode.Latin, readOnly = false, showKeyboard, onTap, onChange)
+                        null -> {}
+                    }
+                }
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = onClear) { Icon(Icons.Default.Clear, contentDescription = "Clear") }
+                }
+                if (mode != null) ModeSwitch(mode, onMode)
             }
         }
     }
@@ -217,57 +266,131 @@ private fun rememberTapSource(onTap: () -> Unit): MutableInteractionSource {
     return source
 }
 
-/** Shows the letters typed on the keypad. Read-only, so the system keyboard stays hidden. */
+/**
+ * The search box itself: Gurmukhi (read-only, typed on our keypad) or English
+ * (the system keyboard, opened with the screen and again when the field is
+ * tapped or cleared after a scroll closed it).
+ */
 @Composable
-private fun GurmukhiQueryField(query: String, onTap: () -> Unit, onClear: () -> Unit) {
-    OutlinedTextField(
-        value = query,
-        onValueChange = {},
-        readOnly = true,
-        interactionSource = rememberTapSource(onTap), // a tap brings the keypad back
-        textStyle = GurmukhiSmallStyle,
-        placeholder = { Text("First letter of each word, or Ang") },
-        trailingIcon = { ClearButton(query, onClear) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
-    )
-}
-
-@Composable
-private fun LatinQueryField(
+private fun QueryField(
     query: String,
+    mode: InputMode,
+    readOnly: Boolean,
     showKeyboard: Boolean,
     onTap: () -> Unit,
     onChange: (String) -> Unit,
-    onClear: () -> Unit,
 ) {
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
-    // Opens the keyboard when the screen opens, and again when the field is
-    // tapped or cleared after a scroll closed it.
-    LaunchedEffect(showKeyboard) {
-        if (showKeyboard) {
-            focus.requestFocus()
-            keyboard?.show()
+    if (!readOnly) {
+        LaunchedEffect(showKeyboard) {
+            if (showKeyboard) {
+                focus.requestFocus()
+                keyboard?.show()
+            }
         }
     }
-    OutlinedTextField(
+    val textStyle = if (mode == InputMode.Gurmukhi) GurmukhiSmallStyle else MaterialTheme.typography.bodyLarge
+    BasicTextField(
         value = query,
         onValueChange = onChange,
-        interactionSource = rememberTapSource(onTap),
-        placeholder = { Text("First letters, e.g. ncr, or Ang") },
-        trailingIcon = { ClearButton(query, onClear) },
+        readOnly = readOnly,
         singleLine = true,
+        textStyle = textStyle.copy(color = MaterialTheme.colorScheme.onSurface),
+        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+        interactionSource = rememberTapSource(onTap), // a tap brings the keyboard back
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,
             autoCorrectEnabled = false,
             imeAction = ImeAction.Search,
         ),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)
-            .focusRequester(focus),
+        modifier = Modifier.fillMaxWidth().focusRequester(focus),
+        decorationBox = { field ->
+            Box(contentAlignment = Alignment.CenterStart) {
+                if (query.isEmpty()) CyclingHint(mode)
+                field()
+            }
+        },
     )
+}
+
+/**
+ * The empty box's hint, cycling every 2 s (owner's copy): what to type, an
+ * example, and Ang search. Always one line: it shrinks to fit, down to
+ * [HINT_MIN_SIZE], and only then ends in "…". Gurmukhi mode shows its
+ * examples in Gurmukhi, as typed on the keypad. The English example `ncr` is
+ * the same as the home page's tip and README.md.
+ */
+@Composable
+private fun CyclingHint(mode: InputMode) {
+    val hints = when (mode) {
+        InputMode.Latin -> listOf("First letters", "E.g. ncr", "Or Ang, e.g. 12")
+        InputMode.Gurmukhi -> listOf("First letters", "E.g. ਨਛਰ", "Or Ang, e.g. ੧੨")
+    }
+    var index by remember(mode) { mutableIntStateOf(0) }
+    LaunchedEffect(mode) {
+        while (true) {
+            delay(HINT_INTERVAL_MS)
+            index = (index + 1) % hints.size
+        }
+    }
+    val style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+    AnimatedContent(
+        targetState = index,
+        transitionSpec = {
+            (fadeIn(tween(250)) + slideInVertically(tween(250)) { it / 3 }) togetherWith
+                (fadeOut(tween(200)) + slideOutVertically(tween(200)) { -it / 3 })
+        },
+        label = "search hint",
+    ) { i ->
+        BasicText(
+            hints[i],
+            style = style,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            autoSize = TextAutoSize.StepBased(minFontSize = HINT_MIN_SIZE, maxFontSize = style.fontSize),
+        )
+    }
+}
+
+private const val HINT_INTERVAL_MS = 2_000L
+private val HINT_MIN_SIZE = 12.sp
+
+/** ਗੁਰਮੁਖੀ / ABC, a small two-way switch at the end of the search pill. */
+@Composable
+private fun ModeSwitch(mode: InputMode, onSelect: (InputMode) -> Unit) {
+    Row(
+        Modifier
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+            .padding(4.dp)
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        InputMode.entries.forEach { m ->
+            val selected = mode == m
+            Box(
+                Modifier
+                    .heightIn(min = 32.dp)
+                    .clip(CircleShape)
+                    .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+                    .selectable(selected = selected, onClick = { onSelect(m) }, role = Role.RadioButton)
+                    .padding(horizontal = 12.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    if (m == InputMode.Gurmukhi) "ਗੁਰਮੁਖੀ" else "ABC",
+                    style = if (m == InputMode.Gurmukhi) {
+                        MaterialTheme.typography.labelLarge.copy(fontFamily = GurmukhiFont)
+                    } else {
+                        MaterialTheme.typography.labelLarge
+                    },
+                    color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
 }
 
 /** A row of pills, "All" then each scripture, that limits results to one scripture. */
@@ -279,22 +402,16 @@ private fun SourceFilter(sources: List<SourceEntity>, selected: String?, onSelec
         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
     ) {
         item(key = "all") {
-            FilterChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text("All") })
+            FilterChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text("All") }, shape = CircleShape)
         }
         items(sources, key = { it.id }) { src ->
             FilterChip(
                 selected = selected == src.id,
                 onClick = { onSelect(src.id) },
                 label = { Text(src.nameLatn) },
+                shape = CircleShape,
             )
         }
-    }
-}
-
-@Composable
-private fun ClearButton(query: String, onClear: () -> Unit) {
-    if (query.isNotEmpty()) {
-        IconButton(onClick = onClear) { Icon(Icons.Default.Clear, contentDescription = "Clear") }
     }
 }
 
@@ -436,8 +553,8 @@ private val SEARCH_TEXT = ReaderSettings()
 private const val RESULT_SIZE = 0.65f
 private const val RECENT_SIZE = 0.5f
 
-// Space above and below the text in each Recent row (the owner found 4dp cramped).
-private val RECENT_ROW_PADDING = 8.dp
+// Space above and below the text in each Recent row (owner: 4dp, then 8dp, looked cramped).
+private val RECENT_ROW_PADDING = 12.dp
 
 /**
  * One search result: the matched line, left-aligned, then (if [showSource]) its

@@ -241,7 +241,7 @@ private fun HomeTiles(nitnemCount: Int, otherBaniCount: Int, bookmarkCount: Int,
             Icons.Outlined.BookmarkBorder,
             actions.openBookmarks,
         ),
-        Tile("Progress", "Paath and daswand", Icons.Outlined.Insights, actions.openProgress),
+        Tile("Track", "Paath/Daswand", Icons.Outlined.Insights, actions.openProgress),
     )
     val labelStyle = MaterialTheme.typography.titleMedium
     val descriptionStyle = MaterialTheme.typography.bodySmall
