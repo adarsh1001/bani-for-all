@@ -560,8 +560,21 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   is **towards the end of the slide**, as the page closes the last gap
   (owner), not at the start: waiting 40 ms before the slide (0.1.35, so the
   page could build off-screen) didn't help and was reverted in 0.1.36.
-  Next: measure with the phone over adb (`dumpsys gfxinfo app.baniforall
-  framestats`).
+  Two suspects, both consistent with back being smooth:
+  1. The emphasized curve's long, slow tail: Compose's slide moves in
+     whole pixels, so the last ~third of the slide steps 6, 4, 3, 3, 2, 2,
+     1 px a frame at 120 Hz, unevenly rounded. On back, that tail happens
+     off the right edge, unseen. Fixes: a sub-pixel slide (our own
+     graphicsLayer translationX from the nav transition) or a curve with a
+     shorter tail.
+  2. Work on the final frame: when the slide ends the page underneath
+     (home) is taken down; if that runs past a frame, the page lands late.
+     Fix: get that work off the last frame.
+  **Next step: measure, don't guess** (owner agreed): phone over USB or
+  wireless debugging, open Settings a few times, read
+  `adb shell dumpsys gfxinfo app.baniforall framestats` to see which
+  frames run late, and when. A Baseline Profile (Macrobenchmark) would
+  also precompile these screens.
 
 ## Parked ideas
 
