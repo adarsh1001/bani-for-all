@@ -57,6 +57,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import app.baniforall.ui.navigation.pageSettled
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -141,6 +142,7 @@ fun SearchScreen(
                 mode = mode,
                 query = query,
                 showKeyboard = showKeyboard,
+                pageSettled = pageSettled(),
                 onBack = onBack,
                 onTap = { showKeyboard = true },
                 onChange = vm::setQuery,
@@ -212,6 +214,7 @@ private fun SearchBar(
     mode: InputMode?,
     query: String,
     showKeyboard: Boolean,
+    pageSettled: Boolean,
     onBack: () -> Unit,
     onTap: () -> Unit,
     onChange: (String) -> Unit,
@@ -242,10 +245,11 @@ private fun SearchBar(
                             InputMode.Gurmukhi,
                             readOnly = true, // typed on the keypad; keeps the system keyboard away
                             showKeyboard = false,
+                            pageSettled = pageSettled,
                             onTap = onTap,
                             onChange = {},
                         )
-                        InputMode.Latin -> QueryField(query, InputMode.Latin, readOnly = false, showKeyboard, onTap, onChange)
+                        InputMode.Latin -> QueryField(query, InputMode.Latin, readOnly = false, showKeyboard, pageSettled, onTap, onChange)
                         null -> {}
                     }
                 }
@@ -280,14 +284,17 @@ private fun QueryField(
     mode: InputMode,
     readOnly: Boolean,
     showKeyboard: Boolean,
+    pageSettled: Boolean,
     onTap: () -> Unit,
     onChange: (String) -> Unit,
 ) {
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     if (!readOnly) {
-        LaunchedEffect(showKeyboard) {
-            if (showKeyboard) {
+        // Only once the page has stopped sliding (opening, or coming back
+        // from a shabad): see pageSettled.
+        LaunchedEffect(showKeyboard, pageSettled) {
+            if (showKeyboard && pageSettled) {
                 focus.requestFocus()
                 keyboard?.show()
             }

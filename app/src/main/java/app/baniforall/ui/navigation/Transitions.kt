@@ -114,6 +114,19 @@ fun NavSlide(motion: NavMotion, content: @Composable () -> Unit) {
     }
 }
 
+/**
+ * Whether this page is at rest: false while it slides in, out or back into
+ * view. Search waits for it before raising the system keyboard: rising
+ * during the slide, the keyboard resized the page on every frame of it,
+ * which made opening search in English jittery (Gurmukhi's keypad is part
+ * of the page and slides in with it).
+ */
+@Composable
+fun pageSettled(): Boolean {
+    val transition = LocalNavAnimatedContentScope.current.transition
+    return transition.currentState == EnterExitState.Visible && transition.targetState == EnterExitState.Visible
+}
+
 /** Wraps every page in [NavSlide]. */
 fun <T : Any> navSlideDecorator(motion: NavMotion): NavEntryDecorator<T> =
     NavEntryDecorator(decorate = { entry -> NavSlide(motion) { entry.Content() } })

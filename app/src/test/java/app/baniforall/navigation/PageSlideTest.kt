@@ -17,6 +17,7 @@ import app.baniforall.ui.navigation.NavMotionKind
 import app.baniforall.ui.navigation.backTransition
 import app.baniforall.ui.navigation.forwardTransition
 import app.baniforall.ui.navigation.navSlideDecorator
+import app.baniforall.ui.navigation.pageSettled
 import app.baniforall.ui.navigation.predictiveBackTransition
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -41,6 +42,9 @@ class PageSlideTest {
 
     private val backStack = mutableStateListOf("home")
 
+    /** Each page's latest [pageSettled]. */
+    private val settled = mutableMapOf<String, Boolean>()
+
     private fun setUp() {
         compose.setContent {
             val motion = remember { NavMotion() }
@@ -51,7 +55,12 @@ class PageSlideTest {
                 transitionSpec = { motion.kind = NavMotionKind.Forward; forwardTransition(true) },
                 popTransitionSpec = { motion.kind = NavMotionKind.Back; backTransition(true) },
                 predictivePopTransitionSpec = { motion.kind = NavMotionKind.PredictiveBack; predictiveBackTransition(true) },
-                entryProvider = { key -> NavEntry(key) { Box(Modifier.fillMaxSize().testTag(key)) } },
+                entryProvider = { key ->
+                    NavEntry(key) {
+                        settled[key] = pageSettled()
+                        Box(Modifier.fillMaxSize().testTag(key))
+                    }
+                },
             )
         }
         compose.waitForIdle()
@@ -120,5 +129,22 @@ class PageSlideTest {
         assertEquals(0f, home.last(), 0.01f)
         val moving = home.filter { it < -0.5f }
         assertTrue("whole pixels only: $moving", moving.count { !isWholePixel(it) } >= moving.size / 2)
+    }
+
+    @Test
+    fun `a page is settled only once it has stopped sliding`() {
+        setUp()
+        compose.mainClock.autoAdvance = false
+        compose.runOnIdle { backStack.add("page") }
+        val during = mutableListOf<Boolean?>()
+        repeat(10) {
+            compose.mainClock.advanceTimeByFrame()
+            during += settled["page"]
+        }
+        // Search raises the system keyboard on this: never while sliding in.
+        assertTrue("settled while sliding: $during", during.none { it == true })
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(true, settled["page"])
     }
 }

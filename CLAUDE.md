@@ -340,7 +340,10 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   banis stay one page.
 - Search keyboard: hides on any user scroll of the list (or the keypad's hide
   key) and stays hidden (saved across a trip to a shabad) until the field is
-  tapped, the mode is switched or the query cleared.
+  tapped, the mode is switched or the query cleared. The system keyboard
+  (English) rises only once the page has stopped sliding (`pageSettled()`
+  in `Transitions.kt`): rising during the slide it resized the page every
+  frame, and opening search in English looked jittery (owner, 0.1.39).
 - Gurmukhi keypad (owner picked "design A" of 3): two vargs side by side per
   row (4 letter rows), a quieter Gurmukhi digit row on top, and hide + delete
   keys beside ਯਰਲਵੜ. Rounded-square keys, panel with rounded top corners.
