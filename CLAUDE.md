@@ -312,10 +312,15 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   aren't found it falls back to one page. It opens at the ashtpadi last
   opened (`sukhmani_ashtpadi` setting, page number only, never the scroll),
   from its top, with a "Continuing from ashtpadi N" snackbar offering "Start
-  from 1". Top bar: the Gurmukhi name over "Sukhmani Sahib · Ashtpadi N"
-  (owner; no "of 24", which wrapped beside the buttons), a 3dp progress line with a 12dp gap
-  before the first line (`PROGRESS_GAP`; it replaces the other readers' 4dp
-  `TITLE_GAP` below the top bar, owner kept Sukhmani out of that, 0.1.25), and a Go to button (grid of 24, 6 per row) before Aa. Previous/Next
+  from 1". Top bar: the Gurmukhi name over "Sukhmani Sahib" and, beside
+  it, **"Ashtpadi N ▾" as a small filled pill that is the Go to button**
+  (grid of 24, 6 per row; `AshtpadiButton`; owner's design A, "Sukhmani
+  Sahib: the ashtpadi as the Go to button" on the keypad canvas, 0.1.35).
+  It replaced a separate Go to icon: with Play and Aa, three icons pushed
+  "Ashtpadi N" onto a second line. No "of 24" (owner: everyone knows).
+  Then a 3dp progress line with a 12dp gap before the first line
+  (`PROGRESS_GAP`; it replaces the other readers' 4dp `TITLE_GAP` below the
+  top bar, owner kept Sukhmani out of that, 0.1.25). Previous/Next
   after the last line, like Ang pages. Owner's rule: it resets to 1 **only**
   when the last line of ashtpadi 24 has been fully on screen
   (`onReachedEnd`), never just for opening or passing through 24; finishing

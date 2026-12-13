@@ -2,9 +2,12 @@ package app.baniforall.reader
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import app.baniforall.data.db.SearchHit
+import app.baniforall.ui.reader.AshtpadiButton
 import app.baniforall.ui.reader.PageTurnButtons
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -12,7 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** Previous / Next after an Ang page or a Sukhmani Sahib ashtpadi, and where a line is from. */
+/** Previous / Next after an Ang page or a Sukhmani Sahib ashtpadi, its ashtpadi button, and where a line is from. */
 @RunWith(RobolectricTestRunner::class)
 class PageTurnButtonsTest {
     @get:Rule
@@ -42,6 +45,15 @@ class PageTurnButtonsTest {
         compose.onNodeWithText("Ashtpadi 23").assertExists()
         compose.onNodeWithText("Start from 1").performClick()
         assertEquals(true, started)
+    }
+
+    @Test
+    fun `Sukhmani Sahib's ashtpadi is a button that opens Go to`() {
+        var opened = 0
+        compose.setContent { MaterialTheme { AshtpadiButton(9) { opened++ } } }
+        compose.onNodeWithText("Ashtpadi 9").assertExists()
+        compose.onNodeWithContentDescription("Ashtpadi 9. Go to another ashtpadi").assertHasClickAction().performClick()
+        assertEquals(1, opened)
     }
 
     @Test

@@ -1,5 +1,7 @@
 package app.baniforall.ui.reader
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Arrangement
@@ -13,11 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.FormatListNumbered
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarDuration
@@ -134,11 +135,7 @@ fun SukhmaniScreen(onBack: () -> Unit) {
     val pageState = remember(loaded, page) {
         val from = starts[page - 1]
         val to = if (page < count) starts[page] else all.size
-        ReaderState.Loaded(
-            // "Sukhmani Sahib · Ashtpadi 9": no "of 24", which made it wrap
-            // beside the Go to and Aa buttons.
-            loaded.content.copy(lines = all.subList(from, to), titleLatn = "$name · Ashtpadi $page")
-        )
+        ReaderState.Loaded(loaded.content.copy(lines = all.subList(from, to), titleLatn = name))
     }
 
     // "Continuing from ashtpadi 9", once per opening, with a way back to the start.
@@ -177,11 +174,11 @@ fun SukhmaniScreen(onBack: () -> Unit) {
                     nextArrow = page < count,
                 )
             },
-            actions = {
-                IconButton(onClick = { showJump = true }) {
-                    Icon(Icons.Default.FormatListNumbered, contentDescription = "Go to ashtpadi")
-                }
-            },
+            // "Sukhmani Sahib  [Ashtpadi 9 ▾]" (design A, "Sukhmani Sahib: the
+            // ashtpadi as the Go to button" on the keypad canvas): the ashtpadi
+            // is the Go to button. A separate Go to icon, with Play and Aa,
+            // pushed "Ashtpadi 9" onto a second line. No "of 24": everyone knows.
+            titleAction = { AshtpadiButton(page) { showJump = true } },
             progress = page / count.toFloat(),
             snackbarHostState = snackbar,
             // Stops at the end of the ashtpadi: never turns the page by itself.
@@ -249,6 +246,26 @@ private fun AshtpadiJumpSheet(
 }
 
 private const val COLUMNS = 6
+
+/** "Ashtpadi 9 ▾" in a small filled pill beside the title: opens Go to. */
+@Composable
+internal fun AshtpadiButton(page: Int, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = Modifier.semantics { contentDescription = "Ashtpadi $page. Go to another ashtpadi" },
+    ) {
+        Row(
+            Modifier.heightIn(min = 26.dp).padding(start = 10.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Ashtpadi $page", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.size(18.dp))
+        }
+    }
+}
 
 @Composable
 private fun AshtpadiTile(n: Int, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {

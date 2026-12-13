@@ -250,6 +250,8 @@ internal fun PageTurnButtons(
  * @param onReachedEnd called once the last line has been fully on screen.
  * @param autoScroll banis only: a Play button left of Aa that scrolls the page
  *   by itself, and a Scroll speed setting in the Aa sheet (see AutoScroll.kt).
+ * @param titleAction a button beside a bani's English title (Sukhmani Sahib's
+ *   ashtpadi, which opens Go to).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -263,6 +265,7 @@ internal fun ReaderContentScreen(
     snackbarHostState: SnackbarHostState? = null,
     onReachedEnd: (() -> Unit)? = null,
     autoScroll: Boolean = false,
+    titleAction: (@Composable () -> Unit)? = null,
 ) {
     // Not saved across launches: every opening starts still.
     var playing by rememberSaveable { mutableStateOf(false) }
@@ -306,8 +309,11 @@ internal fun ReaderContentScreen(
                         // A bani: Gurmukhi name, English name underneath.
                         content?.titleGuru != null -> Column {
                             Text(content.titleGuru, style = GurmukhiSmallStyle)
-                            content.titleLatn?.let {
-                                Text(it, style = MaterialTheme.typography.labelMedium)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                content.titleLatn?.let {
+                                    Text(it, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                                }
+                                titleAction?.invoke()
                             }
                         }
                         // A shabad or an Ang: its source, with the Ang underneath.
