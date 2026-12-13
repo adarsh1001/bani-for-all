@@ -77,6 +77,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.ImeAction
@@ -359,7 +361,9 @@ private val HINT_MIN_SIZE = 12.sp
 
 /** ਗੁਰਮੁਖੀ / ABC, a small two-way switch at the end of the search pill. */
 @Composable
-private fun ModeSwitch(mode: InputMode, onSelect: (InputMode) -> Unit) {
+internal fun ModeSwitch(mode: InputMode, onSelect: (InputMode) -> Unit) {
+    // A tick you feel when the mode changes (owner); none for tapping the one already on.
+    val haptics = LocalHapticFeedback.current
     Row(
         Modifier
             .clip(CircleShape)
@@ -375,7 +379,14 @@ private fun ModeSwitch(mode: InputMode, onSelect: (InputMode) -> Unit) {
                     .heightIn(min = 32.dp)
                     .clip(CircleShape)
                     .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
-                    .selectable(selected = selected, onClick = { onSelect(m) }, role = Role.RadioButton)
+                    .selectable(
+                        selected = selected,
+                        onClick = {
+                            if (!selected) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                            onSelect(m)
+                        },
+                        role = Role.RadioButton,
+                    )
                     .padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {

@@ -47,7 +47,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   feature: search (first letters, ranking, filters, Angs, Recent), banis
   (Nitnem, More banis, morning Next), readers (marker joining, vishraams,
   Sukhmani's 24 pages, reader defaults, auto-scroll speeds), bookmarks,
-  Track (and its haptics), daswand, money, the simran maala (its rules, and
+  Track (and its haptics), the search mode switch's haptic, daswand, money, the simran maala (its rules, and
   its screen driven by swipes), and every user.db migration. **When a feature changes or a
   new one lands, add or update its tests in the same change.**
 - They run on the computer under **Robolectric** (no phone, no emulator):
@@ -349,6 +349,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   0.1.22's two longer hints ("First letters, e.g. ncr") barely fit
   beside the switch at the default text size. Each step shrinks to fit
   (min 12sp) before it ellipsizes (`CyclingHint`).
+  The ਗੁਰਮੁਖੀ / ABC switch ticks (`SegmentTick` haptic) when the mode
+  changes, not when the side already on is tapped (owner).
 - English search example is `ncr` (ਨਹੀ ਛੋਡਉ ਰੇ ਬਾਬਾ; shows c = ਛ), in the
   search hint (Gurmukhi mode: ਨਛਰ), the home page's new-user tip and `README.md`; keep them
   in sync. Not `snkp`: Sat Naam
