@@ -440,8 +440,10 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     wheel lists every line on that Ang (start of the line, then "…"),
     stored by Shabad OS line ID. No notes, no dates.
   - Counters: own title, - and + (never below 0). No goal, no dates.
-  - Haptics, no sound (owner): ticking a day `ToggleOn`, unticking
-    `ToggleOff`; counters' + and − `VirtualKey`; the Ang and pankti wheels
+  - Haptics, no sound (owner): ticking a day `SegmentTick`, unticking
+    the lighter `SegmentFrequentTick` (Android's `ToggleOn`/`ToggleOff`
+    felt too long, owner, 0.1.34; an app can't set a vibration's length
+    without the VIBRATE permission); counters' + and − `VirtualKey`; the Ang and pankti wheels
     a `SegmentFrequentTick` for each row passing the middle band, like
     iPhone pickers (not on opening). Through Compose's `LocalHapticFeedback`,
     so they follow the phone's touch-vibration setting.

@@ -53,13 +53,13 @@ class TrackHapticsTest {
     }
 
     @Test
-    fun `ticking a day clicks like a switch turning on, unticking like one turning off`() {
+    fun `ticking a day gives a short tick, unticking a lighter one`() {
         var done by mutableStateOf(false)
         show { TickCell(done, Color.Red, "Japji Sahib, today") { done = it } }
         compose.onNodeWithContentDescription("Japji Sahib, today").performClick()
         assertTrue(done)
         compose.onNodeWithContentDescription("Japji Sahib, today").performClick()
-        assertEquals(listOf(HapticFeedbackType.ToggleOn, HapticFeedbackType.ToggleOff), haptics.performed)
+        assertEquals(listOf(HapticFeedbackType.SegmentTick, HapticFeedbackType.SegmentFrequentTick), haptics.performed)
     }
 
     @Test

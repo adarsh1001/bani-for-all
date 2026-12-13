@@ -619,7 +619,7 @@ private fun Modifier.edgeFade(scroll: ScrollState): Modifier = this
 
 /**
  * One day of one paath: a tick in its color, or a dash. Tap to switch, with
- * a click you feel (Android's switch on / off feedback; no sound).
+ * a short tick you feel (no sound).
  */
 @Composable
 internal fun TickCell(done: Boolean, color: Color, description: String, onToggle: (Boolean) -> Unit) {
@@ -634,7 +634,9 @@ internal fun TickCell(done: Boolean, color: Color, description: String, onToggle
                 indication = ripple(bounded = false, radius = 24.dp),
                 role = Role.Checkbox,
                 onValueChange = {
-                    haptics.performHapticFeedback(if (it) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
+                    // Short ticks: Android's switch on / off clicks felt too long
+                    // here (0.1.34). Ticking is a crisp tick, unticking a lighter one.
+                    haptics.performHapticFeedback(if (it) HapticFeedbackType.SegmentTick else HapticFeedbackType.SegmentFrequentTick)
                     onToggle(it)
                 },
             )
