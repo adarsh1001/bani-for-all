@@ -64,6 +64,19 @@ android {
         compose = true
         buildConfig = true // version and data pin, shown on the About screen
     }
+
+    // Feature tests (app/src/test) run on the computer under Robolectric, no
+    // phone or emulator: ./gradlew testDebugUnitTest. They read the app's
+    // resources and assets, and the exported user.db schemas (for the
+    // migration tests). Robolectric only sees the tested app's own assets,
+    // so the schemas go into the debug build's assets (a few KB of JSON);
+    // the release APK never has them.
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+    sourceSets {
+        getByName("debug").assets.directories.add("$projectDir/schemas")
+    }
 }
 
 room {
@@ -96,6 +109,16 @@ dependencies {
     implementation(libs.compose.material.icons.extended)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.androidx.room.testing)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
 }
 
 // ---------------------------------------------------------------------------

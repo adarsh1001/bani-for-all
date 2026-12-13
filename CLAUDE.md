@@ -41,6 +41,31 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   ran 11 minutes and ~175k tokens before the owner stopped it; investigate
   directly, or give agents a tight scope.
 
+## Tests
+
+- **Feature tests** in `app/src/test` (since 0.1.33), one or more per main
+  feature: search (first letters, ranking, filters, Angs, Recent), banis
+  (Nitnem, More banis, morning Next), readers (marker joining, vishraams,
+  Sukhmani's 24 pages, reader defaults, auto-scroll speeds), bookmarks,
+  Track, daswand, money, the simran maala (its rules, and its screen driven
+  by swipes), and every user.db migration. **When a feature changes or a
+  new one lands, add or update its tests in the same change.**
+- They run on the computer under **Robolectric** (no phone, no emulator):
+  `./gradlew testDebugUnitTest` (a Gradle run: ask first, like builds).
+  Gurbani tests read the real bundled `gurbani.db` through Android's own
+  SQLite (`TestData`); the app's bundled SQLite driver is phones-only.
+  User-data tests use an in-memory `UserDatabase`; migration tests use
+  Room's `MigrationTestHelper` with the exported schemas, which are added
+  to the **debug** build's assets (Robolectric only sees the tested app's
+  assets; the release APK never has them).
+- To make this possible the repositories take their database as a
+  parameter (`GurbaniRepository(context) { db }`, `BookmarksRepository { db }`,
+  `TrackRepository { db }`), and the maala's rules live apart from its
+  drawing (`ui/maala/MaalaLogic.kt`).
+- Test libraries (test build only, never in the APK): JUnit 4 (EPL-1.0),
+  Robolectric (MIT), androidx.test, Room testing, Compose UI test,
+  kotlinx-coroutines-test (Apache-2.0).
+
 ## Hard constraints
 
 - **Fully offline.** No network permissions. The manifest strips them, and

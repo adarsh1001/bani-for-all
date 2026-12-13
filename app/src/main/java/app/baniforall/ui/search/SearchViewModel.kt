@@ -51,7 +51,7 @@ fun hasDigits(query: String) = query.any(::isDigit)
  * The Ang number in [query] if it holds only digits (spaces aside), e.g. "੧੨"
  * → 12. Null if it isn't all digits, or is too long to be a number.
  */
-private fun angNumber(query: String): Int? {
+internal fun angNumber(query: String): Int? {
     val chars = query.filterNot { it.isWhitespace() }
     if (chars.isEmpty() || !chars.all(::isDigit)) return null
     return chars.map { if (it in '੦'..'੯') '0' + (it - '੦') else it }.joinToString("").toIntOrNull()

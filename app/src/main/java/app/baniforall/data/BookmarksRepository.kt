@@ -1,6 +1,5 @@
 package app.baniforall.data
 
-import android.content.Context
 import app.baniforall.data.user.BookmarkEntity
 import app.baniforall.data.user.BookmarkInFolder
 import app.baniforall.data.user.FolderEntity
@@ -16,8 +15,8 @@ import kotlinx.coroutines.flow.Flow
  * Stored in the user's own database (user.db), never in the bundled gurbani
  * database, which is replaced on every data update.
  */
-class BookmarksRepository(context: Context) {
-    private val dao by lazy { UserDatabase.open(context).dao() }
+class BookmarksRepository(database: () -> UserDatabase) {
+    private val dao by lazy { database().dao() }
 
     val folders: Flow<List<FolderSummary>> get() = dao.folders()
     val count: Flow<Int> get() = dao.count()

@@ -51,17 +51,24 @@ class Money(val currencyCode: String, private val locale: Locale = Locale.getDef
         return plain.replace('.', decimalMark)
     }
 
-    /** Keeps only what an amount can hold: digits and one decimal mark, with at most [digits] decimals. */
+    /**
+     * Keeps only what an amount can hold: digits and one decimal mark (the
+     * phone's own, [decimalMark]), with at most [digits] decimals. Any other
+     * separator is taken for digit grouping and dropped, so "4,500" in India
+     * is 4500, never 4.50.
+     */
     fun cleanInput(text: String): String {
         val out = StringBuilder()
         var marked = false
         var decimals = 0
         var whole = 0
         for (c in text) {
+            // No decimals in this currency (yen): nothing after the mark counts.
+            if (c == decimalMark && digits == 0) break
             when {
                 c.isDigit() && !marked && whole < MAX_WHOLE_DIGITS -> { out.append(c); whole++ }
                 c.isDigit() && marked && decimals < digits -> { out.append(c); decimals++ }
-                (c == '.' || c == ',') && !marked && digits > 0 -> { out.append(decimalMark); marked = true }
+                c == decimalMark && !marked && digits > 0 -> { out.append(decimalMark); marked = true }
             }
         }
         return out.toString()

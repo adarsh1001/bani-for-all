@@ -17,14 +17,19 @@ import kotlinx.coroutines.withContext
  * The single entry point screens use to read gurbani. It hides where the data
  * comes from (Room, the asset copy) behind plain suspend functions.
  */
-class GurbaniRepository(private val context: Context) {
+class GurbaniRepository(
+    private val context: Context,
+    // How the database is opened: the installed copy of the bundled data.
+    // Tests open the same data their own way.
+    private val openDatabase: () -> GurbaniDatabase = { DatabaseInstaller.open(context) },
+) {
     private val mutex = Mutex()
     private var database: GurbaniDatabase? = null
 
     // Opened on first use, on a background thread, because the first launch
     // copies the database out of the APK.
     private suspend fun dao() = mutex.withLock {
-        database ?: withContext(Dispatchers.IO) { DatabaseInstaller.open(context) }
+        database ?: withContext(Dispatchers.IO) { openDatabase() }
             .also { database = it }
     }.dao()
 

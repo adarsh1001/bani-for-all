@@ -1,6 +1,5 @@
 package app.baniforall.data
 
-import android.content.Context
 import app.baniforall.data.user.DailyPaathEntity
 import app.baniforall.data.user.DaswandEntity
 import app.baniforall.data.user.DaswandEntryEntity
@@ -24,8 +23,8 @@ import java.time.LocalDate
  *
  * Stored in user.db (see UserDatabase), like bookmarks.
  */
-class TrackRepository(context: Context) {
-    private val dao by lazy { UserDatabase.open(context).dao() }
+class TrackRepository(database: () -> UserDatabase) {
+    private val dao by lazy { database().dao() }
 
     val dailyPaaths: Flow<List<DailyPaathEntity>> get() = dao.dailyPaaths()
     val sehajPaaths: Flow<List<SehajPaathEntity>> get() = dao.sehajPaaths()

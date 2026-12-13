@@ -39,8 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -92,21 +91,8 @@ import kotlin.math.sin
  * sound on/off.
  */
 
-/** Beads in the maala (a hand maala); one round. */
-private const val BEADS = 27
-
-/**
- * After a bead counts, nothing more counts for this long: if the screen
- * loses the thumb for a moment mid-pull, Android sees two touches, which
- * would count two beads (and tick twice). No real pull is this quick.
- */
-private const val MIN_PULL_GAP_MS = 80L
-
 /** Between the two heavy clicks that mark a finished round. */
 private const val ROUND_BUZZ_GAP_MS = 140L
-
-/** Places around the ring: the beads and the guru bead (sumeru) at the top. */
-private const val SLOTS = BEADS + 1
 
 private val BEAD_LIGHT = Color(0xFFFFFFFF)
 private val BEAD_MID = Color(0xFFE6E6E6)
@@ -128,25 +114,18 @@ fun MaalaScreen(onBack: () -> Unit) {
         onDispose { view.keepScreenOn = false }
     }
 
-    var count by remember { mutableIntStateOf(0) } // beads this round, 0..27
-    var round by remember { mutableIntStateOf(1) }
+    var maala by remember { mutableStateOf(MaalaCount()) }
     // Beads moved so far: whole beads, plus a part while a pull is under way.
     val turn = remember { Animatable(0f) }
     var settled by remember { mutableFloatStateOf(0f) }
-    var lastPullAt by remember { mutableLongStateOf(0L) }
 
     val pull: () -> Unit = {
-        if (count == BEADS) {
-            count = 1
-            round++
-        } else {
-            count++
-        }
+        maala = maala.pulled()
         // The heavy click (Android's long-press strength) for every bead,
         // twice in quick succession for a finished round. Stronger than this
         // would need the vibrate permission.
         view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-        if (count == BEADS) view.postDelayed({ view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) }, ROUND_BUZZ_GAP_MS)
+        if (maala.roundComplete) view.postDelayed({ view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) }, ROUND_BUZZ_GAP_MS)
         if (soundOn) ticker.play()
     }
     val currentPull by rememberUpdatedState(pull)
@@ -162,6 +141,7 @@ fun MaalaScreen(onBack: () -> Unit) {
         val beadSize = radius * step * 0.82f
         // A pull counts once the thumb has moved one bead's length down.
         val pullLength = radius * step
+        val tracker = remember(pullLength) { PullTracker(pullLength) }
         val stripLeft = center.x + radius + beadSize / 2
         val stripCenter = (stripLeft + widthPx) / 2
 
@@ -183,36 +163,31 @@ fun MaalaScreen(onBack: () -> Unit) {
                     contentDescription = "Pull a bead"
                     onClick { currentPull(); true }
                 }
-                .pointerInput(pullLength) {
+                .pointerInput(tracker) {
                     awaitEachGesture {
                         val down = awaitFirstDown()
-                        var moved = 0f
-                        var counted = false
+                        tracker.down()
                         while (true) {
                             val event = awaitPointerEvent()
                             val change = event.changes.firstOrNull { it.id == down.id } ?: break
                             if (!change.pressed) break
-                            if (!counted) {
-                                moved += change.positionChange().y
-                                // Only downward; the maala gives a little before the bead goes.
-                                val progress = (moved / pullLength).coerceIn(0f, 1f)
-                                scope.launch { turn.snapTo(settled + progress * 0.6f) }
-                                if (progress >= 1f && change.uptimeMillis - lastPullAt < MIN_PULL_GAP_MS) {
-                                    counted = true // too soon after the last bead: a glitch, not a pull
-                                } else if (progress >= 1f) {
-                                    counted = true
-                                    lastPullAt = change.uptimeMillis
+                            if (!tracker.finished) {
+                                // The maala gives a little before the bead goes.
+                                val progress = tracker.move(change.positionChange().y, change.uptimeMillis)
+                                if (tracker.counted) {
                                     settled += 1f
                                     currentPull()
                                     scope.launch {
                                         turn.animateTo(settled, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow))
                                     }
+                                } else {
+                                    scope.launch { turn.snapTo(settled + progress * 0.6f) }
                                 }
                             }
                             change.consume()
                         }
-                        // Let go too soon: the bead slips back.
-                        if (!counted) scope.launch { turn.animateTo(settled, spring(stiffness = Spring.StiffnessMedium)) }
+                        // Let go too soon (or a glitch that didn't count): the bead slips back.
+                        if (!tracker.counted) scope.launch { turn.animateTo(settled, spring(stiffness = Spring.StiffnessMedium)) }
                     }
                 },
         )
@@ -223,14 +198,14 @@ fun MaalaScreen(onBack: () -> Unit) {
                 .size(240.dp, with(density) { (radius * 0.9f).toDp() } + 60.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("$count", color = Color.White, fontSize = 72.sp, fontWeight = FontWeight.Light, lineHeight = 76.sp)
-            if (count == BEADS) {
-                Text("Round $round complete", color = BEAD_MID, fontSize = 15.sp)
-                Text("Keep pulling to begin round ${round + 1}", color = DIM, fontSize = 13.sp)
+            Text("${maala.beads}", color = Color.White, fontSize = 72.sp, fontWeight = FontWeight.Light, lineHeight = 76.sp)
+            if (maala.roundComplete) {
+                Text("Round ${maala.round} complete", color = BEAD_MID, fontSize = 15.sp)
+                Text("Keep pulling to begin round ${maala.round + 1}", color = DIM, fontSize = 13.sp)
             } else {
                 Text("of $BEADS", color = DIM, fontSize = 14.sp)
                 Text(
-                    "Round $round",
+                    "Round ${maala.round}",
                     color = Color(0xFFCFCFCF),
                     fontSize = 13.sp,
                     modifier = Modifier
@@ -241,7 +216,7 @@ fun MaalaScreen(onBack: () -> Unit) {
             }
         }
 
-        if (count == 0 && round == 1) {
+        if (maala == MaalaCount()) {
             Text(
                 "Pull a bead down with your thumb",
                 color = Color(0xFF5C5C5C),
@@ -258,7 +233,7 @@ fun MaalaScreen(onBack: () -> Unit) {
         ) {
             IconButton(onClick = onBack) { Icon(Icons.Outlined.Close, contentDescription = "Close", tint = DIM) }
             Box(Modifier.weight(1f))
-            IconButton(onClick = { count = 0; round = 1 }) {
+            IconButton(onClick = { maala = MaalaCount() }) {
                 Icon(Icons.Outlined.RestartAlt, contentDescription = "Start the count again", tint = DIM)
             }
             IconButton(onClick = { scope.launch { settings.setMaalaSound(!soundOn) } }) {
@@ -279,24 +254,12 @@ fun MaalaScreen(onBack: () -> Unit) {
  * the thumb (3 o'clock) glows.
  */
 private fun DrawScope.drawMaala(center: Offset, radius: Float, beadSize: Float, turn: Float) {
-    val step = (2 * PI / SLOTS).toFloat()
-    val top = (-PI / 2).toFloat()
     drawCircle(THREAD, radius, center, style = Stroke(width = 1.dp.toPx()))
 
-    val beads = (0 until BEADS).map { i ->
-        val p = (i + turn).mod(BEADS.toFloat())
-        if (p < BEADS - 1) {
-            Triple(top + (p + 1) * step, 1f, i)
-        } else {
-            // The last stretch passes behind the guru bead: two places in one step.
-            val t = p - (BEADS - 1)
-            if (t < 0.5f) Triple(top + (BEADS + 2 * t) * step, 1f - 2 * t, i)
-            else Triple(top + (2 * t - 1) * step, 2 * t - 1, i)
-        }
-    }
-    val atThumb = beads.minBy { (angle, _, _) -> abs(atan2(sin(angle), cos(angle))) }
+    val beads = (0 until BEADS).map { beadPlace(it, turn) }
+    val atThumb = beads.minBy { abs(atan2(sin(it.angle), cos(it.angle))) }
     for (bead in beads) {
-        val (angle, alpha, _) = bead
+        val (angle, alpha) = bead
         val c = Offset(center.x + radius * cos(angle), center.y + radius * sin(angle))
         val r = beadSize / 2 * if (bead == atThumb) 1.08f else 1f
         if (bead == atThumb) {
