@@ -501,6 +501,16 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   `LongPress` itself when there's an `onLongClick`). Don't add another by
   hand: until 0.1.34 bookmarks and Track did, so a long-press buzzed twice.
 
+- **The reader's title bar** hides on scroll with Material's
+  `enterAlwaysScrollBehavior`, through two corrections of ours
+  (`ui/reader/TopBarReveal.kt`, 0.1.37): a hidden bar comes back only
+  after a 24dp pull down (`REVEAL_PULL`; any slip of a finger landing to
+  stop a scroll made its icons peek out), and its color (the band left
+  over the notch while hidden) comes from the list's real position, not
+  Material's scroll count, which resets to 0 when a finger stops a fling,
+  so the band vanished into the page color (owner wants it always there
+  while scrolled).
+
 - **Portrait only** (`android:screenOrientation="portrait"` on `MainActivity`;
   owner: the Gurmukhi keypad doesn't fit in landscape, a problem for another
   day). Android 16+ ignores this on large screens (tablets, unfolded

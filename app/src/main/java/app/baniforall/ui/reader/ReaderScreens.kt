@@ -270,6 +270,9 @@ internal fun ReaderContentScreen(
     // Not saved across launches: every opening starts still.
     var playing by rememberSaveable { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    // Hides on scroll as Material's does, but a hidden bar only comes back
+    // after a real pull down, not the slip of a finger landing.
+    val barScroll = rememberRevealAfterPull(scrollBehavior)
     val listState = rememberLazyListState()
     val settings by readerSettings()
     var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -299,7 +302,7 @@ internal fun ReaderContentScreen(
     }
 
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = Modifier.nestedScroll(barScroll),
         snackbarHost = { snackbarHostState?.let { SnackbarHost(it) } },
         topBar = { Column {
             TopAppBar(
@@ -341,7 +344,10 @@ internal fun ReaderContentScreen(
                 // The title, back arrow and Aa icon follow the text color setting,
                 // so the whole page reads in one color.
                 colors = (settings?.textColor ?: TextColor.STANDARD).color().let { c ->
+                    val band = readerBarColor(listState)
                     TopAppBarDefaults.topAppBarColors(
+                        containerColor = band,
+                        scrolledContainerColor = band,
                         titleContentColor = c,
                         navigationIconContentColor = c,
                         actionIconContentColor = c,
