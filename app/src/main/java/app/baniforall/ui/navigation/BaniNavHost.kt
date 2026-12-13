@@ -1,6 +1,7 @@
 package app.baniforall.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -38,6 +39,8 @@ import app.baniforall.ui.maala.MaalaScreen
 @Composable
 fun BaniNavHost(darkTheme: Boolean, appTextScale: Float) {
     val backStack = rememberNavBackStack(HomeRoute)
+    // Which motion is playing, for the pages' own slide (Transitions.kt).
+    val motion = remember { NavMotion() }
 
     NavDisplay(
         backStack = backStack,
@@ -47,13 +50,25 @@ fun BaniNavHost(darkTheme: Boolean, appTextScale: Float) {
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
+            // Opening and the back button slide each page by fractions of a pixel.
+            remember(motion) { navSlideDecorator(motion) },
         ),
         // Our own animations (see Transitions.kt); the library's defaults are
         // long, slow fades that leave the old screen catching taps.
-        transitionSpec = { forwardTransition(darkTheme) },
-        popTransitionSpec = { backTransition(darkTheme) },
+        // Each also tells the pages which motion is starting.
+        transitionSpec = {
+            motion.kind = NavMotionKind.Forward
+            forwardTransition(darkTheme)
+        },
+        popTransitionSpec = {
+            motion.kind = NavMotionKind.Back
+            backTransition(darkTheme)
+        },
         // Same motion whichever edge the swipe starts from, so the edge is unused.
-        predictivePopTransitionSpec = { predictiveBackTransition(darkTheme) },
+        predictivePopTransitionSpec = {
+            motion.kind = NavMotionKind.PredictiveBack
+            predictiveBackTransition(darkTheme)
+        },
         entryProvider = entryProvider {
             // Every screen but the readers follows the app text size.
             entry<HomeRoute> {

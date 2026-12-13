@@ -1,14 +1,27 @@
 package app.baniforall.ui.navigation
 
 import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.navigation3.runtime.NavEntryDecorator
+import androidx.navigation3.ui.LocalNavAnimatedContentScope
 
 // Screen-to-screen motion. Opening a page slides it in from the right edge,
 // over the current page, which drifts a quarter-screen left and dims (the
@@ -17,6 +30,12 @@ import androidx.compose.animation.togetherWith
 // opening all move along the same path. Short durations matter: while a
 // transition runs, the screen that's leaving is still on screen and can catch
 // taps meant for the one arriving.
+//
+// Opening and the back button move the pages themselves, by fractions of a
+// pixel ([NavSlide]). Compose's own slides move in whole pixels, and in the
+// slow end of the emphasized curve that showed: steps of 4, 4, 2, 2, 2, 1 px
+// a frame at 120 Hz made text sliding in look jittery as it settled (owner,
+// Dec 2026). Going back the slow end happens off the right edge, unseen.
 
 private const val DURATION = 300
 // Material's "emphasized" curve: quick start, long gentle settle.
@@ -28,27 +47,76 @@ private const val PARALLAX = 4
 /** How visible the page underneath stays while covered: dimmed, more in dark mode. */
 private fun dimAlpha(darkTheme: Boolean) = if (darkTheme) 0.4f else 0.7f
 
-/** Opening a page: it slides in from the right, over the current one. */
+/** Which motion a page change is playing. */
+enum class NavMotionKind { Forward, Back, PredictiveBack }
+
+/**
+ * The motion starting now, set by NavDisplay's transition specs as each page
+ * change begins, and read by [NavSlide] on each page. A plain field, not
+ * Compose state: each page reads it once when its own transition starts.
+ */
+class NavMotion {
+    var kind: NavMotionKind = NavMotionKind.Forward
+}
+
+/** Opening a page: it slides in from the right, over the current one ([NavSlide] moves both). */
 fun forwardTransition(darkTheme: Boolean): ContentTransform =
-    slideInHorizontally(tween(DURATION, easing = Emphasized)) { width -> width }
-        .togetherWith(
-            slideOutHorizontally(tween(DURATION, easing = Emphasized)) { width -> -width / PARALLAX } +
-                fadeOut(tween(DURATION, easing = Emphasized), targetAlpha = dimAlpha(darkTheme))
-        ).apply {
+    EnterTransition.None
+        .togetherWith(fadeOut(tween(DURATION, easing = Emphasized), targetAlpha = dimAlpha(darkTheme)))
+        .apply {
             // The arriving page slides over the one it covers.
             targetContentZIndex = 1f
         }
 
-/** Going back with the back button or a completed swipe: the exact reverse. */
+/** Going back with the back button: the exact reverse ([NavSlide] moves both). */
 fun backTransition(darkTheme: Boolean): ContentTransform =
-    (slideInHorizontally(tween(DURATION, easing = Emphasized)) { width -> -width / PARALLAX } +
-        fadeIn(tween(DURATION, easing = Emphasized), initialAlpha = dimAlpha(darkTheme)))
-        .togetherWith(
-            slideOutHorizontally(tween(DURATION, easing = Emphasized)) { width -> width }
-        ).apply {
+    fadeIn(tween(DURATION, easing = Emphasized), initialAlpha = dimAlpha(darkTheme))
+        .togetherWith(ExitTransition.None)
+        .apply {
             // Keep the page being dismissed above the one it reveals.
             targetContentZIndex = -1f
         }
+
+/**
+ * Moves a page along with opening and the back button, by fractions of a pixel
+ * (a graphics layer, so nothing is laid out again). Where it starts and ends
+ * depends on the motion, read once as the page's transition starts; a back
+ * swipe is left to [predictiveBackTransition]'s own slides.
+ *
+ * Its animation is part of the page's own enter/exit transition, so the page
+ * stays on screen until it has finished moving.
+ */
+@Composable
+fun NavSlide(motion: NavMotion, content: @Composable () -> Unit) {
+    val transition = LocalNavAnimatedContentScope.current.transition
+    val kind = remember(transition.targetState) { motion.kind }
+    val offset by transition.animateFloat(
+        transitionSpec = { tween(DURATION, easing = Emphasized) },
+        label = "page slide",
+    ) { state ->
+        // A fraction of the page's width.
+        when (state) {
+            EnterExitState.PreEnter -> when (kind) {
+                NavMotionKind.Forward -> 1f
+                NavMotionKind.Back -> -1f / PARALLAX
+                NavMotionKind.PredictiveBack -> 0f
+            }
+            EnterExitState.Visible -> 0f
+            EnterExitState.PostExit -> when (kind) {
+                NavMotionKind.Forward -> -1f / PARALLAX
+                NavMotionKind.Back -> 1f
+                NavMotionKind.PredictiveBack -> 0f
+            }
+        }
+    }
+    Box(Modifier.fillMaxSize().graphicsLayer { translationX = offset * size.width }) {
+        content()
+    }
+}
+
+/** Wraps every page in [NavSlide]. */
+fun <T : Any> navSlideDecorator(motion: NavMotion): NavEntryDecorator<T> =
+    NavEntryDecorator(decorate = { entry -> NavSlide(motion) { entry.Content() } })
 
 // --- Predictive back --------------------------------------------------------
 //

@@ -283,7 +283,12 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   slides in fully from the right over the current one, which drifts a
   quarter-screen left and dims; the back button plays the exact reverse.
   300 ms, Material's emphasized easing (`forwardTransition`,
-  `backTransition`). Navigation 3 scrubs one timeline
+  `backTransition`). Opening and the back button move the pages
+  themselves by fractions of a pixel (`NavSlide`, a `graphicsLayer`
+  translation on every page via `navSlideDecorator`; the specs tell it
+  which motion is starting through `NavMotion`); Compose's own slides step
+  in whole pixels, which jittered in the curve's slow end. The back swipe
+  keeps Compose's slides (linear, no slow end). Navigation 3 scrubs one timeline
   with gesture progress. Keep transitions short: a leaving screen catches taps
   while it animates.
 - Search: results from 3 letters (`MIN_QUERY_LENGTH`). With an empty box, search
@@ -564,27 +569,20 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 
 ## Known issues
 
-- Opening a settings-style page (`SettingsScaffold`: Settings, Appearance,
-  More banis, Nitnem, Bookmarks, folders, Track) jittered on the way in,
-  readers didn't, and going back was smooth (owner, Dec 2026). The jitter
-  is **towards the end of the slide**, as the page closes the last gap
-  (owner), not at the start: waiting 40 ms before the slide (0.1.35, so the
-  page could build off-screen) didn't help and was reverted in 0.1.36.
-  Two suspects, both consistent with back being smooth:
-  1. The emphasized curve's long, slow tail: Compose's slide moves in
-     whole pixels, so the last ~third of the slide steps 6, 4, 3, 3, 2, 2,
-     1 px a frame at 120 Hz, unevenly rounded. On back, that tail happens
-     off the right edge, unseen. Fixes: a sub-pixel slide (our own
-     graphicsLayer translationX from the nav transition) or a curve with a
-     shorter tail.
-  2. Work on the final frame: when the slide ends the page underneath
-     (home) is taken down; if that runs past a frame, the page lands late.
-     Fix: get that work off the last frame.
-  **Next step: measure, don't guess** (owner agreed): phone over USB or
-  wireless debugging, open Settings a few times, read
-  `adb shell dumpsys gfxinfo app.baniforall framestats` to see which
-  frames run late, and when. A Baseline Profile (Macrobenchmark) would
-  also precompile these screens.
+- Opening a page (most visible Home -> Track) looked jittery towards the
+  end of the slide; going back didn't (owner, Dec 2026). **Measured
+  (Dec 14, 2026, S25+ over USB):** every app frame took ~1 ms of its
+  8.3 ms; screen recordings of 6 Settings openings showed a new position
+  every 8.3 ms with no missed frames, the page moving in whole-pixel steps
+  that shrink to 4, 4, 2, 2, 2, 1 px in the emphasized curve's long slow
+  end, which is on screen when opening (the eye follows the text) and off
+  the right edge when going back. (0.1.35's 40 ms wait before the slide
+  didn't help and was reverted.) **Fix in testing:** fractional-pixel
+  slides (`NavSlide`, see "Predictive back" above). If the end still
+  feels draggy, next try a curve with a shorter slow end.
+  Recording the owner's screen over adb needs the owner's go-ahead, and
+  any script that taps must check the app is in front before every tap
+  (a stray Back once sent taps to the launcher and another app).
 
 ## Parked ideas
 
