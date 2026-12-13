@@ -572,6 +572,10 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 
 ## Known issues
 
+None open.
+
+## Fixed (kept for the record)
+
 - Opening a page (most visible Home -> Track) looked jittery towards the
   end of the slide; going back didn't (owner, Dec 2026). **Measured
   (Dec 14, 2026, S25+ over USB):** every app frame took ~1 ms of its
@@ -580,9 +584,11 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   that shrink to 4, 4, 2, 2, 2, 1 px in the emphasized curve's long slow
   end, which is on screen when opening (the eye follows the text) and off
   the right edge when going back. (0.1.35's 40 ms wait before the slide
-  didn't help and was reverted.) **Fix in testing:** fractional-pixel
-  slides (`NavSlide`, see "Predictive back" above). If the end still
-  feels draggy, next try a curve with a shorter slow end.
+  didn't help and was reverted.) **Fixed in 0.1.38** (owner: smoother)
+  by fractional-pixel slides (`NavSlide`, see "Predictive back" above),
+  and opening search in English in 0.1.39 (the keyboard waits for the
+  slide). If the end ever feels draggy, try a curve with a shorter slow
+  end.
   Recording the owner's screen over adb needs the owner's go-ahead, and
   any script that taps must check the app is in front before every tap
   (a stray Back once sent taps to the launcher and another app).
