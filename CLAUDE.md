@@ -290,10 +290,11 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   with back, the box, Clear and a small ਗੁਰਮੁਖੀ / ABC switch; no title bar,
   no separate mode row; scripture filter pills fully round. Always one
   line: it grows taller with text size, never to 2 lines. The empty box's
-  hint alternates every 3 s (owner's copy, 0.1.22; 4 steps before
-  were too many): "First letters, e.g. ncr" <-> "Ang, e.g. 123"
-  (Gurmukhi mode: ਨਛਰ, ੧੨੩), shrinking to fit (min 12sp)
-  before it ellipsizes (`CyclingHint`).
+  hint cycles every 2 s (owner's copy): "First letters" -> "E.g. ncr" ->
+  "Or Ang" -> "E.g. 123" (Gurmukhi mode: ਨਛਰ, ੧੨੩). Keep the steps short:
+  0.1.22's two longer hints ("First letters, e.g. ncr") barely fit
+  beside the switch at the default text size. Each step shrinks to fit
+  (min 12sp) before it ellipsizes (`CyclingHint`).
 - English search example is `ncr` (ਨਹੀ ਛੋਡਉ ਰੇ ਬਾਬਾ; shows c = ਛ), in the
   search hint (Gurmukhi mode: ਨਛਰ), the home page's new-user tip and `README.md`; keep them
   in sync. Not `snkp`: Sat Naam
