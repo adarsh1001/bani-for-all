@@ -41,6 +41,16 @@ class GurbaniRepository(private val context: Context) {
         // with Shabad OS's own names, "(T.)" included (owner's choice).
         val NITNEM = listOf("JAPJ", "JAAP", "TPSS", "BNCP", "ANND", "RHRS", "SHLA", "ARDS")
 
+        /**
+         * The morning Nitnem banis, read in one sitting (owner): each ends with a
+         * Next button to the following one. Anand Sahib, the last, has none.
+         */
+        val MORNING_NITNEM = listOf("JAPJ", "JAAP", "TPSS", "BNCP", "ANND")
+
+        /** The bani that follows [id] in the morning Nitnem, if any. */
+        fun nextInMorningNitnem(id: String): String? =
+            MORNING_NITNEM.zipWithNext().firstOrNull { it.first == id }?.second
+
         // More banis start with these, in this order (owner's choice); the
         // rest follow in Shabad OS's order.
         val OTHER_BANIS_FIRST = listOf("ASKV", "SHZR", "TPDK", "ARTI", "SKMI", "SLK9")

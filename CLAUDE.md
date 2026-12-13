@@ -211,6 +211,30 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   keep the status bar's height while it's hidden, so the reader's title stays
   clear of the notch and pages seen during a back swipe don't shift when it
   returns. Use `TopBarInsets` on any new top bar.
+- **Morning Nitnem, Next** (owner, 0.1.27): Japji, Jaap, Tav Prasad
+  Savaiye and Chaupai Sahib end with a Next button to the following bani
+  (`GurbaniRepository.MORNING_NITNEM`, `nextInMorningNitnem`); Anand Sahib,
+  the last, has none. Only Next: no Previous, no Go to, nothing remembered
+  (unlike Sukhmani Sahib). It turns the page in place like Ang pages
+  (`BaniReaderScreen`, `key(id)`), so Back returns to the Nitnem page.
+  Same button style as the Ang/ashtpadi Next, end-aligned, wrap-content so
+  "Tav Prasad Savaiye" doesn't wrap.
+- **Auto-scroll** (banis only: Nitnem, More banis, Sukhmani Sahib; never
+  shabads or Angs; `ui/reader/AutoScroll.kt`, owner's spec, mockups "Banis:
+  auto-scroll" on the keypad canvas, 0.1.27): Play left of Aa scrolls the
+  page by itself; Pause (in a tonal circle) while it runs. Touching or
+  flinging the page works as usual, auto-scroll waits and carries on from
+  there. Moves the list with `dispatchRawDelta` (no scroll lock: a touch
+  always wins; doesn't show the scroll handle or hide the title bar). Stops
+  at the end; Sukhmani Sahib stops at the end of each ashtpadi, never turns
+  the page itself (owner). Screen kept on while playing. Not saved: every
+  opening starts still. **Speed** (Aa sheet, "Scroll speed", banis only):
+  words a minute, turned into pixels from the lines on screen, so one speed
+  fits every bani, text size and spacing (owner: no per-bani speeds). 10
+  steps named by Japji Sahib's time (2,150 words): 22, 20, 18, 16, **15**
+  (default), 13, 12, 10, 9, 8 minutes (`ReaderSettings.SCROLL_SPEEDS`,
+  `scroll_speed` setting, the step index); caption "Japji Sahib in about N
+  min". Owner set the range: slowest 22 min, fastest 8.
 - Reader scroll handle (`ui/reader/ReaderScrollbar.kt`; owner picked mockup
   3a **without** a bubble: no Ang, line preview or percent, all considered
   and rejected). A pill at the right edge over the list, no track: 6x56dp

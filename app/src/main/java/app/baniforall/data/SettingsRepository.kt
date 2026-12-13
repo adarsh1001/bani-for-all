@@ -22,7 +22,21 @@ data class ReaderSettings(
     val lineSpacing: Float = DEFAULT_LINE_SPACING,
     /** Gurbani text color, one of three Material You roles. */
     val textColor: TextColor = TextColor.STANDARD,
+    /** Auto-scroll speed in banis: a step of [SCROLL_SPEEDS]. */
+    val scrollSpeed: Int = DEFAULT_SCROLL_SPEED,
 ) {
+    /** Auto-scroll speed in words a minute. */
+    val wordsPerMinute: Float get() = SCROLL_SPEEDS[scrollSpeed.coerceIn(SCROLL_SPEEDS.indices)].wordsPerMinute
+
+    /**
+     * One auto-scroll speed, named by how long Japji Sahib takes at it. Speed is
+     * in words a minute so it holds at any text size or line spacing, and one
+     * speed serves every bani (owner: no per-bani speeds).
+     */
+    data class ScrollSpeed(val japjiMinutes: Int) {
+        val wordsPerMinute: Float get() = JAPJI_WORDS / japjiMinutes.toFloat()
+    }
+
     companion object {
         const val DEFAULT_SIZE = 36f
         const val DEFAULT_VISHRAAM_COLORS = false
@@ -34,6 +48,17 @@ data class ReaderSettings(
         const val DEFAULT_LINE_SPACING = 1.4f
         const val MIN_LINE_SPACING = 1.2f
         const val MAX_LINE_SPACING = 2.4f
+
+        /** Words in Japji Sahib (2,150, counted from the bundled data, Dec 2026). */
+        const val JAPJI_WORDS = 2150
+
+        /**
+         * Owner's range: Japji Sahib in 22 minutes at the slowest (about 98
+         * words a minute), 15 by default (about 143), 8 at the fastest (about
+         * 269), in 10 steps.
+         */
+        val SCROLL_SPEEDS = listOf(22, 20, 18, 16, 15, 13, 12, 10, 9, 8).map { ScrollSpeed(it) }
+        const val DEFAULT_SCROLL_SPEED = 4 // 15 minutes
     }
 }
 
@@ -74,6 +99,7 @@ class SettingsRepository(private val context: Context) {
         val textColor = stringPreferencesKey("text_color")
         val appTextSize = stringPreferencesKey("app_text_size")
         val sukhmaniAshtpadi = intPreferencesKey("sukhmani_ashtpadi")
+        val scrollSpeed = intPreferencesKey("scroll_speed")
     }
 
     /** Emits the current settings, then again whenever they change. */
@@ -85,6 +111,8 @@ class SettingsRepository(private val context: Context) {
             lineSpacing = prefs[Keys.lineSpacing] ?: ReaderSettings.DEFAULT_LINE_SPACING,
             textColor = prefs[Keys.textColor]?.let { saved -> TextColor.entries.firstOrNull { it.name == saved } }
                 ?: TextColor.STANDARD,
+            scrollSpeed = (prefs[Keys.scrollSpeed] ?: ReaderSettings.DEFAULT_SCROLL_SPEED)
+                .coerceIn(ReaderSettings.SCROLL_SPEEDS.indices),
         )
     }
 
@@ -147,6 +175,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setTextColor(color: TextColor) {
         context.dataStore.edit { it[Keys.textColor] = color.name }
+    }
+
+    suspend fun setScrollSpeed(step: Int) {
+        context.dataStore.edit { it[Keys.scrollSpeed] = step.coerceIn(ReaderSettings.SCROLL_SPEEDS.indices) }
     }
 
     suspend fun setVishraamColors(enabled: Boolean) {

@@ -18,7 +18,9 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.FormatLineSpacing
+import androidx.compose.material.icons.filled.KeyboardDoubleArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -50,7 +52,7 @@ import kotlin.math.roundToInt
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ReaderSettingsSheet(settings: ReaderSettings, onDismiss: () -> Unit) {
+fun ReaderSettingsSheet(settings: ReaderSettings, onDismiss: () -> Unit, showScrollSpeed: Boolean = false) {
     val repo = settingsRepository()
     val scope = rememberCoroutineScope()
 
@@ -141,6 +143,29 @@ fun ReaderSettingsSheet(settings: ReaderSettings, onDismiss: () -> Unit) {
                 Switch(
                     checked = settings.vishraamColors,
                     onCheckedChange = { scope.launch { repo.setVishraamColors(it) } },
+                )
+            }
+
+            // Banis only (their Play button scrolls at this speed): one speed for
+            // every bani, named by how long Japji Sahib takes at it.
+            if (showScrollSpeed) {
+                Spacer(Modifier.height(24.dp))
+                Text("Scroll speed", style = MaterialTheme.typography.titleMedium)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Slider(
+                        value = settings.scrollSpeed.toFloat(),
+                        onValueChange = { scope.launch { repo.setScrollSpeed(it.roundToInt()) } },
+                        valueRange = 0f..ReaderSettings.SCROLL_SPEEDS.lastIndex.toFloat(),
+                        steps = ReaderSettings.SCROLL_SPEEDS.size - 2,
+                        modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+                    )
+                    Icon(Icons.Default.KeyboardDoubleArrowRight, contentDescription = null, modifier = Modifier.size(20.dp))
+                }
+                Text(
+                    "Japji Sahib in about ${ReaderSettings.SCROLL_SPEEDS[settings.scrollSpeed].japjiMinutes} min",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }

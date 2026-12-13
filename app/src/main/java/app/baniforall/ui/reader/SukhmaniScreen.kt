@@ -130,7 +130,7 @@ fun SukhmaniScreen(onBack: () -> Unit) {
     val count = starts.size
     if (count == 1) {
         // The headings weren't found (data changed): the whole bani, as before.
-        ReaderContentScreen(loaded, highlightLineId = null, onBack = onBack)
+        ReaderContentScreen(loaded, highlightLineId = null, onBack = onBack, autoScroll = true)
         return
     }
     val page = current.coerceIn(1, count)
@@ -184,6 +184,8 @@ fun SukhmaniScreen(onBack: () -> Unit) {
             },
             progress = page / count.toFloat(),
             snackbarHostState = snackbar,
+            // Stops at the end of the ashtpadi: never turns the page by itself (owner).
+            autoScroll = true,
             // Finished: reading the end of the last ashtpadi, never just opening it.
             onReachedEnd = if (page == count) {
                 { scope.launch { settings.setSukhmaniAshtpadi(1) } }

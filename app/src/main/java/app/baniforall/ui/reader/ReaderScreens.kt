@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.baniforall.data.GurbaniRepository
 import app.baniforall.data.TextColor
 import app.baniforall.ui.components.GurbaniLine
 import app.baniforall.ui.components.ReaderSettingsSheet
@@ -63,7 +64,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.first
 
-/** Reads a whole bani, e.g. Japji Sahib. Sukhmani Sahib is paged by ashtpadi. */
+/**
+ * Reads a whole bani, e.g. Japji Sahib. Sukhmani Sahib is paged by ashtpadi.
+ * The morning Nitnem banis end with a Next button to the following one
+ * (owner: they're read in one sitting). It turns the page in place, like Ang
+ * pages, so Back still returns to where the first one was opened. Only Next:
+ * no Previous, no Go to, nothing remembered.
+ */
 @Composable
 fun BaniReaderScreen(baniId: String, onBack: () -> Unit) {
     if (baniId == SUKHMANI_ID) {
@@ -71,15 +78,48 @@ fun BaniReaderScreen(baniId: String, onBack: () -> Unit) {
         return
     }
     val repo = repository()
-    val vm = viewModel {
+    var currentId by rememberSaveable { mutableStateOf(baniId) }
+    // A copy, so a page turn can't change which bani this ViewModel loads.
+    val id = currentId
+    val vm = viewModel(key = "bani-$id") {
         ReaderViewModel {
-            val bani = repo.bani(baniId) ?: return@ReaderViewModel null
-            ReaderContent(bani.nameGuru, bani.nameLatn, repo.baniLines(baniId))
+            val bani = repo.bani(id) ?: return@ReaderViewModel null
+            ReaderContent(bani.nameGuru, bani.nameLatn, repo.baniLines(id))
         }
     }
     val state by vm.state.collectAsStateWithLifecycle()
+    val nextId = GurbaniRepository.nextInMorningNitnem(id)
+    val nextName by produceState<String?>(null, nextId) { value = nextId?.let { repo.bani(it)?.nameLatn } }
+    val name = nextName
+    // Outside key(id), so turning the page doesn't flash the status bar.
     HideStatusBar()
-    ReaderContentScreen(state, highlightLineId = null, onBack = onBack)
+    // key(id): the next bani starts fresh, at its top with the title bar showing.
+    key(id) {
+        ReaderContentScreen(
+            state,
+            highlightLineId = null,
+            onBack = onBack,
+            autoScroll = true,
+            footer = if (nextId != null && name != null) {
+                { NextBaniButton(name) { currentId = nextId } }
+            } else null,
+        )
+    }
+}
+
+/** After the last line of a morning Nitnem bani: Next, to the following one. */
+@Composable
+private fun NextBaniButton(name: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
+        horizontalArrangement = Arrangement.End,
+    ) {
+        FilledTonalButton(onClick = onClick, contentPadding = ICON_END_PADDING) {
+            Text(name)
+            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+        }
+    }
 }
 
 /** Reads one shabad, scrolled to (and highlighting) the line that was searched for. */
@@ -190,6 +230,8 @@ private fun AngPager(ang: Int, lastAng: Int?, onPrevious: () -> Unit, onNext: ()
  * @param progress if given (0-1), a thin progress line under the top bar.
  * @param snackbarHostState for short notices at the bottom.
  * @param onReachedEnd called once the last line has been fully on screen.
+ * @param autoScroll banis only: a Play button left of Aa that scrolls the page
+ *   by itself, and a Scroll speed setting in the Aa sheet (see AutoScroll.kt).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -202,7 +244,10 @@ internal fun ReaderContentScreen(
     progress: Float? = null,
     snackbarHostState: SnackbarHostState? = null,
     onReachedEnd: (() -> Unit)? = null,
+    autoScroll: Boolean = false,
 ) {
+    // Not saved across launches: every opening starts still.
+    var playing by rememberSaveable { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val listState = rememberLazyListState()
     val settings by readerSettings()
@@ -264,6 +309,7 @@ internal fun ReaderContentScreen(
                 },
                 actions = {
                     actions()
+                    if (autoScroll) AutoScrollButton(playing) { playing = !playing }
                     IconButton(onClick = { showSettings = true }) {
                         Icon(Icons.Default.TextFields, contentDescription = "Text settings")
                     }
@@ -328,6 +374,11 @@ internal fun ReaderContentScreen(
                     }
                     if (footer != null) item(key = "footer") { footer() }
                 }
+                if (autoScroll) {
+                    AutoScrollEffect(listState, state.content.lines, playing, current.wordsPerMinute) {
+                        playing = false
+                    }
+                }
                 // Over the list, between the top bar and the navigation bar.
                 ReaderScrollbar(
                     listState,
@@ -342,7 +393,7 @@ internal fun ReaderContentScreen(
 
     val current = settings
     if (showSettings && current != null) {
-        ReaderSettingsSheet(current, onDismiss = { showSettings = false })
+        ReaderSettingsSheet(current, onDismiss = { showSettings = false }, showScrollSpeed = autoScroll)
     }
 }
 
