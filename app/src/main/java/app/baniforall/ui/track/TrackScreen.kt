@@ -681,9 +681,9 @@ internal fun TickCell(done: Boolean, color: Color, description: String, onToggle
                 indication = ripple(bounded = false, radius = 24.dp),
                 role = Role.Checkbox,
                 onValueChange = {
-                    // Short ticks: Android's switch on / off clicks felt too long
-                    // here (0.1.34). Ticking is a crisp tick, unticking a lighter one.
-                    haptics.performHapticFeedback(if (it) HapticFeedbackType.SegmentTick else HapticFeedbackType.SegmentFrequentTick)
+                    // The counters' + and - click (VirtualKey), both ways: ticking
+                    // and unticking feel like them (Dec 2026; were Segment ticks).
+                    haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)
                     onToggle(it)
                 },
             )
