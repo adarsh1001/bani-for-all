@@ -565,7 +565,10 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   release**, and releases since are full releases (marked Latest), titled with
   the version only (e.g. "1.0.1": the app may be renamed before a store
   release; the package ID `app.baniforall` must never change, or installs
-  can't update). Bump `versionCode` and `versionName` in
+  can't update). 1.1.0 (transliteration) was a pre-release, withdrawn
+  and deleted with its tag; 1.0.1 (code 45) is 1.0.0's app and data again,
+  published as a preview (owner's choice) so phones on 1.1.0 could update
+  back. Version codes only go up: never reuse or lower one. Bump `versionCode` and `versionName` in
   `app/build.gradle.kts` for every release; Android won't update to an equal or
   lower `versionCode`.
   Releases are built and signed only on the owner's computer (the key never
@@ -641,8 +644,9 @@ None open.
    the library's `Latin` style spells like ISO 15919 (ਚ = c, ਛ = ch, ੈ = ē,
    ੌ = ō, ॥ = ‖: "sac", "hē"), not as sangat reads (sach, hai). A respelling
    table of ours would have fixed it, but the owner doesn't want to change
-   gurbani's English on our own terms: Shabad OS should handle it (raise it on
-   the owner's ticket). Hindi (`Script.DEVANAGARI`) looked right. The whole
+   gurbani's English on our own terms: Shabad OS should handle it. **Next:**
+   the owner raises it with Shabad OS after they answer the open ticket
+   (missing banis, translation licensing); until then, don't bring it back. Hindi (`Script.DEVANAGARI`) looked right. The whole
    implementation is in commit `adb908d` (reverted in the next commit), ready
    to bring back: `translit_hi` column (gurbani.db version 2), build_db.py
    building the library from the pinned commit (`packages/gurmukhi`, Rust
