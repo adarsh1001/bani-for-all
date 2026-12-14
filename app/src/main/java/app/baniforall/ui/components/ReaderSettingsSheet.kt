@@ -153,7 +153,9 @@ fun ReaderSettingsSheet(settings: ReaderSettings, onDismiss: () -> Unit, showScr
             // Banis only (their Play button scrolls at this speed): one speed for
             // every bani, named by how long Japji Sahib takes at it.
             if (showScrollSpeed) {
-                Spacer(Modifier.height(24.dp))
+                // 16dp, like the other sections: the vishraam row above already
+                // has ~12dp under its title (its (?) and switch are 48dp tall).
+                Spacer(Modifier.height(16.dp))
                 Text("Scroll speed", style = MaterialTheme.typography.titleMedium)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(20.dp))
