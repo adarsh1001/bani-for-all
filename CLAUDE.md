@@ -638,6 +638,13 @@ None open.
 
 ## Roadmap (not implemented yet)
 
+0. **Web version from the same codebase** (Compose Multiplatform, web target):
+   follow the step-by-step plan in `docs/web-support.md`, one step at a time,
+   ticking steps off there and writing findings under them. Owner: small
+   steps, Android app unchanged at every step. PR #1 (a separate JavaScript
+   web app by another contributor) stays open meanwhile; reply on it when
+   there's news.
+
 1. **Transliteration: waiting on Shabad OS** (owner, Dec 14, 2026). Built in
    1.1.0 (pre-release, withdrawn): English and Hindi from Shabad OS's
    `gurmukhi` library, a reader setting Off / English / Hindi. Removed because
