@@ -8,6 +8,7 @@ data class SearchHit(
     val id: String,
     val shabadId: String?,
     val gurmukhi: String,
+    val translit: String?,
     val page: Int?,
     val sourceNameGuru: String?,
     val sourceNameLatn: String?,
@@ -22,6 +23,7 @@ data class AngHit(
     val sourceNameLatn: String,
     val ang: Int,
     val firstLine: String,
+    val firstLineTranslit: String?,
 )
 
 // A DAO ("data access object") is an interface of SQL queries. Room checks the
@@ -72,7 +74,7 @@ interface GurbaniDao {
     // lines that merely start with the same letters.
     @Query(
         """
-        SELECT l.id, l.shabad_id AS shabadId, l.gurmukhi, l.page,
+        SELECT l.id, l.shabad_id AS shabadId, l.gurmukhi, l.translit, l.page,
                src.name_guru AS sourceNameGuru, src.name_latn AS sourceNameLatn
         FROM lines l
         LEFT JOIN shabads sh ON sh.id = l.shabad_id
@@ -90,7 +92,7 @@ interface GurbaniDao {
 
     @Query(
         """
-        SELECT l.id, l.shabad_id AS shabadId, l.gurmukhi, l.page,
+        SELECT l.id, l.shabad_id AS shabadId, l.gurmukhi, l.translit, l.page,
                src.name_guru AS sourceNameGuru, src.name_latn AS sourceNameLatn
         FROM lines l
         LEFT JOIN shabads sh ON sh.id = l.shabad_id
@@ -113,7 +115,7 @@ interface GurbaniDao {
     /** Specific lines as search results (for search history). Order is not kept. */
     @Query(
         """
-        SELECT l.id, l.shabad_id AS shabadId, l.gurmukhi, l.page,
+        SELECT l.id, l.shabad_id AS shabadId, l.gurmukhi, l.translit, l.page,
                src.name_guru AS sourceNameGuru, src.name_latn AS sourceNameLatn
         FROM lines l
         LEFT JOIN shabads sh ON sh.id = l.shabad_id
@@ -155,7 +157,7 @@ interface GurbaniDao {
     @Query(
         """
         SELECT src.id AS sourceId, src.name_latn AS sourceNameLatn, l.page AS ang,
-               l.gurmukhi AS firstLine
+               l.gurmukhi AS firstLine, l.translit AS firstLineTranslit
         FROM lines l
         JOIN shabads sh ON sh.id = l.shabad_id
         JOIN sections sec ON sec.id = sh.section_id

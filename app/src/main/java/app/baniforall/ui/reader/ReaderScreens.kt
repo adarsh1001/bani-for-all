@@ -44,8 +44,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import app.baniforall.data.Transliteration
-import app.baniforall.data.db.LineEntity
 import app.baniforall.data.GurbaniRepository
 import app.baniforall.data.TextColor
 import app.baniforall.ui.components.GurbaniLine
@@ -395,7 +393,7 @@ internal fun ReaderContentScreen(
                     itemsIndexed(state.content.lines, key = { index, line -> "$index-${line.id}" }) { _, line ->
                         GurbaniLine(
                             gurmukhi = line.gurmukhi,
-                            translit = line.transliteration(current.transliteration),
+                            translit = line.translit,
                             size = current.gurmukhiSize,
                             vishraamColors = current.vishraamColors,
                             fontWeight = current.fontWeight,
@@ -441,11 +439,4 @@ private fun angLabel(pages: List<Int>): String? {
     val first = pages.min()
     val last = pages.max()
     return if (first == last) "Ang $first" else "Ang $first–$last"
-}
-
-/** The line's transliteration for the reader's setting: none, English or Hindi. */
-internal fun LineEntity.transliteration(option: Transliteration): String? = when (option) {
-    Transliteration.OFF -> null
-    Transliteration.ENGLISH -> translit
-    Transliteration.HINDI -> translitHi
 }

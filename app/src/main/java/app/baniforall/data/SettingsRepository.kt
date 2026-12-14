@@ -24,8 +24,6 @@ data class ReaderSettings(
     val textColor: TextColor = TextColor.STANDARD,
     /** Auto-scroll speed in banis: a step of [SCROLL_SPEEDS]. */
     val scrollSpeed: Int = DEFAULT_SCROLL_SPEED,
-    /** Transliteration under each line in the readers: off (the default), English or Hindi. */
-    val transliteration: Transliteration = Transliteration.OFF,
 ) {
     /** Auto-scroll speed in words a minute. */
     val wordsPerMinute: Float get() = SCROLL_SPEEDS[scrollSpeed.coerceIn(SCROLL_SPEEDS.indices)].wordsPerMinute
@@ -74,13 +72,6 @@ data class ReaderSettings(
 enum class TextColor { STANDARD, SOFT, TINTED }
 
 /**
- * Transliteration under each line of gurbani, in the readers only (never
- * search or home). English is Shabad OS's sangat-style Latin, Hindi its
- * Devanagari; both are made by tools/build-db.
- */
-enum class Transliteration { OFF, ENGLISH, HINDI }
-
-/**
  * Text size for every screen except the reader (home, search, settings): each
  * text keeps its own size, multiplied by [scale]. The reader has its own size.
  * Medium and Large match Android's own font size steps (1.15x, 1.3x); 1.5x
@@ -110,7 +101,6 @@ class SettingsRepository(private val context: Context) {
         val appTextSize = stringPreferencesKey("app_text_size")
         val sukhmaniAshtpadi = intPreferencesKey("sukhmani_ashtpadi")
         val scrollSpeed = intPreferencesKey("scroll_speed")
-        val transliteration = stringPreferencesKey("transliteration")
     }
 
     /** Emits the current settings, then again whenever they change. */
@@ -124,9 +114,6 @@ class SettingsRepository(private val context: Context) {
                 ?: TextColor.STANDARD,
             scrollSpeed = (prefs[Keys.scrollSpeed] ?: ReaderSettings.DEFAULT_SCROLL_SPEED)
                 .coerceIn(ReaderSettings.SCROLL_SPEEDS.indices),
-            transliteration = prefs[Keys.transliteration]
-                ?.let { saved -> Transliteration.entries.firstOrNull { it.name == saved } }
-                ?: Transliteration.OFF,
         )
     }
 
@@ -200,10 +187,6 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setScrollSpeed(step: Int) {
         context.dataStore.edit { it[Keys.scrollSpeed] = step.coerceIn(ReaderSettings.SCROLL_SPEEDS.indices) }
-    }
-
-    suspend fun setTransliteration(option: Transliteration) {
-        context.dataStore.edit { it[Keys.transliteration] = option.name }
     }
 
     suspend fun setVishraamColors(enabled: Boolean) {

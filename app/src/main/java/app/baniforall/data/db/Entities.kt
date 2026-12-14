@@ -57,19 +57,11 @@ data class LineEntity(
     val ord: Int,
     /** Unicode Gurmukhi with Sant Lipi markup and vishraam marks (; , .). */
     val gurmukhi: String,
-    /**
-     * English (Latin) transliteration, the sangat style of Shabad OS's
-     * `gurmukhi` library (Script.LATIN), made by tools/build-db.
-     */
+    /** Latin transliteration, if available. */
     val translit: String?,
-    /** Hindi (Devanagari) transliteration, from the same library (Script.DEVANAGARI). */
-    @ColumnInfo(name = "translit_hi") val translitHi: String?,
     /** First Gurmukhi letter of each word, e.g. "ਸਨਕਪ". Used for search. */
     @ColumnInfo(name = "first_letters") val firstLetters: String,
-    /**
-     * Unused and always empty: English search maps letters onto [firstLetters]
-     * instead (FirstLetters.LATIN_TO_GURMUKHI). Kept so the schema stays as it was.
-     */
+    /** First Latin letter of each transliterated word, e.g. "sjnmk". */
     @ColumnInfo(name = "first_letters_latn") val firstLettersLatn: String?,
     /** Ang (page) number in the source, where known. */
     val page: Int?,
