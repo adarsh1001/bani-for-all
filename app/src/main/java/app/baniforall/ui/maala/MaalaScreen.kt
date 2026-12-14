@@ -342,9 +342,10 @@ private fun FullScreen() {
  * Plays the bead tick with little delay (SoundPool), at the media volume.
  * One stream only: a tick (45 ms) is always over before the next pull
  * (80 ms at least). With 4, the 3rd tick after opening the maala always
- * came out doubled ("ta-tak"), never again until the next opening; our
- * best guess is the pool setting up a new stream for each of the first
- * plays, so now there's one, set up once (0.1.40, with the tick at 48 kHz).
+ * came out doubled ("ta-tak"), never again until the next opening, it
+ * seems from the pool setting up a new stream for each of the first plays.
+ * One stream, set up once, and the tick at 48 kHz fixed it (0.1.40,
+ * confirmed on our Galaxy S25+).
  */
 private class BeadTicker(context: Context) {
     private val pool = SoundPool.Builder()

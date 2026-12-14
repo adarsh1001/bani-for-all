@@ -1,5 +1,6 @@
 package app.baniforall.ui.theme
 
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -48,3 +49,8 @@ fun BaniTheme(
         content = content,
     )
 }
+
+/** The app is showing its light theme (read from the background, so it follows Light, Dark and Auto). */
+@Composable
+fun isLightTheme(): Boolean =
+    MaterialTheme.colorScheme.background.luminance() >= 0.5f

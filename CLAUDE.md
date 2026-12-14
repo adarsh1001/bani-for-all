@@ -52,7 +52,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   feature: search (first letters, ranking, filters, Angs, Recent), banis
   (Nitnem, More banis, morning Next), readers (marker joining, vishraams,
   Sukhmani's 24 pages, reader defaults, auto-scroll speeds), bookmarks,
-  Track (and its haptics), the search mode switch's haptic, daswand, money, the simran maala (its rules, and
+  Track (and its haptics), the search mode switch's haptic, the simran maala (its rules, and
   its screen driven by swipes), and every user.db migration. **When a feature changes or a
   new one lands, add or update its tests in the same change.**
 - They run on the computer under **Robolectric** (no phone, no emulator):
@@ -129,8 +129,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   - Four tiles, two per row: **Nitnem** ("7 daily banis": Ardaas isn't counted, it's a
     prayer, not a bani, owner; the page still lists all 8), **More banis**
     ("22 banis"; named "Other banis" until 0.1.18, and code names still
-    say "Other"), **Bookmarks** ("Saved shabads"), **Track** ("Paath/Daswand";
-    was "Progress" / "Paath and daswand" until 0.1.19; code names still say
+    say "Other"), **Bookmarks** ("Saved shabads"), **Track** ("Paath progress";
+    "Paath/Daswand" until 0.1.40, "Progress" / "Paath and daswand" until 0.1.19; code names still say
     Progress; no "Coming soon" on the tiles, owner). Each is
     `surfaceContainerHigh` (as the recent-search rows), with a 44dp circle
     of `primary` at 16% holding a `primary` icon (the title's color), the
@@ -403,7 +403,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     **Folder colors (owner's rule, 0.1.40):** the person picks one of the
     7 VIBGYOR colors (violet, indigo, blue, green, yellow, orange, red)
     when making a folder, with the same swatch row as daily paaths
-    (`ColorChoice` in `TrackSheets.kt`), and can change it later. A new
+    (`ColorChoice` in `ui/components/Rainbow.kt`), and can change it later. A new
     folder is offered the color after the last folder made
     (`counters.next_folder_color` in user.db). Until 0.1.39 colors were
     given automatically in creation order; folders made then keep them.
@@ -428,7 +428,10 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     fallback (it would wipe people's bookmarks). Version 2 (0.1.19) added
     folder colors (`MIGRATION_1_2`: existing folders colored in creation
     order, the counter continuing after them); version 3 the Track page's
-    tables; version 4 daswand. One shared `UserDatabase.open` instance. Android backup is allowed,
+    tables; version 4 daswand, which version 5 (0.1.41, `MIGRATION_4_5`)
+    dropped again with its tables and entries (see "Daswand"); version 3
+    goes straight to 5 (`MIGRATION_3_5`, nothing to do). The code names
+    daswand only where it must: the drop and its test, and `4.json`. One shared `UserDatabase.open` instance. Android backup is allowed,
     so it's backed up with the phone.
 
 - **App icon** (owner's pick "K", 0.1.26; mockups "App icon: 5 new ideas"
@@ -448,9 +451,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 - **Track** (`ui/track/`, `data/TrackRepository.kt`; owner's spec, mockups
   "Track page: daily grid, wheels, counters" on the keypad canvas, after the
   owner's habit-tracker screenshot). One page, three sections, **all empty
-  by default** (dashed hint cards that also add), then a Daswand card that
-  opens its own page (see "Daswand"; the card shows the live balance once
-  it's set up).
+  by default** (dashed hint cards that also add).
   **Everything is by hand; nothing in the readers changes or reads it**
   (owner: no one does sehaj paath on the phone). **No history, no dates**:
   the only thing kept over time is 7 days of ticks.
@@ -484,23 +485,16 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     the count and the gaps around − and + do nothing (owner, 0.1.40: a
     slightly missed + opened it). Stored in user.db (version 3, `MIGRATION_2_3`: new tables only).
 
-- **Daswand** (`ui/track/DaswandScreen.kt`, `DaswandSheets.kt`,
-  `data/Money.kt`; owner's spec, mockups "Daswand page" on the keypad
-  canvas). The big number is what's set aside and ready to give; **only
-  entries change it** (Add: set aside; Give: given), each with an amount,
-  a date (today by default, any past date, never future) and an optional
-  note. **No manual balance** (owner): mistakes are fixed by editing or
-  deleting the entry. First time: pick the currency (default: the phone
-  region's; every currency in use today; **set once, never changed, no
-  conversion**, owner; **no "Start over"**, owner: clearing the app's data
-  does that) and a starting amount (the first entry, `is_start`, may be
-  0). The balance can go below zero ("Given ahead"). The page shows the
-  latest 10 entries, then "See all history" (only when there are more);
-  both grouped by month with the month's totals. "This year" excludes the
-  starting amount. Amounts are stored as whole minor units (paise, cents);
-  formatting and the decimal mark follow the phone (ICU), decimals follow
-  the currency. Dates are epoch days; the date picker works in UTC days so
-  dates never shift with the time zone. user.db version 4 (`MIGRATION_3_4`).
+- **Daswand: taken out in 0.1.41** (owner). It was a page off Track for
+  money set aside and given, until 0.1.40. Owner: a money tracker
+  doesn't fit a bani app (Track is three kinds of paath, and Daswand stood
+  out), and money records are sensitive enough to want a lock, which would
+  need the `USE_BIOMETRIC` permission; the app has none. It may become an
+  app of its own (several "piggy banks", daswand one of them). Its
+  decisions are kept in `~/Claude/Daswand/SPEC.md` (outside this repo) and
+  its code at the local git tag `daswand-archive` (0.1.40; not pushed).
+  user.db version 5 drops its tables (pre-release, no users relying on it).
+  Don't bring money features back into this app.
 
 - **Simran maala** (`ui/maala/`; owner's idea, design C of the mockups
   "Simran maala: 3 designs" on the keypad canvas). Opened from a small
@@ -522,6 +516,18 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   stays at the top; beads slip behind it. **The count starts from 0 on
   every opening** (owner); only the sound on/off is saved (`maala_sound`).
   Not scaled by the app text size.
+
+## Code layout
+
+- Feature packages (`ui/home`, `ui/bookmarks`, `ui/track`, `ui/reader`,
+  `ui/search`, `ui/settings`, `ui/maala`) depend on `ui/components` and
+  `ui/theme`, not on each other (only navigation wires them together, and
+  the reader shows bookmarks' `BookmarkButton`). Anything two features
+  share goes in `ui/components` (Dec 2026 tidy): `PageScaffold` (the
+  frame most pages use), `Sheets.kt` (`ActionsSheet`, `SheetButtons`),
+  `Groups.kt` (`groupShape`, `TintedIcon`), `Rainbow.kt` (the VIBGYOR
+  palette: `rainbowColors`, `rainbowColor`, `ColorChoice`). Light/dark
+  is `isLightTheme()` in `ui/theme`.
 
 ## Gotchas
 
@@ -633,4 +639,5 @@ None open.
    OS lists sources (e.g. Sahib Singh, Bhai Vir Singh, Manmohan Singh) without
    clearing them, and v1 deliberately ships none.
 3. ~~Bookmarks in folders~~: done (see "Bookmarks" above).
-4. ~~Track page~~ and ~~Daswand~~: done (see "Track" and "Daswand" above).
+4. ~~Track page~~: done (see "Track" above). Daswand was built, then taken
+   out (see "Daswand").

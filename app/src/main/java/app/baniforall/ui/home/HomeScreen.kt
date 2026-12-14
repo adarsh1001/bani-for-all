@@ -1,5 +1,9 @@
 package app.baniforall.ui.home
 
+import app.baniforall.ui.theme.isLightTheme
+import app.baniforall.ui.components.TintedIcon
+import app.baniforall.ui.components.groupShape
+import app.baniforall.ui.components.rainbowColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,7 +46,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.contentDescription
@@ -77,9 +80,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.filled.Folder
-import app.baniforall.ui.bookmarks.folderColors
-import app.baniforall.ui.bookmarks.groupShape
-import app.baniforall.ui.bookmarks.TintedIcon
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import app.baniforall.ui.components.bookmarksRepository
@@ -163,7 +163,7 @@ fun HomeContent(
         // lavender there, was too light).
         floatingActionButton = {
             val scheme = MaterialTheme.colorScheme
-            val light = scheme.background.luminance() >= 0.5f
+            val light = isLightTheme()
             FloatingActionButton(
                 onClick = actions.openSearch,
                 containerColor = if (light) scheme.primary else scheme.primaryContainer,
@@ -252,7 +252,7 @@ private fun HomeTiles(nitnemCount: Int, otherBaniCount: Int, bookmarkCount: Int,
             Icons.Outlined.BookmarkBorder,
             actions.openBookmarks,
         ),
-        Tile("Track", "Paath/Daswand", Icons.Outlined.Insights, actions.openProgress),
+        Tile("Track", "Paath progress", Icons.Outlined.Insights, actions.openProgress),
     )
     val labelStyle = MaterialTheme.typography.titleMedium
     val descriptionStyle = MaterialTheme.typography.bodySmall
@@ -339,7 +339,7 @@ private fun BookmarksSection(bookmarks: List<HomeBookmark>, onOpen: (HomeBookmar
                             Icon(
                                 Icons.Filled.Folder,
                                 contentDescription = null,
-                                tint = folderColors(bookmark.folderColor).second,
+                                tint = rainbowColors(bookmark.folderColor).second,
                                 modifier = Modifier.size(16.dp),
                             )
                             Text(

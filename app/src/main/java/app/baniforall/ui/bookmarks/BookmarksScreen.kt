@@ -1,5 +1,10 @@
 package app.baniforall.ui.bookmarks
 
+import app.baniforall.ui.components.ActionsSheet
+import app.baniforall.ui.components.PageScaffold
+import app.baniforall.ui.components.SheetAction
+import app.baniforall.ui.components.TintedIcon
+import app.baniforall.ui.components.groupShape
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -50,7 +55,6 @@ import app.baniforall.ui.components.SquircleShape
 import app.baniforall.ui.components.bookmarksRepository
 import app.baniforall.ui.components.repository
 import app.baniforall.ui.components.withoutVishraams
-import app.baniforall.ui.settings.SettingsScaffold
 import app.baniforall.ui.theme.GurmukhiSmallStyle
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
@@ -81,8 +85,8 @@ fun BookmarksScreen(onOpenFolder: (FolderSummary) -> Unit, onOpenSearch: () -> U
     var deleting by remember { mutableStateOf<FolderSummary?>(null) }
     var creatingColor by remember { mutableStateOf<Int?>(null) } // set: the New folder sheet is open
 
-    SettingsScaffold("Bookmarks", onBack) {
-        val list = folders ?: return@SettingsScaffold // still loading: just the title
+    PageScaffold("Bookmarks", onBack) {
+        val list = folders ?: return@PageScaffold // still loading: just the title
         if (list.isEmpty()) {
             EmptyCard(
                 icon = Icons.Outlined.BookmarkBorder,
@@ -258,8 +262,8 @@ fun FolderScreen(
     var newFolderFor by remember { mutableStateOf<Pair<BookmarkRow, Int>?>(null) } // the row, and the color offered
 
     val folderName = name ?: initialName
-    SettingsScaffold(folderName, onBack) {
-        val list = rows ?: return@SettingsScaffold
+    PageScaffold(folderName, onBack) {
+        val list = rows ?: return@PageScaffold
         if (list.isEmpty()) {
             EmptyCard(
                 icon = Icons.Outlined.Folder,

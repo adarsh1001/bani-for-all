@@ -1,23 +1,19 @@
 package app.baniforall.ui.track
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import app.baniforall.ui.components.ColorChoice
+import app.baniforall.ui.components.SheetButtons
+import app.baniforall.ui.components.rainbowColor
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -35,16 +31,11 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -56,12 +47,9 @@ import app.baniforall.data.TrackRepository
 import app.baniforall.data.TrackRepository.Companion.SEHAJ_SOURCE
 import app.baniforall.data.TrackRepository.Companion.SGGS_ANGS
 import app.baniforall.data.db.LineEntity
-import app.baniforall.data.user.FOLDER_COLOR_COUNT
 import app.baniforall.data.user.SehajPaathEntity
 import app.baniforall.ui.components.withoutVishraams
 import app.baniforall.ui.theme.GurmukhiSmallStyle
-
-private val COLOR_NAMES = listOf("Violet", "Indigo", "Blue", "Green", "Yellow", "Orange", "Red")
 
 /**
  * Add or edit a daily paath: its title (the person's own) and a color from
@@ -94,7 +82,7 @@ fun DailyPaathSheet(
                 onValueChange = { if (it.length <= MAX_TITLE) title = it },
                 label = { Text("Title") },
                 singleLine = true,
-                textStyle = LocalTextStyle.current.copy(color = paathColor(color)),
+                textStyle = LocalTextStyle.current.copy(color = rainbowColor(color)),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
             )
@@ -102,43 +90,6 @@ fun DailyPaathSheet(
             SheetButtons(saveLabel = if (isNew) "Add" else "Save", enabled = clean.isNotEmpty(), onCancel = onDismiss) {
                 onSave(clean, color)
             }
-        }
-    }
-}
-
-/**
- * "Color" and the rainbow's 7 dots (violet ... red), the chosen one ringed
- * and ticked. Shared by daily paaths and bookmark folders.
- */
-@Composable
-fun ColorChoice(selected: Int, onPick: (Int) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Color", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            repeat(FOLDER_COLOR_COUNT) { c ->
-                Swatch(paathColor(c), COLOR_NAMES[c], selected = c == selected, onClick = { onPick(c) })
-            }
-        }
-    }
-}
-
-/** One color to pick: a dot, ringed and ticked when chosen. */
-@Composable
-private fun Swatch(color: Color, name: String, selected: Boolean, onClick: () -> Unit) {
-    val ring = MaterialTheme.colorScheme.onSurface
-    Box(
-        Modifier
-            .size(44.dp)
-            .clip(CircleShape)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .semantics { contentDescription = name }
-            .then(if (selected) Modifier.border(2.dp, ring, CircleShape) else Modifier)
-            .padding(4.dp)
-            .background(color, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (selected) {
-            Icon(Icons.Outlined.Check, contentDescription = null, tint = MaterialTheme.colorScheme.surface, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -262,11 +213,36 @@ private fun WheelLabel(text: String, modifier: Modifier = Modifier, align: TextA
     )
 }
 
-/** Cancel and the main button, at the end of a sheet. */
+/** Name or rename something with a title (a counter). The button stays off until there's a title. */
 @Composable
-fun SheetButtons(saveLabel: String, enabled: Boolean, onCancel: () -> Unit, onSave: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-        TextButton(onClick = onCancel) { Text("Cancel") }
-        Button(onClick = onSave, enabled = enabled) { Text(saveLabel) }
-    }
+fun TitleDialog(
+    title: String,
+    initial: String = "",
+    confirmLabel: String,
+    onConfirm: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var name by rememberSaveable { mutableStateOf(initial) }
+    val clean = TrackRepository.cleanTitle(name)
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { if (it.length <= MAX_TITLE) name = it },
+                label = { Text("Title") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { if (clean.isNotEmpty()) onConfirm(clean) }),
+                modifier = Modifier.fillMaxWidth().focusRequester(focus),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(clean) }, enabled = clean.isNotEmpty()) { Text(confirmLabel) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }

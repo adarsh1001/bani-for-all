@@ -1,5 +1,12 @@
 package app.baniforall.ui.track
 
+import app.baniforall.ui.theme.isLightTheme
+import app.baniforall.ui.components.ActionsSheet
+import app.baniforall.ui.components.PageScaffold
+import app.baniforall.ui.components.SheetAction
+import app.baniforall.ui.components.TintedIcon
+import app.baniforall.ui.components.groupShape
+import app.baniforall.ui.components.rainbowColor
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -27,10 +34,8 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Remove
@@ -68,7 +73,6 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
@@ -88,24 +92,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.baniforall.data.GurbaniRepository
-import app.baniforall.data.Money
 import app.baniforall.data.TrackRepository
 import app.baniforall.data.TrackRepository.Companion.DAYS_KEPT
 import app.baniforall.data.TrackRepository.Companion.SGGS_ANGS
 import app.baniforall.data.user.DailyPaathEntity
 import app.baniforall.data.user.PaathCounterEntity
 import app.baniforall.data.user.SehajPaathEntity
-import app.baniforall.ui.bookmarks.ActionsSheet
-import app.baniforall.ui.bookmarks.FolderNameDialog
-import app.baniforall.ui.bookmarks.SheetAction
-import app.baniforall.ui.bookmarks.TintedIcon
-import app.baniforall.ui.bookmarks.folderColors
-import app.baniforall.ui.bookmarks.groupShape
 import app.baniforall.ui.components.SquircleShape
 import app.baniforall.ui.components.repository
 import app.baniforall.ui.components.trackRepository
 import app.baniforall.ui.components.withoutVishraams
-import app.baniforall.ui.settings.SettingsScaffold
 import app.baniforall.ui.theme.GurmukhiSmallStyle
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -128,8 +124,7 @@ import java.util.Locale
 /*
  * The Track page (home page's Track tile; our spec and mockups "Track
  * page: daily grid, wheels, counters" on the keypad canvas). Three sections,
- * each empty until the person adds something, then a card to Daswand, which
- * has its own page:
+ * each empty until the person adds something:
  * - Daily paath: a grid like a habit tracker's: the
  *   person's paaths as rows, in their own titles and colors; days as
  *   columns, today first, then the 6 days before (3 on screen, swipe for
@@ -157,8 +152,6 @@ data class TrackState(
     val ticks: Set<Pair<Long, Long>>,
     val sehaj: List<SehajRow>,
     val counters: List<PaathCounterEntity>,
-    /** "₹12,000 ready to give", or null before daswand is set up. */
-    val daswand: String?,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -184,18 +177,10 @@ class TrackViewModel(private val track: TrackRepository, gurbani: GurbaniReposit
         list.map { SehajRow(it, it.lineId?.let { id -> lines[id]?.gurmukhi }) }
     }
 
-    private val daswand = combine(track.daswand, track.daswandEntries) { daswand, entries ->
-        daswand?.let {
-            val money = Money(it.currency)
-            val balance = entries.sumOf { e -> e.amount }
-            money.format(balance) + if (balance < 0) " given ahead" else " ready to give"
-        }
-    }
-
     /** Null while loading. */
     val state: StateFlow<TrackState?> =
-        combine(track.dailyPaaths, ticks, sehaj, track.counters, daswand) { daily, (day, tickSet), sehaj, counters, daswand ->
-            TrackState(day, daily, tickSet, sehaj, counters, daswand)
+        combine(track.dailyPaaths, ticks, sehaj, track.counters) { daily, (day, tickSet), sehaj, counters ->
+            TrackState(day, daily, tickSet, sehaj, counters)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun setTick(paathId: Long, day: Long, done: Boolean) {
@@ -231,7 +216,7 @@ private data class DailyEdit(val paath: DailyPaathEntity?, val color: Int)
 private data class SehajEdit(val paath: SehajPaathEntity?)
 
 @Composable
-fun TrackScreen(onOpenDaswand: () -> Unit, onBack: () -> Unit) {
+fun TrackScreen(onBack: () -> Unit) {
     val track = trackRepository()
     val gurbani = repository()
     val vm = viewModel { TrackViewModel(track, gurbani) }
@@ -267,8 +252,8 @@ fun TrackScreen(onOpenDaswand: () -> Unit, onBack: () -> Unit) {
     val addSehaj: () -> Unit = { sehajSheet = SehajEdit(null) }
     val addCounter: () -> Unit = { addingCounter = true }
 
-    SettingsScaffold("Track", onBack) {
-        val s = state ?: return@SettingsScaffold // still loading: just the title
+    PageScaffold("Track", onBack) {
+        val s = state ?: return@PageScaffold // still loading: just the title
 
         SectionHeader("Daily paath", onAdd = addDaily)
         if (s.daily.isEmpty()) {
@@ -313,9 +298,6 @@ fun TrackScreen(onOpenDaswand: () -> Unit, onBack: () -> Unit) {
                 }
             }
         }
-
-        Spacer(Modifier.height(12.dp))
-        DaswandCard(s.daswand, onOpenDaswand)
 
         if (s.daily.isNotEmpty() || s.sehaj.isNotEmpty() || s.counters.isNotEmpty()) {
             Text(
@@ -406,9 +388,8 @@ fun TrackScreen(onOpenDaswand: () -> Unit, onBack: () -> Unit) {
         )
     }
     if (addingCounter) {
-        FolderNameDialog(
+        TitleDialog(
             title = "New counter",
-            label = "Title",
             confirmLabel = "Add",
             onConfirm = { title ->
                 addingCounter = false
@@ -418,9 +399,8 @@ fun TrackScreen(onOpenDaswand: () -> Unit, onBack: () -> Unit) {
         )
     }
     renamingCounter?.let { counter ->
-        FolderNameDialog(
+        TitleDialog(
             title = "Rename counter",
-            label = "Title",
             initial = counter.title,
             confirmLabel = "Rename",
             onConfirm = { title ->
@@ -442,17 +422,6 @@ private fun millisToMidnight(): Long {
     val now = ZonedDateTime.now(zone)
     val midnight = now.toLocalDate().plusDays(1).atStartOfDay(zone)
     return Duration.between(now, midnight).toMillis() + 500
-}
-
-/**
- * A daily paath's color (0-6, the folders' rainbow) for text and ticks: the
- * folder's lighter front in dark mode, its deeper back in light mode, so
- * it reads on the page.
- */
-@Composable
-fun paathColor(color: Int): Color {
-    val (back, front) = folderColors(color)
-    return if (MaterialTheme.colorScheme.background.luminance() >= 0.5f) back else front
 }
 
 /** A section's title (16dp in, like home's) and its Add button. */
@@ -542,7 +511,7 @@ private fun DailyGrid(
             }
         }
         paaths.forEach { paath ->
-            val color = paathColor(paath.color)
+            val color = rainbowColor(paath.color)
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     paath.title,
@@ -585,7 +554,7 @@ internal fun doneOn(paaths: List<DailyPaathEntity>, ticks: Set<Pair<Long, Long>>
  */
 @Composable
 private fun doneGreen(): Pair<Color, Color> =
-    if (MaterialTheme.colorScheme.background.luminance() >= 0.5f) Color(0xFF2E8B4E) to Color.White
+    if (isLightTheme()) Color(0xFF2E8B4E) to Color.White
     else Color(0xFF5CC27D) to Color(0xFF0E2A17)
 
 /**
@@ -850,31 +819,5 @@ internal fun CounterRow(counter: PaathCounterEntity, shape: SquircleShape, onCha
                 Icon(Icons.Outlined.Add, contentDescription = "Add one to ${counter.title}")
             }
         }
-    }
-}
-
-/** Opens the Daswand page (its own page). */
-@Composable
-private fun DaswandCard(summary: String?, onOpen: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(SquircleShape(38.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .clickable(onClick = onOpen)
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        TintedIcon(Icons.Outlined.AccountBalanceWallet, 44.dp, MaterialTheme.colorScheme.tertiary)
-        Column(Modifier.weight(1f)) {
-            Text("Daswand", style = MaterialTheme.typography.titleMedium)
-            Text(
-                summary ?: "Track what’s due and what you’ve given",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

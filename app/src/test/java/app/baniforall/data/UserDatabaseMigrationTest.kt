@@ -6,7 +6,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.baniforall.TestData
 import app.baniforall.data.user.MIGRATION_1_2
 import app.baniforall.data.user.MIGRATION_2_3
-import app.baniforall.data.user.MIGRATION_3_4
+import app.baniforall.data.user.MIGRATION_3_5
+import app.baniforall.data.user.MIGRATION_4_5
 import app.baniforall.data.user.UserDatabase
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -24,7 +25,7 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class UserDatabaseMigrationTest {
     private val name = "migration-test.db"
-    private val all = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+    private val all = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_5, MIGRATION_4_5)
 
     @get:Rule
     val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), UserDatabase::class.java)
@@ -36,7 +37,7 @@ class UserDatabaseMigrationTest {
             execSQL("INSERT INTO bookmarks (shabad_id, line_id, folder_id, created_at) VALUES ('UN3', 'NBGW', 1, 300)")
             close()
         }
-        val db = helper.runMigrationsAndValidate(name, 4, true, *all)
+        val db = helper.runMigrationsAndValidate(name, 5, true, *all)
 
         // Folders colored in the order they were made: Old (50), Daily (100), Kirtan (200).
         db.query("SELECT name, color FROM folders ORDER BY created_at").use {
@@ -52,8 +53,8 @@ class UserDatabaseMigrationTest {
             it.moveToFirst()
             assertEquals(Triple("UN3", "NBGW", 1L), Triple(it.getString(0), it.getString(1), it.getLong(2)))
         }
-        // The Track and daswand tables are there, empty.
-        for (table in listOf("daily_paaths", "daily_ticks", "sehaj_paaths", "paath_counters", "daswand", "daswand_entries")) {
+        // The Track tables are there, empty.
+        for (table in listOf("daily_paaths", "daily_ticks", "sehaj_paaths", "paath_counters")) {
             db.query("SELECT COUNT(*) FROM $table").use {
                 it.moveToFirst()
                 assertEquals(0, it.getInt(0))
@@ -66,11 +67,17 @@ class UserDatabaseMigrationTest {
     fun `each update on its own matches its schema`() {
         helper.createDatabase(name, 2).close()
         helper.runMigrationsAndValidate(name, 3, true, MIGRATION_2_3).close()
-        helper.runMigrationsAndValidate(name, 4, true, MIGRATION_3_4).close()
+        helper.runMigrationsAndValidate(name, 5, true, MIGRATION_3_5).close()
     }
 
     @Test
-    fun `Track data from version 3 survives the daswand update`() {
+    fun `version 4 on its own updates to its schema`() {
+        helper.createDatabase(name, 4).close()
+        helper.runMigrationsAndValidate(name, 5, true, MIGRATION_4_5).close()
+    }
+
+    @Test
+    fun `Track data from version 3 survives every later update`() {
         helper.createDatabase(name, 3).apply {
             execSQL("INSERT INTO daily_paaths (id, title, color, created_at) VALUES (1, 'Japji Sahib', 0, 1)")
             execSQL("INSERT INTO daily_ticks (paath_id, day) VALUES (1, 20000)")
@@ -78,7 +85,7 @@ class UserDatabaseMigrationTest {
             execSQL("INSERT INTO paath_counters (title, count, created_at) VALUES ('Extra Japji', 6, 1)")
             close()
         }
-        helper.runMigrationsAndValidate(name, 4, true, MIGRATION_3_4).close()
+        helper.runMigrationsAndValidate(name, 5, true, MIGRATION_3_5).close()
 
         val app = Room.databaseBuilder(TestData.context, UserDatabase::class.java, name)
             .addMigrations(*all)
@@ -92,5 +99,26 @@ class UserDatabaseMigrationTest {
             assertEquals(6, track.counters.first().single().count)
         }
         app.close()
+    }
+
+    @Test
+    fun `taking the money tracker out drops its tables and entries, and keeps everything else`() {
+        helper.createDatabase(name, 4).apply {
+            execSQL("INSERT INTO folders (id, name, created_at, color) VALUES (1, 'Daily', 100, 3)")
+            execSQL("INSERT INTO bookmarks (shabad_id, line_id, folder_id, created_at) VALUES ('UN3', 'NBGW', 1, 300)")
+            execSQL("INSERT INTO paath_counters (title, count, created_at) VALUES ('Extra Japji', 6, 1)")
+            execSQL("INSERT INTO daswand (id, currency, created_at) VALUES (1, 'INR', 1)")
+            execSQL("INSERT INTO daswand_entries (amount, day, note, is_start, created_at) VALUES (500000, 20000, NULL, 1, 1)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(name, 5, true, MIGRATION_4_5)
+        db.query("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'daswand%'").use {
+            assertEquals(0, it.count)
+        }
+        db.query("SELECT (SELECT COUNT(*) FROM bookmarks), (SELECT color FROM folders), (SELECT count FROM paath_counters)").use {
+            it.moveToFirst()
+            assertEquals(Triple(1, 3, 6), Triple(it.getInt(0), it.getInt(1), it.getInt(2)))
+        }
+        db.close()
     }
 }

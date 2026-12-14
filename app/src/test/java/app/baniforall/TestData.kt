@@ -35,7 +35,7 @@ object TestData {
         return GurbaniRepository(context) { db }
     }
 
-    /** An empty user database (bookmarks, Track, daswand), in memory: gone after the test. */
+    /** An empty user database (bookmarks, Track), in memory: gone after the test. */
     fun userDatabase(): UserDatabase =
         Room.inMemoryDatabaseBuilder(context, UserDatabase::class.java)
             .allowMainThreadQueries()

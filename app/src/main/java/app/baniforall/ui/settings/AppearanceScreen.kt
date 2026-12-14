@@ -1,5 +1,6 @@
 package app.baniforall.ui.settings
 
+import app.baniforall.ui.components.PageScaffold
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -55,7 +56,7 @@ fun AppearanceScreen(onBack: () -> Unit) {
     val amoledBlack by repo.amoledBlack.collectAsStateWithLifecycle(initialValue = false)
     val appTextSize by repo.appTextSize.collectAsStateWithLifecycle(initialValue = AppTextSize.DEFAULT)
 
-    SettingsScaffold("Appearance", onBack) {
+    PageScaffold("Appearance", onBack) {
         SectionLabel("Theme")
         Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             for (mode in ThemeMode.entries) {

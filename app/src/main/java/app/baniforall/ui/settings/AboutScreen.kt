@@ -1,5 +1,6 @@
 package app.baniforall.ui.settings
 
+import app.baniforall.ui.components.PageScaffold
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -53,7 +54,7 @@ fun AboutScreen(onBack: () -> Unit) {
     // With no browser installed, openUri throws: then the tap does nothing.
     val open: (String) -> Unit = { url -> runCatching { uriHandler.openUri(url) } }
 
-    SettingsScaffold("About", onBack, bigTitle = false) {
+    PageScaffold("About", onBack, bigTitle = false) {
         Column(
             Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

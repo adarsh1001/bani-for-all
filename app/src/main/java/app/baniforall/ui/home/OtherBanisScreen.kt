@@ -1,5 +1,6 @@
 package app.baniforall.ui.home
 
+import app.baniforall.ui.components.PageScaffold
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.HorizontalDivider
@@ -31,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import app.baniforall.data.db.BaniEntity
 import app.baniforall.ui.components.repository
 import app.baniforall.ui.theme.GurmukhiSmallStyle
-import app.baniforall.ui.settings.SettingsScaffold
 
 /**
  * Every bani not in Nitnem (from the home page's More banis tile): Asa Ki Var,
@@ -46,7 +46,7 @@ fun OtherBanisScreen(onOpenBani: (String) -> Unit, onBack: () -> Unit) {
     // tile's count), so nothing pops in while the page slides in.
     val banis by produceState(repo.cachedOtherBanis()) { value = repo.otherBanis() }
     // Same frame as the settings pages: big centered title, then the list.
-    SettingsScaffold("More banis", onBack) {
+    PageScaffold("More banis", onBack) {
         banis?.forEach { bani -> BaniCard(bani, onClick = { onOpenBani(bani.id) }) }
     }
 }
@@ -64,7 +64,7 @@ fun NitnemScreen(onOpenBani: (String) -> Unit, onBack: () -> Unit) {
     val repo = repository()
     // Ready on the first frame: home has already read it (for the tile).
     val banis by produceState(repo.cachedNitnemBanis()) { value = repo.nitnemBanis() }
-    SettingsScaffold("Nitnem", onBack) {
+    PageScaffold("Nitnem", onBack) {
         banis?.let { NitnemContents(it, onOpenBani) }
     }
 }

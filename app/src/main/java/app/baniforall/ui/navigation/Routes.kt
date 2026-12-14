@@ -32,14 +32,6 @@ data class FolderRoute(val folderId: Long, val name: String) : NavKey
 @Serializable
 data object ProgressRoute : NavKey
 
-/** Daswand, its own page (from the Track page). */
-@Serializable
-data object DaswandRoute : NavKey
-
-/** Every daswand entry (the Daswand page's "See all history"). */
-@Serializable
-data object DaswandHistoryRoute : NavKey
-
 /** The simran maala (home page, beside Settings). Full screen. */
 @Serializable
 data object MaalaRoute : NavKey

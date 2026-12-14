@@ -21,8 +21,6 @@ import app.baniforall.ui.home.OtherBanisScreen
 import app.baniforall.ui.home.NitnemScreen
 import app.baniforall.ui.bookmarks.BookmarksScreen
 import app.baniforall.ui.bookmarks.FolderScreen
-import app.baniforall.ui.track.DaswandHistoryScreen
-import app.baniforall.ui.track.DaswandScreen
 import app.baniforall.ui.track.TrackScreen
 import app.baniforall.ui.maala.MaalaScreen
 
@@ -125,23 +123,7 @@ fun BaniNavHost(darkTheme: Boolean, appTextScale: Float) {
             }
             entry<ProgressRoute> {
                 AppTextScale(appTextScale) {
-                    TrackScreen(
-                        onOpenDaswand = { backStack.add(DaswandRoute) },
-                        onBack = { backStack.removeLastOrNull() },
-                    )
-                }
-            }
-            entry<DaswandRoute> {
-                AppTextScale(appTextScale) {
-                    DaswandScreen(
-                        onOpenHistory = { backStack.add(DaswandHistoryRoute) },
-                        onBack = { backStack.removeLastOrNull() },
-                    )
-                }
-            }
-            entry<DaswandHistoryRoute> {
-                AppTextScale(appTextScale) {
-                    DaswandHistoryScreen(onBack = { backStack.removeLastOrNull() })
+                    TrackScreen(onBack = { backStack.removeLastOrNull() })
                 }
             }
             // Its own fixed sizes, like the readers: not scaled by the app text size.
