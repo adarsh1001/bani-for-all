@@ -83,6 +83,10 @@ Planned: transliteration, translations, and Larivaar (gurbani with the words joi
 
 Requires Android 12 or newer. Built with Kotlin, Jetpack Compose, Material 3 and Room.
 
+## Web app
+
+The installable web app uses the same bundled Gurbani data as Android. See the [web app guide](web/README.md) for building, hosting, and adding it to an iPhone Home Screen.
+
 ## Gurbani text: Shabad OS
 
 All gurbani in this app comes from the **[Shabad OS Database](https://github.com/shabados/shabados/tree/main/database)**,
