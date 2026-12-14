@@ -298,15 +298,6 @@ fun TrackScreen(onBack: () -> Unit) {
                 }
             }
         }
-
-        if (s.daily.isNotEmpty() || s.sehaj.isNotEmpty() || s.counters.isNotEmpty()) {
-            Text(
-                "Long-press a paath or counter to edit or delete it.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
-        }
     }
 
     menuFor?.let { item ->
