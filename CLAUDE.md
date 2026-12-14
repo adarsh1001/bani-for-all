@@ -560,14 +560,18 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   with credentials in `~/.gradle/gradle.properties` (`baniforall.*`). Neither is
   ever committed. Without them, release builds fall back to the debug key. Every
   public APK must be signed with this key, or users can't update.
-- **Releases:** GitHub pre-releases, tagged `vX.Y.Z`, with the APK attached
-  (`gh release create ... --prerelease`). Bump `versionCode` and `versionName` in
+- **Releases:** tagged `vX.Y.Z`, with the APK attached. 0.1.x were
+  pre-releases (`--prerelease`); **1.0.0 (Dec 14, 2026) was the first full
+  release**, and releases since are full releases (marked Latest), titled with
+  the version only (e.g. "1.0.1": the app may be renamed before a store
+  release; the package ID `app.baniforall` must never change, or installs
+  can't update). Bump `versionCode` and `versionName` in
   `app/build.gradle.kts` for every release; Android won't update to an equal or
   lower `versionCode`.
   Releases are built and signed only on the owner's computer (the key never
   leaves it; the owner doesn't use cloud sessions for this project). Release
   notes follow the previous release's format: "Changes since", Install,
-  SHA-256, the Shabad OS commit. After publishing, download the asset back and
+  SHA-256, the Shabad OS commit (1.0.0's listed the features instead). After publishing, download the asset back and
   compare its checksum, and check the prerelease flag and tag.
 - `FirstLetters.normalizeGurmukhi`/`normalizeLatin` silently drop digits, so
   `SearchViewModel` must classify the query (letters / digits / mixed) BEFORE
