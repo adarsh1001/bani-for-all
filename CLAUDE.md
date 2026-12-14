@@ -444,7 +444,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   All three adaptive layers (`ic_launcher_background/foreground/monochrome`)
   are **generated** by `tools/icon/build_icon.py` from the app's own Noto
   Sans Gurmukhi (fontTools + skia-pathops, build-time only); edit the
-  script, not the XML. The monochrome layer (themed icons) cuts the letters
+  script, not the XML. The README's logo, `docs/icon.svg`, is made from those layers
+  by `tools/icon/icon_svg.py` (run it after `build_icon.py`). The monochrome layer (themed icons) cuts the letters
   out of the pages and keeps the sun clear of the book. About shows the
   same layers.
 
