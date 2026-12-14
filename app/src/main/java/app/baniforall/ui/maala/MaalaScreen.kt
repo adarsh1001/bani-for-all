@@ -18,8 +18,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -32,6 +31,7 @@ import androidx.compose.material.icons.automirrored.outlined.VolumeOff
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -69,6 +69,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.baniforall.R
+import app.baniforall.ui.components.TopBarInsets
 import app.baniforall.ui.components.settingsRepository
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -83,12 +84,13 @@ import kotlin.math.sin
  * design C of the mockups "Simran maala: 3 designs" on the keypad canvas):
  * a 27-bead hand maala, white on pure black whatever the theme, full
  * screen (no status or navigation bar), screen kept on. The thumb pulls one
- * bead down at a time in the strip to the maala's right: only downward,
- * one bead per pull however far the thumb goes. Each bead clicks (a heavy
+ * bead down at a time in the strip to the maala's right (or, for the left
+ * hand, its left: the whole maala mirrored): only downward, one bead per
+ * pull however far the thumb goes. Each bead clicks (a heavy
  * vibration) and ticks (our own sound, res/raw/bead_tick_high.wav from
  * tools/sound/bead_tick.py); a finished round clicks twice. The count
  * starts from 0 every time the page opens; nothing is saved but the
- * sound on/off.
+ * sound on/off and the hand.
  */
 
 /** Between the two heavy clicks that mark a finished round. */
@@ -104,6 +106,7 @@ private val DIM = Color(0xFF8A8A8A)
 fun MaalaScreen(onBack: () -> Unit) {
     val settings = settingsRepository()
     val soundOn by settings.maalaSound.collectAsStateWithLifecycle(initialValue = true)
+    val leftHand by settings.maalaLeftHand.collectAsStateWithLifecycle(initialValue = false)
     val scope = rememberCoroutineScope()
     val view = LocalView.current
     val ticker = rememberBeadTicker()
@@ -134,29 +137,35 @@ fun MaalaScreen(onBack: () -> Unit) {
         val density = LocalDensity.current
         val widthPx = constraints.maxWidth.toFloat()
         val heightPx = constraints.maxHeight.toFloat()
-        // The maala a little left of center, leaving room for the thumb on its right.
+        // The maala a little off center, leaving room for the thumb on its
+        // right (or, for the left hand, its left).
         val radius = min(widthPx * 0.36f, with(density) { 150.dp.toPx() })
-        val center = Offset(widthPx * 0.475f, heightPx * 0.5f)
+        val center = Offset(widthPx * if (leftHand) 0.525f else 0.475f, heightPx * 0.5f)
         val step = (2 * PI / SLOTS).toFloat()
         val beadSize = radius * step * 0.82f
         // A pull counts once the thumb has moved one bead's length down.
         val pullLength = radius * step
         val tracker = remember(pullLength) { PullTracker(pullLength) }
-        val stripLeft = center.x + radius + beadSize / 2
-        val stripCenter = (stripLeft + widthPx) / 2
+        // The space between the maala and the screen's edge, where the strip is drawn.
+        val gapInner = if (leftHand) center.x - radius - beadSize / 2 else center.x + radius + beadSize / 2
+        val gapOuter = if (leftHand) 0f else widthPx
+        val stripCenter = (gapInner + gapOuter) / 2
 
         Canvas(Modifier.fillMaxSize()) {
-            drawPullStrip(Offset(stripCenter, center.y), (widthPx - stripLeft) / 2, radius)
-            drawMaala(center, radius, beadSize, turn.value)
+            drawPullStrip(Offset(stripCenter, center.y), abs(gapOuter - gapInner) / 2, radius)
+            drawMaala(center, radius, beadSize, turn.value, mirrored = leftHand)
         }
 
-        // The thumb's strip: right of the maala, as tall as it.
+        // The thumb's strip: beside the maala (overlapping its edge a little),
+        // out to the screen's edge, as tall as it.
         val stripTop = center.y - radius * 1.15f
+        val touchLeft = if (leftHand) 0f else center.x + radius * 0.55f
+        val touchWidth = if (leftHand) center.x - radius * 0.55f else widthPx - touchLeft
         Box(
             Modifier
-                .offset { IntOffset((center.x + radius * 0.55f).toInt(), stripTop.toInt()) }
+                .offset { IntOffset(touchLeft.toInt(), stripTop.toInt()) }
                 .size(
-                    with(density) { (widthPx - center.x - radius * 0.55f).toDp() },
+                    with(density) { touchWidth.toDp() },
                     with(density) { (radius * 2.3f).toDp() },
                 )
                 .semantics {
@@ -225,14 +234,23 @@ fun MaalaScreen(onBack: () -> Unit) {
             )
         }
 
-        // Close, reset and sound: grey, out of the way.
+        // Close, hand, reset and sound: grey, out of the way. Placed as on
+        // every other page's top bar (the status bar's space kept, a 64dp bar,
+        // 4dp in from the sides), so Close sits where their back arrow does.
         Row(
-            Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.displayCutout).padding(horizontal = 8.dp, vertical = 20.dp),
+            Modifier.fillMaxWidth().windowInsetsPadding(TopBarInsets).height(64.dp).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             IconButton(onClick = onBack) { Icon(Icons.Outlined.Close, contentDescription = "Close", tint = DIM) }
             Box(Modifier.weight(1f))
+            IconButton(onClick = { scope.launch { settings.setMaalaLeftHand(!leftHand) } }) {
+                Icon(
+                    Icons.Outlined.SwapHoriz,
+                    contentDescription = if (leftHand) "Pull with the right thumb" else "Pull with the left thumb",
+                    tint = DIM,
+                )
+            }
             IconButton(onClick = { maala = MaalaCount() }) {
                 Icon(Icons.Outlined.RestartAlt, contentDescription = "Start the count again", tint = DIM)
             }
@@ -251,16 +269,19 @@ fun MaalaScreen(onBack: () -> Unit) {
  * The maala, turned by [turn] beads (clockwise: on the right, beads move
  * down). The guru bead stays at the top; a bead reaching it slips behind it
  * and comes out the other side, as on a real maala's string. The bead at
- * the thumb (3 o'clock) glows.
+ * the thumb (3 o'clock) glows. [mirrored] flips it left to right for the
+ * left thumb (anticlockwise, the glow at 9 o'clock); the beads' light still
+ * comes from the top left.
  */
-private fun DrawScope.drawMaala(center: Offset, radius: Float, beadSize: Float, turn: Float) {
+private fun DrawScope.drawMaala(center: Offset, radius: Float, beadSize: Float, turn: Float, mirrored: Boolean) {
+    val side = if (mirrored) -1f else 1f
     drawCircle(THREAD, radius, center, style = Stroke(width = 1.dp.toPx()))
 
     val beads = (0 until BEADS).map { beadPlace(it, turn) }
     val atThumb = beads.minBy { abs(atan2(sin(it.angle), cos(it.angle))) }
     for (bead in beads) {
         val (angle, alpha) = bead
-        val c = Offset(center.x + radius * cos(angle), center.y + radius * sin(angle))
+        val c = Offset(center.x + side * radius * cos(angle), center.y + radius * sin(angle))
         val r = beadSize / 2 * if (bead == atThumb) 1.08f else 1f
         if (bead == atThumb) {
             drawCircle(

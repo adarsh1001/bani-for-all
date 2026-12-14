@@ -96,6 +96,7 @@ class SettingsRepository(private val context: Context) {
         val fontWeight = intPreferencesKey("font_weight")
         val amoledBlack = booleanPreferencesKey("amoled_black")
         val maalaSound = booleanPreferencesKey("maala_sound")
+        val maalaLeftHand = booleanPreferencesKey("maala_left_hand")
         val lineSpacing = floatPreferencesKey("line_spacing")
         val searchMode = stringPreferencesKey("search_mode")
         val themeMode = stringPreferencesKey("theme_mode")
@@ -167,6 +168,13 @@ class SettingsRepository(private val context: Context) {
         context.dataStore.edit { it[Keys.maalaSound] = enabled }
     }
 
+    /** The simran maala for the left thumb (strip left of the maala); off by default. */
+    val maalaLeftHand: Flow<Boolean> = context.dataStore.data.map { it[Keys.maalaLeftHand] ?: false }
+
+    suspend fun setMaalaLeftHand(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.maalaLeftHand] = enabled }
+    }
+
     suspend fun setAmoledBlack(enabled: Boolean) {
         context.dataStore.edit { it[Keys.amoledBlack] = enabled }
     }
@@ -210,6 +218,7 @@ class SettingsRepository(private val context: Context) {
         Keys.fontWeight to Kind.INT,
         Keys.amoledBlack to Kind.BOOLEAN,
         Keys.maalaSound to Kind.BOOLEAN,
+        Keys.maalaLeftHand to Kind.BOOLEAN,
         Keys.lineSpacing to Kind.FLOAT,
         Keys.searchMode to Kind.STRING,
         Keys.themeMode to Kind.STRING,

@@ -523,8 +523,12 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   settled). A 27-bead hand maala, white on **pure black whatever the
   theme**, **full screen** (status and navigation bars hidden, unlike the
   readers; a Close button since the first edge swipe may only reveal the
-  bars), screen kept on. The thumb pulls a bead in the strip right of the
-  maala: **only downward, one bead per pull** (counts after one bead's
+  bars), screen kept on. Close, hand, reset and sound sit where other
+  pages' top-bar icons do (`TopBarInsets`, a 64dp bar, 4dp in; owner: they
+  were lower). The thumb pulls a bead in the strip right of the maala
+  (**left hand**: a swap button mirrors the whole maala, strip on the left,
+  beads turning anticlockwise; `maala_left_hand`, saved, right by default;
+  owner, Dec 2026): **only downward, one bead per pull** (counts after one bead's
   length, then nothing until the finger lifts; let go early and it slips
   back). Each bead: a heavy click (`HapticFeedbackConstants.LONG_PRESS`;
   owner asked for stronger than 0.1.31's `CONFIRM`; no permission, follows
@@ -535,7 +539,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   volume; one stream, ticks at 48 kHz: with 4 streams and 44.1 kHz the 3rd
   tick after every opening came out doubled, "ta-tak", owner, 0.1.40). A finished round (27): two heavy clicks and "Round N complete". The guru bead (sumeru)
   stays at the top; beads slip behind it. **The count starts from 0 on
-  every opening** (owner); only the sound on/off is saved (`maala_sound`).
+  every opening** (owner); only the sound on/off (`maala_sound`) and the
+  hand are saved.
   Not scaled by the app text size.
 
 ## Code layout
