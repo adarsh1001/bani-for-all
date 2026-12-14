@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -25,6 +26,7 @@ import app.baniforall.data.ReaderSettings
 import app.baniforall.data.TextColor
 import app.baniforall.ui.theme.BaniTheme
 import app.baniforall.ui.theme.GurbaniTextStyle
+import app.baniforall.ui.theme.isLightTheme
 import app.baniforall.ui.theme.gurmukhiFont
 
 /**
@@ -32,7 +34,8 @@ import app.baniforall.ui.theme.gurmukhiFont
  *
  * Vishraams (pauses) are stored as a mark after a word: ";" heavy, "," medium,
  * "." light. We never show the mark itself. With [vishraamColors] on, the word
- * before it is colored instead: primary for heavy, tertiary for lighter pauses.
+ * before it is colored instead: the wallpaper's primary hue for heavy pauses,
+ * its tertiary hue for lighter ones (see [vishraamColor]).
  * The rest of the text is in the [textColor] the reader picked.
  */
 @Composable
@@ -48,8 +51,8 @@ fun GurbaniLine(
     centered: Boolean = true,
     highlighted: Boolean = false,
 ) {
-    val heavy = MaterialTheme.colorScheme.primary
-    val light = MaterialTheme.colorScheme.tertiary
+    val heavy = vishraamColor(heavy = true)
+    val light = vishraamColor(heavy = false)
     val text = remember(gurmukhi, vishraamColors, heavy, light) {
         val display = keepMarkersTogether(gurmukhi)
         if (vishraamColors) withVishraamColors(display, heavy, light) else AnnotatedString(withoutVishraams(display))
@@ -101,6 +104,24 @@ fun GurbaniLine(
         }
     }
 }
+
+/**
+ * A vishraam's color: a step of the wallpaper's own tonal palette (Android
+ * 12+), primary for heavy pauses, tertiary for lighter ones. Not Material's
+ * primary and tertiary roles: in dark mode those are tone 80, close to the
+ * text's 90 and washed out, so colored words barely showed, least of all in
+ * Tinted text (the primary hue at 90). We take tone 70 in dark mode (darker
+ * than the text, more colorful, still bright on the background) and tone 50
+ * in light mode (text is 10; the roles are 40). Still follows the wallpaper.
+ */
+@Composable
+internal fun vishraamColor(heavy: Boolean): Color = colorResource(
+    if (isLightTheme()) {
+        if (heavy) android.R.color.system_accent1_500 else android.R.color.system_accent3_500
+    } else {
+        if (heavy) android.R.color.system_accent1_300 else android.R.color.system_accent3_300
+    }
+)
 
 /** Removes vishraam marks and colors the word before each one. */
 fun withVishraamColors(line: String, heavy: Color, light: Color): AnnotatedString = buildAnnotatedString {

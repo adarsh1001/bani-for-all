@@ -181,6 +181,14 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   size 36, weight 450, line spacing 1.4, vishraam colors off. Color
   vishraams' explanation is behind a (?) beside its title, a tooltip on tap
   (`HelpTip`; owner, 0.1.40: as a caption it took 3 lines).
+  **Vishraam colors** (`vishraamColor` in `GurbaniLine.kt`; owner, Dec
+  2026): heavy pauses in the wallpaper's primary hue, lighter ones in its
+  tertiary hue, but at stronger steps of Android's tonal palettes than
+  Material's roles: tone 70 in dark mode (`system_accent1_300`,
+  `system_accent3_300`), 50 in light (`_500`). The roles (`primary`,
+  `tertiary`: 80 dark, 40 light) were barely visible, worst in Tinted
+  text. Owner wants them to follow the wallpaper, so no fixed colors;
+  they differ by phone (Samsung's palette is more vivid than Pixel's).
 - Text color (Aa sheet, between Line spacing and Color vishraams; owner-approved
   mockup on the keypad canvas): Standard (default, `onSurface`), Soft
   (`onSurfaceVariant`), Tinted (`onPrimaryContainer`). Each is a Material You
@@ -191,7 +199,10 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   search results or Recent (owner: the setting is confined to the reader,
   though search does follow size, thickness and spacing) (`TextColor`,
   `text_color` setting). Tinted shares
-  its hue with the heavy-vishraam color (`primary`); the owner accepted that.
+  its hue with the heavy-vishraam color (primary's); the owner accepted that.
+  Since the stronger vishraam steps, they differ in tone (90 vs 70 in dark);
+  if heavy pauses still blend in, giving them another hue in Tinted is the
+  next idea.
   The page background is `colorScheme.background` in both modes (light is a
   tinted near-white, not #FFFFFF).
 - App settings (`ui/settings/`): a menu of three pages, Appearance, Backup
