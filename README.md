@@ -17,29 +17,29 @@ Sohila Sahib and more) in one tap.
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark.jpg">
-  <img src="docs/screenshots/home-light.jpg" width="260" alt="Home: Nitnem, More banis, Bookmarks and Track, with recent searches">
+  <img src="docs/screenshots/home-light.jpg" width="30%" alt="Home: Nitnem, More banis, Bookmarks and Track, with recent searches">
 </picture>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/nitnem-dark.jpg">
-  <img src="docs/screenshots/nitnem-light.jpg" width="260" alt="Nitnem: the daily banis in reading order">
+  <img src="docs/screenshots/nitnem-light.jpg" width="30%" alt="Nitnem: the daily banis in reading order">
 </picture>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/reader-dark.jpg">
-  <img src="docs/screenshots/reader-light.jpg" width="260" alt="Japji Sahib in the reader">
+  <img src="docs/screenshots/reader-light.jpg" width="30%" alt="Japji Sahib in the reader">
 </picture>
 </p>
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/search-dark.jpg">
-  <img src="docs/screenshots/search-light.jpg" width="260" alt="First-letter search with the Gurmukhi keypad">
+  <img src="docs/screenshots/search-light.jpg" width="30%" alt="First-letter search with the Gurmukhi keypad">
 </picture>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/bookmarks-dark.jpg">
-  <img src="docs/screenshots/bookmarks-light.jpg" width="260" alt="Bookmarks in colored folders">
+  <img src="docs/screenshots/bookmarks-light.jpg" width="30%" alt="Bookmarks in colored folders">
 </picture>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/track-dark.jpg">
-  <img src="docs/screenshots/track-light.jpg" width="260" alt="Paath tracker: daily paath, sehaj paath">
+  <img src="docs/screenshots/track-light.jpg" width="30%" alt="Paath tracker: daily paath, sehaj paath">
 </picture>
 </p>
 <p align="center"><sub>Screenshots follow your browser's light or dark theme.</sub></p>
