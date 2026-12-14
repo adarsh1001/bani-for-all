@@ -12,8 +12,6 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
-import app.baniforall.ui.navigation.OPEN_DURATION
-import app.baniforall.ui.navigation.BACK_DURATION
 import app.baniforall.ui.navigation.NavMotion
 import app.baniforall.ui.navigation.NavMotionKind
 import app.baniforall.ui.navigation.backTransition
@@ -77,8 +75,7 @@ class PageSlideTest {
         compose.mainClock.autoAdvance = false
         compose.runOnIdle(change)
         val frames = mutableListOf<List<Float?>>()
-        // Enough 16 ms frames for the longer motion, plus a few to see it rest.
-        repeat(maxOf(OPEN_DURATION, BACK_DURATION) / 16 + 6) {
+        repeat(30) {
             compose.mainClock.advanceTimeByFrame()
             frames += tags.map { x(it) }
         }
