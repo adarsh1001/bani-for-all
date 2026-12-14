@@ -2,11 +2,13 @@ package app.baniforall.reader
 
 import app.baniforall.TestData
 import app.baniforall.data.ReaderSettings
+import app.baniforall.data.Transliteration
 import app.baniforall.data.db.LineEntity
 import app.baniforall.ui.components.keepMarkersTogether
 import app.baniforall.ui.components.withoutVishraams
 import app.baniforall.ui.reader.SUKHMANI_ID
 import app.baniforall.ui.reader.ashtpadiStarts
+import app.baniforall.ui.reader.transliteration
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -15,7 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The readers: text display rules, Sukhmani Sahib's pages, reader defaults and auto-scroll speeds. */
+/** The readers: text display rules, Sukhmani Sahib's pages, reader defaults, transliteration and auto-scroll speeds. */
 @RunWith(RobolectricTestRunner::class)
 class ReaderTest {
     private val joiner = '⁠'
@@ -65,6 +67,24 @@ class ReaderTest {
         assertEquals(450, defaults.fontWeight)
         assertEquals(1.4f, defaults.lineSpacing)
         assertFalse(defaults.vishraamColors)
+        assertEquals(Transliteration.OFF, defaults.transliteration)
+    }
+
+    @Test
+    fun `every line has English and Hindi transliteration, made without the vishraam marks`() = runBlocking {
+        val japji = TestData.gurbani().baniLines("JAPJ")
+        assertTrue(japji.all { !it.translit.isNullOrBlank() && !it.translitHi.isNullOrBlank() })
+        val line = japji.first { it.gurmukhi == "ਆਦਿ ਸਚੁ; ਜੁਗਾਦਿ ਸਚੁ ॥" }
+        assertEquals("ād sac jugād sac ‖", line.translit)
+        assertEquals("आदि सचु जुगादि सचु ॥", line.translitHi)
+    }
+
+    @Test
+    fun `the reader shows the transliteration the setting asks for, or none`() {
+        val line = line("ਆਦਿ ਸਚੁ ॥", 1).copy(translit = "ād sac ‖", translitHi = "आदि सचु ॥")
+        assertEquals(null, line.transliteration(Transliteration.OFF))
+        assertEquals("ād sac ‖", line.transliteration(Transliteration.ENGLISH))
+        assertEquals("आदि सचु ॥", line.transliteration(Transliteration.HINDI))
     }
 
     @Test
@@ -77,7 +97,7 @@ class ReaderTest {
     }
 
     private fun line(text: String, ord: Int) = LineEntity(
-        id = "L$ord", shabadId = "S", ord = ord, gurmukhi = text, translit = null,
+        id = "L$ord", shabadId = "S", ord = ord, gurmukhi = text, translit = null, translitHi = null,
         firstLetters = "", firstLettersLatn = null, page = 262, lineNo = ord,
     )
 }

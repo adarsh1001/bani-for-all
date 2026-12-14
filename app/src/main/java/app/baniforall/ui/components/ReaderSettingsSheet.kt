@@ -33,6 +33,9 @@ import androidx.compose.material3.rememberTooltipState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -47,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.baniforall.data.ReaderSettings
 import app.baniforall.data.TextColor
+import app.baniforall.data.Transliteration
 import app.baniforall.ui.theme.GurbaniTextStyle
 import app.baniforall.ui.theme.GurmukhiSmallStyle
 import app.baniforall.ui.theme.gurmukhiFont
@@ -135,6 +139,29 @@ fun ReaderSettingsSheet(settings: ReaderSettings, onDismiss: () -> Unit, showScr
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),
             )
+
+            // Under each line, in every reader (banis, shabads, Angs); never in search.
+            Spacer(Modifier.height(16.dp))
+            Text("Transliteration", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(8.dp))
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                Transliteration.entries.forEachIndexed { index, option ->
+                    SegmentedButton(
+                        selected = settings.transliteration == option,
+                        onClick = { scope.launch { repo.setTransliteration(option) } },
+                        shape = SegmentedButtonDefaults.itemShape(index, Transliteration.entries.size),
+                        icon = {},
+                    ) {
+                        Text(
+                            when (option) {
+                                Transliteration.OFF -> "Off"
+                                Transliteration.ENGLISH -> "English"
+                                Transliteration.HINDI -> "Hindi"
+                            }
+                        )
+                    }
+                }
+            }
 
             Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {

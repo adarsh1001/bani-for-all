@@ -96,7 +96,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   data. Never use the archived `shabados/database` releases (4.8.7 is from 2022).
 - `--update` moves the pin to the latest main. Without it, the script rebuilds
   from the pin. It uses a sparse clone in `~/.cache/bani-for-all/shabados`.
-- The schema comes from Room's export (`app/schemas/.../1.json`), so the bundled
+- The schema comes from Room's export (the newest `app/schemas/.../N.json`; 2
+  since transliteration, Dec 2026), so the bundled
   DB matches Room exactly. The script also sets `user_version` and the identity
   hash. **After changing `data/db/Entities.kt`: compile the app first (to export
   the schema), then rebuild the data.**
@@ -104,6 +105,21 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   hash. Builds are deterministic. On launch, `DatabaseInstaller` copies the asset
   to `gurbani-<version>.db` and deletes older copies, so new data replaces old
   data on app update. User data must therefore **never** go in this database.
+  That's also why a schema change needs no Room migration here (unlike user.db):
+  bump `GurbaniDatabase` version, compile, rebuild.
+- **Transliteration** (Dec 2026): English in `lines.translit` (Shabad OS's
+  `gurmukhi` library, `Script.LATIN`, the sangat style) and Hindi in
+  `lines.translit_hi` (`Script.DEVANAGARI`), every line, vishraam marks removed
+  first. The library comes from the same pinned commit as the data
+  (`packages/gurmukhi`, sparse-checked out beside the collections), so an
+  update moves both together. It isn't published as a package (its README says
+  PyPI; PyPI has nothing, checked Dec 2026), so `build_db.py` builds it: rustup
+  in `~/.cargo/bin` (installed with the owner's OK, no shell-profile changes),
+  the Rust version Shabad OS pins (1.98.1), host only; the Python binding is
+  cached per commit in `~/.cache/bani-for-all/gurmukhi/<commit>`. Without Rust
+  the script stops. A full build takes ~2 minutes (transliteration runs on all
+  cores). `first_letters_latn` stays in the schema, always empty (owner: keep
+  it).
 - Converts Sant Lipi markup to standard Unicode, using Shabad OS's `gurmukhi`
   library table plus one rule of ours. It reports `unconverted_markup`, which
   should stay 0.
@@ -177,7 +193,11 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     the whole grid went one per row.) Minimum heights, never fixed ones; a
     row's tiles share the tallest one's height.
 - Reader settings (Aa sheet): size, thickness (real font weight 300-800), line
-  spacing (lineHeight multiplier), vishraam colors. Defaults, chosen by the owner:
+  spacing (lineHeight multiplier), text color, transliteration, vishraam colors.
+  Like every reader setting, they apply to all readers at once (banis,
+  shabads, Angs). **Transliteration** (owner): Off (default) / English / Hindi,
+  a segmented row after Text color; shown under each line in the readers only,
+  never search, Recent or home (search results don't even load it). Defaults, chosen by the owner:
   size 36, weight 450, line spacing 1.4, vishraam colors off. Color
   vishraams' explanation is behind a (?) beside its title, a tooltip on tap
   (`HelpTip`; owner, 0.1.40: as a caption it took 3 lines).
@@ -635,11 +655,7 @@ None open.
 
 ## Roadmap (not implemented yet)
 
-1. **Transliteration.** Use Shabad OS's `gurmukhi` library (MIT, Rust;
-   `transcribe(text, Script.Latin)`). It isn't published to PyPI, Maven or npm,
-   so the pipeline must build its Python binding from `packages/gurmukhi`, which
-   needs a Rust toolchain via rustup. The `build_db.py` hook already exists
-   (`load_transliterator`). Fill `lines.translit`.
+1. ~~Transliteration~~: done, English and Hindi (see "Data pipeline").
 2. **Translations.** Check each translator's copyright and license first. Shabad
    OS lists sources (e.g. Sahib Singh, Bhai Vir Singh, Manmohan Singh) without
    clearing them, and v1 deliberately ships none.

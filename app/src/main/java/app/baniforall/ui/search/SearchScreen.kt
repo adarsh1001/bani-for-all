@@ -527,7 +527,6 @@ private fun AngRow(hit: AngHit, settings: ReaderSettings, onOpen: () -> Unit) {
             )
             GurbaniLine(
                 gurmukhi = hit.firstLine,
-                translit = hit.firstLineTranslit,
                 size = settings.gurmukhiSize * RECENT_SIZE,
                 vishraamColors = settings.vishraamColors,
                 fontWeight = settings.fontWeight,
@@ -634,7 +633,6 @@ private fun HitRow(
         Column(Modifier.weight(1f)) {
             GurbaniLine(
                 gurmukhi = hit.gurmukhi,
-                translit = hit.translit,
                 size = settings.gurmukhiSize * sizeFactor,
                 vishraamColors = settings.vishraamColors,
                 fontWeight = settings.fontWeight,

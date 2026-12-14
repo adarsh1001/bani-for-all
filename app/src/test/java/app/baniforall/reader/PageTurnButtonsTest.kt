@@ -65,7 +65,7 @@ class PageTurnButtonsTest {
 
     @Test
     fun `a line shows its source and Ang, as far as known`() {
-        fun hit(source: String?, page: Int?) = SearchHit("L", "S", "ਸਚੁ", null, page, null, source)
+        fun hit(source: String?, page: Int?) = SearchHit("L", "S", "ਸਚੁ", page, null, source)
         assertEquals("Sri Guru Granth Sahib · Ang 1194", hit("Sri Guru Granth Sahib", 1194).sourceAndAng)
         assertEquals("Vaaran Bhai Gurdas", hit("Vaaran Bhai Gurdas", null).sourceAndAng)
         assertEquals("", hit(null, null).sourceAndAng)

@@ -52,7 +52,7 @@ Sohila Sahib and more) in one tap.
 - **Modern and lightweight.** Material You design that takes its colors from
   your wallpaper, in light, dark or automatic theme, with an AMOLED black
   option. Built with Kotlin and Jetpack Compose to current Android standards;
-  the whole app, gurbani included, is about 17 MB.
+  the whole app, gurbani included, is about 24 MB.
 - **Daily banis** in one tap, in reading order: Japji Sahib, Jaap Sahib, Tav
   Prasad Savaiye, Chaupai Sahib, Anand Sahib, Rehras Sahib and Sohila Sahib,
   plus Ardaas.
@@ -70,7 +70,8 @@ Sohila Sahib and more) in one tap.
 - **Paath tracker:** tick your daily paaths over the last 7 days, keep your
   place in a sehaj paath (Ang and pankti), and count extra paaths.
 - **Comfortable reading:** text size, thickness, line spacing and color;
-  optional vishraam (pause) coloring; auto-scroll for banis at a speed you set;
+  transliteration in English or Hindi under each line; optional vishraam
+  (pause) coloring; auto-scroll for banis at a speed you set;
   a scroll handle for long pages; and a larger text size for the rest of the
   app.
 - **Private by design:** no accounts, no ads, no tracking, nothing collected.
@@ -79,7 +80,7 @@ Sohila Sahib and more) in one tap.
 - Up-to-date gurbani text from the [Shabad OS](https://github.com/shabados/shabados)
   database, displayed exactly as published.
 
-Planned: transliteration, translations, and Larivaar (gurbani with the words joined, as in a Larivaar saroop).
+Planned: translations, and Larivaar (gurbani with the words joined, as in a Larivaar saroop).
 
 Requires Android 12 or newer. Built with Kotlin, Jetpack Compose, Material 3 and Room.
 

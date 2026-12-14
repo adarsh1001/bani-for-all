@@ -15,9 +15,14 @@ Usage (from the repository root):
     python3 tools/build-db/build_db.py            # build from the pinned commit
     python3 tools/build-db/build_db.py --update   # move the pin to latest main, then build
 
-Transliteration uses Shabad OS's `gurmukhi` library (Python binding) when it is
-importable. Without it, the translit columns are left empty and a warning is
-printed.
+Transliteration (English: lines.translit; Hindi: lines.translit_hi) comes from
+Shabad OS's `gurmukhi` library, taken from the same commit as the data
+(packages/gurmukhi), so the two never drift apart. It isn't published as a
+package yet, so the script builds it: Rust via rustup (~/.cargo/bin), the
+toolchain Shabad OS pins (rust-toolchain.toml), then its Python binding. The
+result is cached per commit in ~/.cache/bani-for-all/gurmukhi/<commit>; the
+first build takes a couple of minutes. Without Rust the script stops: the app
+expects transliteration.
 """
 
 from __future__ import annotations
@@ -31,16 +36,18 @@ import sqlite3
 import subprocess
 import sys
 import tomllib
-import unicodedata
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 LOCK_FILE = Path(__file__).with_name("shabados.lock.json")
-SCHEMA_FILE = REPO_ROOT / "app/schemas/app.baniforall.data.db.GurbaniDatabase/1.json"
+SCHEMA_DIR = REPO_ROOT / "app/schemas/app.baniforall.data.db.GurbaniDatabase"
 ASSET_DIR = REPO_ROOT / "app/src/main/assets/db"
 CHECKOUT = Path(os.environ.get("SHABADOS_CHECKOUT", Path.home() / ".cache/bani-for-all/shabados"))
 UPSTREAM = "https://github.com/shabados/shabados.git"
 COLLECTIONS = "database/collections"
+GURMUKHI_PACKAGE = "packages/gurmukhi"
+GURMUKHI_CACHE = Path(os.environ.get("GURMUKHI_CACHE", Path.home() / ".cache/bani-for-all/gurmukhi"))
+CARGO_BIN = Path.home() / ".cargo/bin"
 
 # Scripture order for reading and for ranking search results.
 SOURCE_ORDER = ["SGGS", "SDGR", "VBGJ", "KSBG", "GZNL", "ZNNL", "JBNL", "GJNL", "SRBL", "ARDS"]
@@ -115,27 +122,61 @@ def gurmukhi_first_letters(text: str) -> str:
     return "".join(out)
 
 
-def latin_first_letters(text: str) -> str:
-    out = []
-    for w in text.split():
-        plain = unicodedata.normalize("NFD", w.lower())
-        first = next((c for c in plain if "a" <= c <= "z"), None)
-        if first:
-            out.append(first)
-    return "".join(out)
-
-
 def strip_vishraams(text: str) -> str:
     return " ".join(words(text))
 
 
 # --- Transliteration ---------------------------------------------------------
-def load_transliterator():
-    try:
-        import gurmukhi  # Shabad OS's library, built from packages/gurmukhi
-    except ImportError:
-        return None
-    return lambda text: gurmukhi.transcribe(strip_vishraams(text), gurmukhi.Script.LATIN)
+def gurmukhi_module(commit: str) -> Path:
+    """Builds (or reuses) Shabad OS's `gurmukhi` Python binding for `commit`; returns its folder."""
+    out = GURMUKHI_CACHE / commit
+    if (out / "gurmukhi.py").exists() and (out / "libgurmukhi.so").exists():
+        return out
+    src = CHECKOUT / GURMUKHI_PACKAGE
+    toolchain = tomllib.loads((src / "rust-toolchain.toml").read_text())["toolchain"]["channel"]
+    rustup = CARGO_BIN / "rustup"
+    if not rustup.exists():
+        sys.exit("Transliteration needs Rust: install rustup (https://rustup.rs), then run this again.")
+    # Only the host is needed; rust-toolchain.toml also lists iOS, Android and WASM targets.
+    env = {**os.environ, "PATH": f"{CARGO_BIN}:{os.environ['PATH']}", "RUSTUP_TOOLCHAIN": toolchain}
+    print(f"Building Shabad OS's gurmukhi library (Rust {toolchain}); the first time takes a few minutes")
+    subprocess.run([str(rustup), "toolchain", "install", toolchain, "--profile", "minimal"], check=True, env=env)
+    subprocess.run(["cargo", "build", "--release", "--locked", "--features", "bindgen"], cwd=src, check=True, env=env)
+    lib = src / "target/release/libgurmukhi.so"
+    tmp = out.with_name(out.name + ".tmp")
+    subprocess.run(["rm", "-rf", str(tmp)], check=True)
+    tmp.mkdir(parents=True)
+    subprocess.run([str(src / "target/release/uniffi-bindgen"), "generate", "--library", str(lib),
+                    "--language", "python", "--out-dir", str(tmp), "--no-format"], cwd=src, check=True, env=env)
+    (tmp / "libgurmukhi.so").write_bytes(lib.read_bytes())
+    subprocess.run(["rm", "-rf", str(out)], check=True)
+    tmp.rename(out)
+    return out
+
+
+_gurmukhi = None
+
+
+def _init_worker(module_dir: str) -> None:
+    global _gurmukhi
+    sys.path.insert(0, module_dir)
+    import gurmukhi  # Shabad OS's library, built by gurmukhi_module()
+    _gurmukhi = gurmukhi
+
+
+def _transliterate(text: str) -> tuple[str, str]:
+    """(English, Hindi) for one line, vishraam marks removed first."""
+    plain = strip_vishraams(text)
+    return (_gurmukhi.transcribe(plain, _gurmukhi.Script.LATIN),
+            _gurmukhi.transcribe(plain, _gurmukhi.Script.DEVANAGARI))
+
+
+def transliterate_all(texts: list[str], module_dir: Path) -> list[tuple[str, str]]:
+    """Transliterates every line, in order, spread over the CPU's cores."""
+    from concurrent.futures import ProcessPoolExecutor
+    print(f"Transliterating {len(texts)} lines (English and Hindi)")
+    with ProcessPoolExecutor(initializer=_init_worker, initargs=(str(module_dir),)) as pool:
+        return list(pool.map(_transliterate, texts, chunksize=2000))
 
 
 # --- Source checkout ---------------------------------------------------------
@@ -144,12 +185,12 @@ def git(*args: str, cwd: Path = CHECKOUT) -> str:
 
 
 def ensure_checkout(commit: str | None) -> tuple[str, str]:
-    """Check out the collections at `commit` (None = latest main). Returns (sha, date)."""
+    """Check out the collections and the gurmukhi library at `commit` (None = latest main). Returns (sha, date)."""
     if not (CHECKOUT / ".git").exists():
         CHECKOUT.parent.mkdir(parents=True, exist_ok=True)
         print(f"Cloning {UPSTREAM} (sparse) into {CHECKOUT}")
         git("clone", "--filter=blob:none", "--sparse", "--no-checkout", "--depth", "1", UPSTREAM, str(CHECKOUT), cwd=CHECKOUT.parent)
-    git("sparse-checkout", "set", COLLECTIONS)
+    git("sparse-checkout", "set", COLLECTIONS, GURMUKHI_PACKAGE)
     print(f"Fetching {'latest main' if commit is None else commit[:12]}")
     git("fetch", "--depth", "1", "origin", commit or "main")
     git("checkout", "--quiet", "--detach", "FETCH_HEAD")
@@ -162,8 +203,16 @@ def load_dir(name: str) -> dict[str, dict]:
     return {p.stem: tomllib.loads(p.read_text("utf-8")) for p in sorted(root.rglob("*.toml"))}
 
 
+def schema_file() -> Path:
+    """The newest schema Room exported (e.g. 2.json)."""
+    files = sorted(SCHEMA_DIR.glob("*.json"), key=lambda f: int(f.stem))
+    if not files:
+        sys.exit(f"No schema in {SCHEMA_DIR}. Build the app once so Room exports it.")
+    return files[-1]
+
+
 def create_schema(db: sqlite3.Connection) -> None:
-    schema = json.loads(SCHEMA_FILE.read_text())["database"]
+    schema = json.loads(schema_file().read_text())["database"]
     for entity in schema["entities"]:
         table = entity["tableName"]
         db.execute(entity["createSql"].replace("${TABLE_NAME}", table))
@@ -177,9 +226,7 @@ def create_schema(db: sqlite3.Connection) -> None:
 
 
 def build(out: Path, commit: str, commit_date: str) -> dict[str, int]:
-    transliterate = load_transliterator()
-    if transliterate is None:
-        print("WARNING: `gurmukhi` library not found; transliteration columns will be empty.", file=sys.stderr)
+    module_dir = gurmukhi_module(commit)
 
     print("Reading TOML collections")
     sources, sections, authors = load_dir("sources"), load_dir("sections"), load_dir("authors")
@@ -226,20 +273,24 @@ def build(out: Path, commit: str, commit_date: str) -> dict[str, int]:
 
     print(f"Writing {len(line_order)} lines")
     leftover_markup: list[tuple[str, str]] = []
-    for ord_, line_id in enumerate(line_order):
+    rows = []
+    for line_id in line_order:
         content = lines[line_id]["content"]
         # Lines can have several primary readings; the first is the preferred one.
         primary = next(c for c in content if c["type"] == "primary")
         text = sant_lipi_to_unicode(primary["data"])
         if SANT_LIPI_LEFTOVER.search(text):
             leftover_markup.append((line_id, text))
-        translit = transliterate(text) if transliterate else None
+        rows.append((line_id, primary, text))
+    translits = transliterate_all([text for _, _, text in rows], module_dir)
+    for ord_, ((line_id, primary, text), (english, hindi)) in enumerate(zip(rows, translits)):
         db.execute(
-            "INSERT INTO lines VALUES (?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO lines (id, shabad_id, ord, gurmukhi, translit, translit_hi, first_letters,"
+            " first_letters_latn, page, line_no) VALUES (?,?,?,?,?,?,?,?,?,?)",
             (
-                line_id, line_shabad.get(line_id), ord_, text, translit,
+                line_id, line_shabad.get(line_id), ord_, text, english, hindi,
                 gurmukhi_first_letters(text),
-                latin_first_letters(translit) if translit else None,
+                None,  # first_letters_latn: unused, kept empty (see Entities.kt)
                 primary.get("page"), primary.get("line"),
             ),
         )
@@ -259,7 +310,7 @@ def build(out: Path, commit: str, commit_date: str) -> dict[str, int]:
     info = {
         "shabados_commit": commit,
         "shabados_commit_date": commit_date,
-        "translit": "gurmukhi" if transliterate else "none",
+        "translit": f"gurmukhi {commit[:12]}",
     }
     db.executemany("INSERT INTO data_info VALUES (?,?)", info.items())
     db.commit()
@@ -281,9 +332,6 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--update", action="store_true", help="move the pin to the latest commit on main")
     args = parser.parse_args()
-
-    if not SCHEMA_FILE.exists():
-        sys.exit(f"Missing {SCHEMA_FILE}. Build the app once (./gradlew :app:compileDebugKotlin) so Room exports it.")
 
     pinned = None if args.update else json.loads(LOCK_FILE.read_text())["commit"]
     commit, commit_date = ensure_checkout(pinned)

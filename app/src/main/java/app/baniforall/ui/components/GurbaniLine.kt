@@ -38,7 +38,7 @@ import app.baniforall.ui.theme.gurmukhiFont
 @Composable
 fun GurbaniLine(
     gurmukhi: String,
-    translit: String?,
+    translit: String? = null,
     modifier: Modifier = Modifier,
     size: Float = ReaderSettings.DEFAULT_SIZE,
     vishraamColors: Boolean = ReaderSettings.DEFAULT_VISHRAAM_COLORS,
