@@ -61,7 +61,7 @@ import kotlinx.coroutines.launch
 
 /*
  * Bookmarks (from the home page's Bookmarks tile): folders, then each
- * folder's shabads. Long-press a folder to rename or delete it; long-press a
+ * folder's shabads. Long-press a folder to edit (name and color) or delete it; long-press a
  * shabad to move it to another folder or remove its bookmark. Shabads are
  * bookmarked from the reader (the bookmark button beside Aa), only for
  * shabads, never banis or Angs.
@@ -77,9 +77,9 @@ fun BookmarksScreen(onOpenFolder: (FolderSummary) -> Unit, onOpenSearch: () -> U
 
     // Long-press menu, and the dialogs it leads to.
     var menuFor by remember { mutableStateOf<FolderSummary?>(null) }
-    var renaming by remember { mutableStateOf<FolderSummary?>(null) }
+    var editing by remember { mutableStateOf<FolderSummary?>(null) }
     var deleting by remember { mutableStateOf<FolderSummary?>(null) }
-    var creating by remember { mutableStateOf(false) }
+    var creatingColor by remember { mutableStateOf<Int?>(null) } // set: the New folder sheet is open
 
     SettingsScaffold("Bookmarks", onBack) {
         val list = folders ?: return@SettingsScaffold // still loading: just the title
@@ -98,31 +98,32 @@ fun BookmarksScreen(onOpenFolder: (FolderSummary) -> Unit, onOpenSearch: () -> U
             onOpen = onOpenFolder,
             // The long-press click comes with combinedClickable.
             onLongPress = { folder -> menuFor = folder },
-            onNewFolder = { creating = true },
+            onNewFolder = { scope.launch { creatingColor = bookmarks.nextFolderColor() } },
         )
-        if (list.isNotEmpty()) Hint("Long-press a folder to rename or delete it.")
+        if (list.isNotEmpty()) Hint("Long-press a folder to edit or delete it.")
     }
 
     menuFor?.let { folder ->
         ActionsSheet(
             title = folder.name,
             actions = listOf(
-                SheetAction(Icons.Outlined.Edit, "Rename") { menuFor = null; renaming = folder },
+                SheetAction(Icons.Outlined.Edit, "Edit name and color") { menuFor = null; editing = folder },
                 SheetAction(Icons.Outlined.Delete, "Delete folder", destructive = true) { menuFor = null; deleting = folder },
             ),
             onDismiss = { menuFor = null },
         )
     }
-    renaming?.let { folder ->
-        FolderNameDialog(
-            title = "Rename folder",
-            initial = folder.name,
-            confirmLabel = "Rename",
-            onConfirm = { name ->
-                renaming = null
-                scope.launch { bookmarks.renameFolder(folder.id, name) }
+    editing?.let { folder ->
+        FolderSheet(
+            title = "Edit folder",
+            initialName = folder.name,
+            initialColor = folder.color,
+            saveLabel = "Save",
+            onSave = { name, color ->
+                editing = null
+                scope.launch { bookmarks.editFolder(folder.id, name, color) }
             },
-            onDismiss = { renaming = null },
+            onDismiss = { editing = null },
         )
     }
     deleting?.let { folder ->
@@ -147,15 +148,16 @@ fun BookmarksScreen(onOpenFolder: (FolderSummary) -> Unit, onOpenSearch: () -> U
             dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancel") } },
         )
     }
-    if (creating) {
-        FolderNameDialog(
+    creatingColor?.let { offered ->
+        FolderSheet(
             title = "New folder",
-            confirmLabel = "Create",
-            onConfirm = { name ->
-                creating = false
-                scope.launch { bookmarks.createFolder(name) }
+            initialColor = offered,
+            saveLabel = "Create",
+            onSave = { name, color ->
+                creatingColor = null
+                scope.launch { bookmarks.createFolder(name, color) }
             },
-            onDismiss = { creating = false },
+            onDismiss = { creatingColor = null },
         )
     }
 }
@@ -253,7 +255,7 @@ fun FolderScreen(
 
     var menuFor by remember { mutableStateOf<BookmarkRow?>(null) }
     var moving by remember { mutableStateOf<BookmarkRow?>(null) }
-    var newFolderFor by remember { mutableStateOf<BookmarkRow?>(null) }
+    var newFolderFor by remember { mutableStateOf<Pair<BookmarkRow, Int>?>(null) } // the row, and the color offered
 
     val folderName = name ?: initialName
     SettingsScaffold(folderName, onBack) {
@@ -320,18 +322,22 @@ fun FolderScreen(
                     toast(context, "Moved to ${target.name}")
                 }
             },
-            onNewFolder = { moving = null; newFolderFor = row },
+            onNewFolder = {
+                moving = null
+                scope.launch { newFolderFor = row to bookmarks.nextFolderColor() }
+            },
             onDismiss = { moving = null },
         )
     }
-    newFolderFor?.let { row ->
-        FolderNameDialog(
+    newFolderFor?.let { (row, offered) ->
+        FolderSheet(
             title = "New folder",
-            confirmLabel = "Move",
-            onConfirm = { newName ->
+            initialColor = offered,
+            saveLabel = "Move",
+            onSave = { newName, color ->
                 newFolderFor = null
                 scope.launch {
-                    val id = bookmarks.createFolder(newName)
+                    val id = bookmarks.createFolder(newName, color)
                     bookmarks.move(row.shabadId, id)
                     toast(context, "Moved to ${BookmarksRepository.cleanName(newName)}")
                 }

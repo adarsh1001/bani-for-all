@@ -18,7 +18,9 @@ import struct
 import wave
 from pathlib import Path
 
-RATE = 44100
+# The phone's own output rate (48 kHz on the S25+ and most phones), so
+# SoundPool plays the tick as is, with no resampling (0.1.40; was 44.1 kHz).
+RATE = 48000
 LENGTH = 0.045  # seconds
 OUT_DIR = Path(__file__).resolve().parents[2] / "app/src/main/res/raw"
 

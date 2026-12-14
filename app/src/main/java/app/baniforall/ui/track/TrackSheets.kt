@@ -98,16 +98,25 @@ fun DailyPaathSheet(
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
             )
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Color", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    repeat(FOLDER_COLOR_COUNT) { c ->
-                        Swatch(paathColor(c), COLOR_NAMES[c], selected = c == color, onClick = { color = c })
-                    }
-                }
-            }
+            ColorChoice(color, onPick = { color = it })
             SheetButtons(saveLabel = if (isNew) "Add" else "Save", enabled = clean.isNotEmpty(), onCancel = onDismiss) {
                 onSave(clean, color)
+            }
+        }
+    }
+}
+
+/**
+ * "Color" and the rainbow's 7 dots (violet ... red), the chosen one ringed
+ * and ticked. Shared by daily paaths and bookmark folders.
+ */
+@Composable
+fun ColorChoice(selected: Int, onPick: (Int) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("Color", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            repeat(FOLDER_COLOR_COUNT) { c ->
+                Swatch(paathColor(c), COLOR_NAMES[c], selected = c == selected, onClick = { onPick(c) })
             }
         }
     }
@@ -255,7 +264,7 @@ private fun WheelLabel(text: String, modifier: Modifier = Modifier, align: TextA
 
 /** Cancel and the main button, at the end of a sheet. */
 @Composable
-private fun SheetButtons(saveLabel: String, enabled: Boolean, onCancel: () -> Unit, onSave: () -> Unit) {
+fun SheetButtons(saveLabel: String, enabled: Boolean, onCancel: () -> Unit, onSave: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
         TextButton(onClick = onCancel) { Text("Cancel") }
         Button(onClick = onSave, enabled = enabled) { Text(saveLabel) }

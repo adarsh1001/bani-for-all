@@ -25,12 +25,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -49,6 +51,8 @@ import androidx.compose.ui.unit.dp
 import app.baniforall.data.BookmarksRepository
 import app.baniforall.data.user.FolderSummary
 import app.baniforall.ui.components.SquircleShape
+import app.baniforall.ui.track.ColorChoice
+import app.baniforall.ui.track.SheetButtons
 
 /** "5 shabads", "1 shabad". */
 fun shabadCount(n: Int): String = if (n == 1) "1 shabad" else "$n shabads"
@@ -218,4 +222,50 @@ fun FolderNameDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
+}
+
+/**
+ * Make or edit a folder: its name and its color, picked from the rainbow as
+ * for daily paaths. A new folder is offered the color after the last one
+ * made ([BookmarksRepository.nextFolderColor]); any can be picked. The
+ * folder beside the name shows the chosen color.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FolderSheet(
+    title: String,
+    initialName: String = "",
+    initialColor: Int,
+    saveLabel: String,
+    onSave: (name: String, color: Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var name by rememberSaveable { mutableStateOf(initialName) }
+    var color by rememberSaveable { mutableIntStateOf(initialColor) }
+    val clean = BookmarksRepository.cleanName(name)
+    val focus = remember { FocusRequester() }
+    val isNew = initialName.isEmpty()
+    LaunchedEffect(Unit) { if (isNew) focus.requestFocus() }
+
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(
+            Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            Text(title, style = MaterialTheme.typography.titleLarge)
+            OutlinedTextField(
+                value = name,
+                onValueChange = { if (it.length <= BookmarksRepository.MAX_NAME_LENGTH) name = it },
+                label = { Text("Folder name") },
+                leadingIcon = { FolderIcon(color, width = 30.dp) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                modifier = Modifier.fillMaxWidth().focusRequester(focus),
+            )
+            ColorChoice(color, onPick = { color = it })
+            SheetButtons(saveLabel = saveLabel, enabled = clean.isNotEmpty(), onCancel = onDismiss) {
+                onSave(clean, color)
+            }
+        }
+    }
 }

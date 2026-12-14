@@ -33,7 +33,7 @@ fun BookmarkButton(shabadId: String, lineId: String) {
         .collectAsStateWithLifecycle(initialValue = null)
     val folders by bookmarks.folders.collectAsStateWithLifecycle(initialValue = emptyList())
     var picking by rememberSaveable { mutableStateOf(false) }
-    var naming by rememberSaveable { mutableStateOf(false) }
+    var naming by rememberSaveable { mutableStateOf<Int?>(null) } // set: the New folder sheet is open, offering this color
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
@@ -65,23 +65,27 @@ fun BookmarkButton(shabadId: String, lineId: String) {
                     toast(context, "Saved to ${folder.name}")
                 }
             },
-            onNewFolder = { picking = false; naming = true },
+            onNewFolder = {
+                picking = false
+                scope.launch { naming = bookmarks.nextFolderColor() }
+            },
             onDismiss = { picking = false },
         )
     }
-    if (naming) {
-        FolderNameDialog(
+    naming?.let { offered ->
+        FolderSheet(
             title = "New folder",
-            confirmLabel = "Save",
-            onConfirm = { name ->
-                naming = false
+            initialColor = offered,
+            saveLabel = "Save",
+            onSave = { name, color ->
+                naming = null
                 scope.launch {
-                    val id = bookmarks.createFolder(name)
+                    val id = bookmarks.createFolder(name, color)
                     bookmarks.save(shabadId, lineId, id)
                     toast(context, "Saved to ${BookmarksRepository.cleanName(name)}")
                 }
             },
-            onDismiss = { naming = false },
+            onDismiss = { naming = null },
         )
     }
 }

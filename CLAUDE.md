@@ -23,10 +23,11 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   a schema or data change, say so and ask first.
 - Build environment (the shell may not have it set):
   `export JAVA_HOME=$HOME/opt/android-studio/jbr ANDROID_HOME=$HOME/Android/Sdk`
-- **UI changes: mockup first.** The owner reviews visual changes as mockups
-  on the project's design canvas (the "keypad canvas",
+- **Mockups only when the owner asks for one** (since Dec 2026; before
+  that every UI change got one first). Otherwise go straight to code.
+  Mockups live on the project's design canvas (the "keypad canvas",
   https://claude.ai/artifact/8dGF36Z1TD9qnDL8zDUfeK; every mockup so far is
-  there, one row per topic) before any code. Read the canvas's `SKILL.md`
+  there, one row per topic). When making one, read the canvas's `SKILL.md`
   and re-read `project/canvas.json` before writing; never overwrite the
   owner's hand edits or drawings without saying so.
 - **Test device: the owner's Samsung Galaxy S25+** (1080x2340 px, ~384dp
@@ -177,7 +178,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     row's tiles share the tallest one's height.
 - Reader settings (Aa sheet): size, thickness (real font weight 300-800), line
   spacing (lineHeight multiplier), vishraam colors. Defaults, chosen by the owner:
-  size 36, weight 450, line spacing 1.4, vishraam colors off.
+  size 36, weight 450, line spacing 1.4, vishraam colors off. Color
+  vishraams' explanation is behind a (?) beside its title, a tooltip on tap
+  (`HelpTip`; owner, 0.1.40: as a caption it took 3 lines).
 - Text color (Aa sheet, between Line spacing and Color vishraams; owner-approved
   mockup on the keypad canvas): Standard (default, `onSurface`), Soft
   (`onSurfaceVariant`), Tinted (`onPrimaryContainer`). Each is a Material You
@@ -344,6 +347,10 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   (English) rises only once the page has stopped sliding (`pageSettled()`
   in `Transitions.kt`): rising during the slide it resized the page every
   frame, and opening search in English looked jittery (owner, 0.1.39).
+  The cursor always sits after the last letter, also when coming back from
+  a shabad (owner, 0.1.40; a String-valued `BasicTextField` put it at the
+  start): `QueryField` keeps its own `TextFieldValue` and moves the cursor
+  to the end on outside changes (Clear, the keypad).
 - Gurmukhi keypad (owner picked "design A" of 3): two vargs side by side per
   row (4 letter rows), a quieter Gurmukhi digit row on top, and hide + delete
   keys beside ਯਰਲਵੜ. Rounded-square keys, panel with rounded top corners.
@@ -393,17 +400,22 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     (`FolderIcon.kt`: darker back with the tab, lighter front) with its name
     (up to 2 lines) and "N shabads" under it, no card behind; "New folder"
     last as a dashed outline with +; an empty state with a Search button.
-    **Folder colors (owner's rule):** VIBGYOR by creation order (violet,
-    indigo, blue, green, yellow, orange, red, then violet again), from one
-    counter (`counters.next_folder_color` in user.db) that only moves
-    forward: deleting a folder never gives its color back. Each folder
-    stores its color (`folders.color`, 0-6). Muted, fixed tones (not the
+    **Folder colors (owner's rule, 0.1.40):** the person picks one of the
+    7 VIBGYOR colors (violet, indigo, blue, green, yellow, orange, red)
+    when making a folder, with the same swatch row as daily paaths
+    (`ColorChoice` in `TrackSheets.kt`), and can change it later. A new
+    folder is offered the color after the last folder made
+    (`counters.next_folder_color` in user.db). Until 0.1.39 colors were
+    given automatically in creation order; folders made then keep them.
+    Each folder stores its color (`folders.color`, 0-6). Muted, fixed tones (not the
     wallpaper's), deeper in light mode. The "Save to folder" sheet and
     home's Recent bookmarks cards show each folder's icon in its color.
-    Long-press a folder: Rename, Delete (confirm dialog: deletes its
+    New and edited folders use one sheet (`FolderSheet`: name with a
+    folder icon in the chosen color, the color row, Cancel/Create).
+    Long-press a folder: Edit name and color, Delete (confirm dialog: deletes its
     bookmarks too). A folder's page lists its shabads newest first;
     long-press: Move to another folder (or a new one), Remove bookmark.
-    Owner chose rename/move and the delete confirmation.
+    Owner chose edit/move and the delete confirmation.
   - Home: the Bookmarks tile shows the count; below Recent searches, the 5
     latest bookmarks ("Recent bookmarks") as cards to swipe sideways (folder, line, source and
     Ang), hidden when there are none.
@@ -450,6 +462,11 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     the row's color) or -. A day starts at local midnight; a paath done
     after midnight is ticked in yesterday's column (no special rule).
     Ticks older than 6 days ago are deleted.
+    Each day's date sits in a thin ring that fills as its paaths are
+    ticked; a day with every paath ticked becomes a solid green circle
+    with its name in green (`DayHeader`; owner picked design C of "Daily
+    paath: a day with everything done" on the keypad canvas, 0.1.40). The
+    green is one fixed tone, deeper in light mode, never the wallpaper's.
   - Sehaj paath: own title, the Ang (SGGS, 1-1430) and pankti to start from
     next time, set on two iPhone-style wheels (`WheelPicker`); the pankti
     wheel lists every line on that Ang (start of the line, then "…"),
@@ -463,7 +480,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     iPhone pickers (not on opening). Through Compose's `LocalHapticFeedback`,
     so they follow the phone's touch-vibration setting.
   - Long-press (or tap a title) for Edit/Rename and Delete (with a confirm
-    dialog). Stored in user.db (version 3, `MIGRATION_2_3`: new tables only).
+    dialog). On a counter only the title side (left of −) opens the menu;
+    the count and the gaps around − and + do nothing (owner, 0.1.40: a
+    slightly missed + opened it). Stored in user.db (version 3, `MIGRATION_2_3`: new tables only).
 
 - **Daswand** (`ui/track/DaswandScreen.kt`, `DaswandSheets.kt`,
   `data/Money.kt`; owner's spec, mockups "Daswand page" on the keypad
@@ -498,7 +517,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   VIBRATE permission) and a tick (**our own synthesized sounds**,
   `tools/sound/bead_tick.py`: `bead_tick_high.wav` played, owner asked for
   higher; `bead_tick.wav`, 0.1.31's, kept to switch back; SoundPool, media
-  volume). A finished round (27): two heavy clicks and "Round N complete". The guru bead (sumeru)
+  volume; one stream, ticks at 48 kHz: with 4 streams and 44.1 kHz the 3rd
+  tick after every opening came out doubled, "ta-tak", owner, 0.1.40). A finished round (27): two heavy clicks and "Round N complete". The guru bead (sumeru)
   stays at the top; beads slip behind it. **The count starts from 0 on
   every opening** (owner); only the sound on/off is saved (`maala_sound`).
   Not scaled by the app text size.

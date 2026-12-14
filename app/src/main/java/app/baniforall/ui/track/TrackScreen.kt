@@ -1,5 +1,6 @@
 package app.baniforall.ui.track
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -9,8 +10,10 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -62,6 +65,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
@@ -526,24 +530,14 @@ private fun DailyGrid(
             Spacer(Modifier.weight(1f))
             Row(Modifier.width(DAY_WIDTH * VISIBLE_DAYS).edgeFade(scroll).horizontalScroll(scroll)) {
                 days.forEachIndexed { i, date ->
-                    val isToday = i == 0
-                    val color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                    Column(
-                        Modifier.width(DAY_WIDTH).padding(bottom = 4.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(
-                            date.dayOfMonth.toString(),
-                            style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 24.sp),
-                            fontWeight = FontWeight.SemiBold,
-                            color = color,
-                        )
-                        Text(
-                            date.dayOfWeek.getDisplayName(DateTextStyle.SHORT, locale),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = if (isToday) color else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    DayHeader(
+                        dayOfMonth = date.dayOfMonth,
+                        shortName = date.dayOfWeek.getDisplayName(DateTextStyle.SHORT, locale),
+                        fullName = if (i == 0) "Today" else date.dayOfWeek.getDisplayName(DateTextStyle.FULL, locale) + " " + date.dayOfMonth,
+                        isToday = i == 0,
+                        done = doneOn(paaths, ticks, date.toEpochDay()),
+                        total = paaths.size,
+                    )
                 }
             }
         }
@@ -579,6 +573,90 @@ private fun DailyGrid(
         }
     }
 }
+
+/** How many of [paaths] are ticked on [day]. */
+internal fun doneOn(paaths: List<DailyPaathEntity>, ticks: Set<Pair<Long, Long>>, day: Long): Int =
+    paaths.count { (it.id to day) in ticks }
+
+/**
+ * "Done" green: one fixed tone (like the folder colors, not the
+ * wallpaper's), so a finished day always looks the same. Deeper in light
+ * mode; the date on it is dark green in dark mode, white in light.
+ */
+@Composable
+private fun doneGreen(): Pair<Color, Color> =
+    if (MaterialTheme.colorScheme.background.luminance() >= 0.5f) Color(0xFF2E8B4E) to Color.White
+    else Color(0xFF5CC27D) to Color(0xFF0E2A17)
+
+/**
+ * A day's column header (design C of "Daily paath: a day with everything
+ * done" on the keypad canvas): its date in a thin ring that fills as the
+ * day's paaths are ticked, and once every one is, a solid green circle with
+ * the day's name in green, so a finished day shows at a glance.
+ */
+@Composable
+internal fun DayHeader(dayOfMonth: Int, shortName: String, fullName: String, isToday: Boolean, done: Int, total: Int) {
+    val complete = total > 0 && done == total
+    val fraction by animateFloatAsState(if (total > 0) done.toFloat() / total else 0f, label = "day progress")
+    val (green, onGreen) = doneGreen()
+    val track = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.22f)
+    val dateColor = when {
+        complete -> onGreen
+        isToday -> MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.onSurface
+    }
+    Column(
+        Modifier
+            .width(DAY_WIDTH)
+            .padding(bottom = 4.dp)
+            .semantics(mergeDescendants = true) {
+                contentDescription = if (complete) "$fullName, all done" else "$fullName, $done of $total done"
+            },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier
+                .size(DAY_RING)
+                .drawBehind {
+                    if (complete) {
+                        drawCircle(green)
+                    } else {
+                        val width = 3.dp.toPx()
+                        val inset = width / 2
+                        val arcSize = Size(size.width - width, size.height - width)
+                        drawArc(track, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(width))
+                        if (fraction > 0f) {
+                            drawArc(
+                                green, -90f, 360f * fraction, false, Offset(inset, inset), arcSize,
+                                style = Stroke(width, cap = StrokeCap.Round),
+                            )
+                        }
+                    }
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                dayOfMonth.toString(),
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, lineHeight = 22.sp),
+                fontWeight = if (complete) FontWeight.Bold else FontWeight.SemiBold,
+                color = dateColor,
+            )
+        }
+        Text(
+            shortName,
+            style = MaterialTheme.typography.labelLarge,
+            color = when {
+                complete -> green
+                isToday -> MaterialTheme.colorScheme.primary
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            modifier = Modifier.padding(top = 2.dp),
+        )
+    }
+}
+
+/** The ring around each day's date. */
+private val DAY_RING = 40.dp
 
 /** How wide the fade at an edge of the day columns is. */
 private val EDGE_FADE = 28.dp
@@ -715,7 +793,12 @@ private fun SehajCard(row: SehajRow, onUpdate: () -> Unit, onMenu: () -> Unit) {
     }
 }
 
-/** A counter: its title, then -, the count and +, each press with a click you feel. */
+/**
+ * A counter: its title, then -, the count and +, each press with a click you
+ * feel. Only the title side (everything left of -, full height) opens the
+ * menu; the count and the gaps around the buttons do nothing, so a slightly
+ * missed + never opens it (our rule, 0.1.40).
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun CounterRow(counter: PaathCounterEntity, shape: SquircleShape, onChange: (Int) -> Unit, onMenu: () -> Unit) {
@@ -727,33 +810,45 @@ internal fun CounterRow(counter: PaathCounterEntity, shape: SquircleShape, onCha
     Row(
         Modifier
             .fillMaxWidth()
+            .height(IntrinsicSize.Min)
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .combinedClickable(onClick = onMenu, onLongClick = onMenu)
-            .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(
-            counter.title,
-            style = MaterialTheme.typography.titleMedium,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        OutlinedIconButton(onClick = { change(-1) }, enabled = counter.count > 0) {
-            Icon(Icons.Outlined.Remove, contentDescription = "Take one off ${counter.title}")
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .combinedClickable(onClick = onMenu, onLongClick = onMenu)
+                .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Text(
+                counter.title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
-        Text(
-            counter.count.toString(),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.primary,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(min = 52.dp),
-        )
-        FilledIconButton(onClick = { change(1) }, modifier = Modifier.size(48.dp)) {
-            Icon(Icons.Outlined.Add, contentDescription = "Add one to ${counter.title}")
+        Row(
+            Modifier.padding(end = 8.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            OutlinedIconButton(onClick = { change(-1) }, enabled = counter.count > 0) {
+                Icon(Icons.Outlined.Remove, contentDescription = "Take one off ${counter.title}")
+            }
+            Text(
+                counter.count.toString(),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.widthIn(min = 52.dp),
+            )
+            FilledIconButton(onClick = { change(1) }, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Outlined.Add, contentDescription = "Add one to ${counter.title}")
+            }
         }
     }
 }

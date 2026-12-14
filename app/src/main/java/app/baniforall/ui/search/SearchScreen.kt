@@ -82,7 +82,9 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -279,7 +281,7 @@ private fun rememberTapSource(onTap: () -> Unit): MutableInteractionSource {
  * tapped or cleared after a scroll closed it).
  */
 @Composable
-private fun QueryField(
+internal fun QueryField(
     query: String,
     mode: InputMode,
     readOnly: Boolean,
@@ -301,9 +303,29 @@ private fun QueryField(
         }
     }
     val textStyle = if (mode == InputMode.Gurmukhi) GurmukhiSmallStyle else MaterialTheme.typography.bodyLarge
+    // The field keeps its own text and cursor, so the cursor starts after
+    // the last letter (coming back from a shabad it used to sit at the
+    // start). Changes from outside (Clear, the Gurmukhi keypad) also put it
+    // at the end. [pending] holds what we've typed that the query hasn't
+    // caught up with yet (it arrives a frame later), so typing fast never
+    // gets undone by a query that's one letter behind.
+    var value by remember { mutableStateOf(TextFieldValue(query, TextRange(query.length))) }
+    val pending = remember { ArrayDeque<String>() }
+    LaunchedEffect(query) {
+        val i = pending.indexOf(query)
+        if (i >= 0) repeat(i + 1) { pending.removeFirst() }
+        else if (query != value.text) value = TextFieldValue(query, TextRange(query.length))
+    }
     BasicTextField(
-        value = query,
-        onValueChange = onChange,
+        value = value,
+        onValueChange = { new ->
+            val changed = new.text != value.text
+            value = new
+            if (changed) {
+                pending.addLast(new.text)
+                onChange(new.text)
+            }
+        },
         readOnly = readOnly,
         singleLine = true,
         textStyle = textStyle.copy(color = MaterialTheme.colorScheme.onSurface),

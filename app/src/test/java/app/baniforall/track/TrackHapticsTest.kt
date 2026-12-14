@@ -94,6 +94,22 @@ class TrackHapticsTest {
     }
 
     @Test
+    fun `only a counter's title side opens its menu, never the count or the buttons`() {
+        var menus = 0
+        show {
+            CounterRow(PaathCounterEntity(id = 1, title = "Extra Japji", count = 7, createdAt = 0), SquircleShape(38.dp), onChange = {}, onMenu = { menus++ })
+        }
+        compose.onNodeWithText("7").performClick()
+        compose.onNodeWithText("7").performTouchInput { longClick() }
+        compose.onNodeWithContentDescription("Add one to Extra Japji").performClick()
+        compose.onNodeWithContentDescription("Take one off Extra Japji").performClick()
+        compose.waitForIdle()
+        assertEquals(0, menus)
+        compose.onNodeWithText("Extra Japji").performClick()
+        assertEquals(1, menus)
+    }
+
+    @Test
     fun `a wheel ticks once for each row passing the middle, not on opening`() {
         show { WheelPicker(count = 100, initial = 10, onSelected = {}, rowHeight = 44.dp) { Text("Row $it") } }
         compose.waitForIdle()

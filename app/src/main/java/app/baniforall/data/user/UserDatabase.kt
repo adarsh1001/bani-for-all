@@ -36,7 +36,9 @@ const val FOLDER_COLOR_COUNT = 7
 
 /**
  * A bookmark folder. Folders are flat: no folders inside folders. [color] is
- * its place in the rainbow (0 = violet ... 6 = red), given when it's made.
+ * its place in the rainbow (0 = violet ... 6 = red), picked by the person
+ * when it's made and changeable later. (Before 0.1.40 it was given
+ * automatically, in creation order; those folders keep their colors.)
  */
 @Entity(tableName = "folders")
 data class FolderEntity(
@@ -47,9 +49,9 @@ data class FolderEntity(
 )
 
 /**
- * Small counters, by name. `next_folder_color` is the color the next new
- * folder gets: it only moves forward (wrapping after red), so deleting a
- * folder doesn't give its color back (our rule).
+ * Small counters, by name. `next_folder_color` is the color offered for the
+ * next new folder: the one after the last folder made (wrapping after red),
+ * as daily paaths do. Any color can be picked instead.
  */
 @Entity(tableName = "counters")
 data class CounterEntity(
@@ -227,17 +229,16 @@ interface UserDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun setCounter(counter: CounterEntity)
 
-    /** Makes a folder in the next rainbow color, and moves the color on. */
+    /** Makes a folder in [color]; the next one is offered the color after it. */
     @Transaction
-    suspend fun createFolder(name: String, createdAt: Long): Long {
-        val color = (counter(NEXT_FOLDER_COLOR) ?: 0) % FOLDER_COLOR_COUNT
+    suspend fun createFolder(name: String, color: Int, createdAt: Long): Long {
         val id = insertFolder(FolderEntity(name = name, createdAt = createdAt, color = color))
         setCounter(CounterEntity(NEXT_FOLDER_COLOR, (color + 1) % FOLDER_COLOR_COUNT))
         return id
     }
 
-    @Query("UPDATE folders SET name = :name WHERE id = :id")
-    suspend fun renameFolder(id: Long, name: String)
+    @Query("UPDATE folders SET name = :name, color = :color WHERE id = :id")
+    suspend fun editFolder(id: Long, name: String, color: Int)
 
     @Query("DELETE FROM bookmarks WHERE folder_id = :id")
     suspend fun deleteBookmarksIn(id: Long)

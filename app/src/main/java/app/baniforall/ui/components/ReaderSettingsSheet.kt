@@ -21,8 +21,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.FormatLineSpacing
 import androidx.compose.material.icons.filled.KeyboardDoubleArrowRight
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
@@ -131,13 +138,10 @@ fun ReaderSettingsSheet(settings: ReaderSettings, onDismiss: () -> Unit, showScr
 
             Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
+                // The explanation hides behind (?) beside the title (it took 3 lines).
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     Text("Color vishraams", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "Highlight the word before each pause: heavy pauses in one color, lighter pauses in another.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    HelpTip(VISHRAAM_HELP)
                 }
                 Spacer(Modifier.width(16.dp))
                 Switch(
@@ -231,6 +235,34 @@ private fun TextColorOption(
             // onClick = null: the whole column handles the tap.
             RadioButton(selected = selected, onClick = null, modifier = Modifier.padding(top = 12.dp, bottom = 12.dp, end = 8.dp).size(20.dp))
             Text(label, style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+internal const val VISHRAAM_HELP =
+    "Highlight the word before each pause: heavy pauses in one color, lighter pauses in another."
+
+/**
+ * A (?) that shows [text] in a tooltip when tapped; it stays until the next
+ * tap anywhere.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun HelpTip(text: String) {
+    val state = rememberTooltipState(isPersistent = true)
+    val scope = rememberCoroutineScope()
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        tooltip = { PlainTooltip { Text(text) } },
+        state = state,
+    ) {
+        IconButton(onClick = { scope.launch { state.show() } }) {
+            Icon(
+                Icons.AutoMirrored.Outlined.HelpOutline,
+                contentDescription = "About color vishraams",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
         }
     }
 }
