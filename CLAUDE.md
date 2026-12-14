@@ -305,8 +305,15 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   short slide plus quick fade looked like a jarring flicker): the new page
   slides in fully from the right over the current one, which drifts a
   quarter-screen left and dims; the back button plays the exact reverse.
-  300 ms, Material's emphasized easing (`forwardTransition`,
-  `backTransition`). Opening and the back button move the pages
+  **Timing copied from Samsung's Settings app** (owner: theirs felt slower
+  and smoother; measured from the owner's 120 Hz screen recording, Dec 14,
+  2026, curves fitted within ~4 px): opening 450 ms,
+  `CubicBezierEasing(0.2, 0.6, 0.05, 1)`; back button 410 ms,
+  `(0.2, 0.4, 0.05, 1)`: full speed at once, then a long glide
+  (`OPEN_DURATION`/`OpenEasing`, `BACK_DURATION`/`BackEasing` in
+  `Transitions.kt`; until 1.2.0 both were 300 ms, Material's emphasized
+  curve, which eases in first and stopped short). `forwardTransition`,
+  `backTransition`. Opening and the back button move the pages
   themselves by fractions of a pixel (`NavSlide`, a `graphicsLayer`
   translation on every page via `navSlideDecorator`; the specs tell it
   which motion is starting through `NavMotion`); Compose's own slides step
@@ -641,8 +648,10 @@ None open.
   didn't help and was reverted.) **Fixed in 0.1.38** (owner: smoother)
   by fractional-pixel slides (`NavSlide`, see "Predictive back" above),
   and opening search in English in 0.1.39 (the keyboard waits for the
-  slide). If the end ever feels draggy, try a curve with a shorter slow
-  end.
+  slide). Then (after 1.2.0) the timing itself was matched to Samsung's
+  (see "Predictive back"). To compare again: a screen recording of
+  Samsung's Settings and `ffprobe` frame times; Samsung records every
+  8.3 ms while moving.
   Recording the owner's screen over adb needs the owner's go-ahead, and
   any script that taps must check the app is in front before every tap
   (a stray Back once sent taps to the launcher and another app).

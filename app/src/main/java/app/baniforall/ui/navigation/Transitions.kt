@@ -36,10 +36,20 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 // slow end of the emphasized curve that showed: steps of 4, 4, 2, 2, 2, 1 px
 // a frame at 120 Hz made text sliding in look jittery as it settled (owner,
 // Dec 2026). Going back the slow end happens off the right edge, unseen.
+// The durations and curves follow Samsung's (see OPEN_DURATION).
 
-private const val DURATION = 300
-// Material's "emphasized" curve: quick start, long gentle settle.
-private val Emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+// Timing and curves measured from Samsung's own Settings app on the owner's
+// Galaxy S25+ (a 120 Hz screen recording, Dec 14, 2026; each fitted to
+// within ~4 px over the whole slide, two openings and two closings agreeing):
+// opening takes 450 ms, the back button 410 ms, both starting at full speed
+// and then gliding to a stop. Our first timing (300 ms, Material's emphasized
+// curve, which eases in first) felt rushed and showed its last steps.
+// Most of the distance is covered in the first ~120 ms, so the page is
+// usable early; the rest is the glide.
+internal const val OPEN_DURATION = 450
+internal val OpenEasing = CubicBezierEasing(0.2f, 0.6f, 0.05f, 1f)
+internal const val BACK_DURATION = 410
+internal val BackEasing = CubicBezierEasing(0.2f, 0.4f, 0.05f, 1f)
 
 /** How far the page underneath moves: a quarter of the screen ("parallax"). */
 private const val PARALLAX = 4
@@ -62,7 +72,7 @@ class NavMotion {
 /** Opening a page: it slides in from the right, over the current one ([NavSlide] moves both). */
 fun forwardTransition(darkTheme: Boolean): ContentTransform =
     EnterTransition.None
-        .togetherWith(fadeOut(tween(DURATION, easing = Emphasized), targetAlpha = dimAlpha(darkTheme)))
+        .togetherWith(fadeOut(tween(OPEN_DURATION, easing = OpenEasing), targetAlpha = dimAlpha(darkTheme)))
         .apply {
             // The arriving page slides over the one it covers.
             targetContentZIndex = 1f
@@ -70,7 +80,7 @@ fun forwardTransition(darkTheme: Boolean): ContentTransform =
 
 /** Going back with the back button: the exact reverse ([NavSlide] moves both). */
 fun backTransition(darkTheme: Boolean): ContentTransform =
-    fadeIn(tween(DURATION, easing = Emphasized), initialAlpha = dimAlpha(darkTheme))
+    fadeIn(tween(BACK_DURATION, easing = BackEasing), initialAlpha = dimAlpha(darkTheme))
         .togetherWith(ExitTransition.None)
         .apply {
             // Keep the page being dismissed above the one it reveals.
@@ -91,7 +101,10 @@ fun NavSlide(motion: NavMotion, content: @Composable () -> Unit) {
     val transition = LocalNavAnimatedContentScope.current.transition
     val kind = remember(transition.targetState) { motion.kind }
     val offset by transition.animateFloat(
-        transitionSpec = { tween(DURATION, easing = Emphasized) },
+        transitionSpec = {
+            if (kind == NavMotionKind.Forward) tween(OPEN_DURATION, easing = OpenEasing)
+            else tween(BACK_DURATION, easing = BackEasing)
+        },
         label = "page slide",
     ) { state ->
         // A fraction of the page's width.
