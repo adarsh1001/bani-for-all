@@ -1,5 +1,6 @@
 package app.baniforall.ui.components
 
+import app.baniforall.data.BackupRepository
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.platform.LocalContext
@@ -24,6 +25,9 @@ fun bookmarksRepository(): BookmarksRepository = (LocalContext.current.applicati
 
 @Composable
 fun trackRepository(): TrackRepository = (LocalContext.current.applicationContext as BaniApp).track
+
+@Composable
+fun backupRepository(): BackupRepository = (LocalContext.current.applicationContext as BaniApp).backup
 
 @Composable
 fun settingsRepository(): SettingsRepository = (LocalContext.current.applicationContext as BaniApp).settings

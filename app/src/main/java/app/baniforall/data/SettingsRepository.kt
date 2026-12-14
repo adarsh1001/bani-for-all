@@ -1,5 +1,7 @@
 package app.baniforall.data
 
+import kotlinx.coroutines.flow.first
+import androidx.datastore.preferences.core.Preferences
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -191,5 +193,61 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setVishraamColors(enabled: Boolean) {
         context.dataStore.edit { it[Keys.vishraamColors] = enabled }
+    }
+
+    // --- Backup ---------------------------------------------------------------
+
+    /** What kind of value a setting holds, so a backup can be read back typed. */
+    enum class Kind { BOOLEAN, INT, FLOAT, STRING }
+
+    /**
+     * Every setting, by its stored name: the backup's "settings" section.
+     * A new setting must be added here too (SettingsBackupTest checks).
+     */
+    internal val backupKinds: Map<Preferences.Key<*>, Kind> = mapOf(
+        Keys.gurmukhiSize to Kind.FLOAT,
+        Keys.vishraamColors to Kind.BOOLEAN,
+        Keys.fontWeight to Kind.INT,
+        Keys.amoledBlack to Kind.BOOLEAN,
+        Keys.maalaSound to Kind.BOOLEAN,
+        Keys.lineSpacing to Kind.FLOAT,
+        Keys.searchMode to Kind.STRING,
+        Keys.themeMode to Kind.STRING,
+        Keys.textColor to Kind.STRING,
+        Keys.appTextSize to Kind.STRING,
+        Keys.sukhmaniAshtpadi to Kind.INT,
+        Keys.scrollSpeed to Kind.INT,
+    )
+
+    /** How many keys [Keys] declares, for the test that [backupKinds] has them all. */
+    internal val declaredKeyCount: Int get() = Keys::class.java.declaredFields.count { Preferences.Key::class.java.isAssignableFrom(it.type) }
+
+    /** The settings that have been changed from their defaults (the rest aren't stored). */
+    suspend fun backupValues(): Map<String, Any> {
+        val prefs = context.dataStore.data.first()
+        return backupKinds.keys.mapNotNull { key -> prefs[key]?.let { key.name to it } }.toMap()
+    }
+
+    /** Which settings a backup may hold, and what kind each is. */
+    val backupNames: Map<String, Kind> get() = backupKinds.mapKeys { it.key.name }
+
+    /**
+     * Replaces every setting with [values] (already checked, see Backup): any
+     * setting not in it goes back to its default.
+     */
+    @Suppress("UNCHECKED_CAST")
+    suspend fun restore(values: Map<String, Any>) {
+        context.dataStore.edit { prefs ->
+            prefs.clear()
+            for ((key, kind) in backupKinds) {
+                val value = values[key.name] ?: continue
+                when (kind) {
+                    Kind.BOOLEAN -> prefs[key as Preferences.Key<Boolean>] = value as Boolean
+                    Kind.INT -> prefs[key as Preferences.Key<Int>] = value as Int
+                    Kind.FLOAT -> prefs[key as Preferences.Key<Float>] = value as Float
+                    Kind.STRING -> prefs[key as Preferences.Key<String>] = value as String
+                }
+            }
+        }
     }
 }

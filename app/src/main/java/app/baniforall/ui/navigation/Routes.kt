@@ -42,6 +42,10 @@ data object SettingsRoute : NavKey
 @Serializable
 data object AppearanceRoute : NavKey
 
+/** Settings > Backup: export and import. */
+@Serializable
+data object BackupRoute : NavKey
+
 @Serializable
 data object AboutRoute : NavKey
 

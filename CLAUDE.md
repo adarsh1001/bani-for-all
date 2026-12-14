@@ -52,7 +52,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   feature: search (first letters, ranking, filters, Angs, Recent), banis
   (Nitnem, More banis, morning Next), readers (marker joining, vishraams,
   Sukhmani's 24 pages, reader defaults, auto-scroll speeds), bookmarks,
-  Track (and its haptics), the search mode switch's haptic, the simran maala (its rules, and
+  Track (and its haptics), backup (export/import), the search mode switch's haptic, the simran maala (its rules, and
   its screen driven by swipes), and every user.db migration. **When a feature changes or a
   new one lands, add or update its tests in the same change.**
 - They run on the computer under **Robolectric** (no phone, no emulator):
@@ -194,8 +194,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   its hue with the heavy-vishraam color (`primary`); the owner accepted that.
   The page background is `colorScheme.background` in both modes (light is a
   tinted near-white, not #FFFFFF).
-- App settings (`ui/settings/`): a menu of two pages, Appearance and About
-  (owner-approved mockups on the keypad canvas linked below).
+- App settings (`ui/settings/`): a menu of three pages, Appearance, Backup
+  and About (owner-approved mockups on the keypad canvas linked below;
+  Backup came later, without one).
   - Appearance: theme Auto (default; follows the phone) / Light / Dark, shown as
     3 cards with mini previews in the real Material You colors (`theme_mode`
     setting, `ThemeMode`). The app's dark/light comes from `MainActivity`, which
@@ -223,7 +224,26 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     `BuildConfig.SHABAD_OS_*`). Links open in the browser (no network
     permission needed). GitHub mark from Octicons (MIT); no Shabad OS logo (its
     license is unknown: ask them before using it).
-- One-handed page titles (home, Settings, Appearance; **not** About, not
+  - **Backup** (`BackupScreen`, `data/BackupRepository.kt`; owner's spec,
+    Dec 2026): Export writes one JSON file, Import reads one, both through
+    Android's own file picker (`CreateDocument` / `OpenDocument`: no
+    permission, the app touches only the file picked). Sections:
+    `settings` (every stored setting by name, `SettingsRepository.backupKinds`;
+    a test fails if a new setting is missing from it), `history`,
+    `bookmarks` (folders with their shabads, the next folder color),
+    `tracker` (daily paaths with ISO dates of their ticks, sehaj paaths,
+    counters, the next paath color). Only Shabad OS IDs, never gurbani.
+    Header: `format` "bani-for-all-backup", `formatVersion` (1), app
+    version, export time. **Import rules (owner):** replace, not merge; a
+    section missing from the file is left alone, a section present but empty
+    empties it (our exports always have every section, so a full backup
+    restores everything); the whole file is checked first and a bad one
+    changes nothing; bookmarks and trackers are replaced in one transaction
+    (`UserDao.restore`); unknown settings are skipped; ticks older than 7
+    days are dropped; a newer `formatVersion` is refused ("update the
+    app"). A confirmation lists what's replaced and what stays. The page
+    says the file is plain text, readable by anyone who has it.
+- One-handed page titles (home, Settings, Appearance, Backup; **not** About, not
   search, not the readers), after Samsung's One UI, owner-approved mockup on
   the keypad canvas: the first item's visible top is 34.1% down the screen
   on every page (`CONTENT_TOP_FRACTION` in `ui/components/BigTitle.kt`;

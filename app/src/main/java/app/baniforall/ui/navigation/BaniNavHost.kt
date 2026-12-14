@@ -15,6 +15,7 @@ import app.baniforall.ui.reader.ShabadScreen
 import app.baniforall.ui.search.SearchScreen
 import app.baniforall.ui.settings.AboutScreen
 import app.baniforall.ui.settings.AppearanceScreen
+import app.baniforall.ui.settings.BackupScreen
 import app.baniforall.ui.settings.SettingsScreen
 import app.baniforall.ui.home.HomeActions
 import app.baniforall.ui.home.OtherBanisScreen
@@ -135,6 +136,7 @@ fun BaniNavHost(darkTheme: Boolean, appTextScale: Float) {
                     SettingsScreen(
                         onBack = { backStack.removeLastOrNull() },
                         onOpenAppearance = { backStack.add(AppearanceRoute) },
+                        onOpenBackup = { backStack.add(BackupRoute) },
                         onOpenAbout = { backStack.add(AboutRoute) },
                     )
                 }
@@ -142,6 +144,11 @@ fun BaniNavHost(darkTheme: Boolean, appTextScale: Float) {
             entry<AppearanceRoute> {
                 AppTextScale(appTextScale) {
                     AppearanceScreen(onBack = { backStack.removeLastOrNull() })
+                }
+            }
+            entry<BackupRoute> {
+                AppTextScale(appTextScale) {
+                    BackupScreen(onBack = { backStack.removeLastOrNull() })
                 }
             }
             entry<AboutRoute> {

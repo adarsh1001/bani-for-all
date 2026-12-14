@@ -311,7 +311,91 @@ interface UserDao {
 
     @Query("DELETE FROM paath_counters WHERE id = :id")
     suspend fun deletePaathCounter(id: Long)
+
+    // Backup: everything at once for export, and a full replace for import.
+
+    @Query("SELECT * FROM folders ORDER BY created_at, id")
+    suspend fun allFolders(): List<FolderEntity>
+
+    @Query("SELECT * FROM bookmarks ORDER BY created_at, shabad_id")
+    suspend fun allBookmarks(): List<BookmarkEntity>
+
+    @Query("SELECT * FROM daily_paaths ORDER BY created_at, id")
+    suspend fun allDailyPaaths(): List<DailyPaathEntity>
+
+    @Query("SELECT * FROM daily_ticks ORDER BY paath_id, day")
+    suspend fun allTicks(): List<DailyTickEntity>
+
+    @Query("SELECT * FROM sehaj_paaths ORDER BY created_at, id")
+    suspend fun allSehajPaaths(): List<SehajPaathEntity>
+
+    @Query("SELECT * FROM paath_counters ORDER BY created_at, id")
+    suspend fun allPaathCounters(): List<PaathCounterEntity>
+
+    @Query("DELETE FROM bookmarks")
+    suspend fun deleteAllBookmarks()
+
+    @Query("DELETE FROM folders")
+    suspend fun deleteAllFolders()
+
+    @Query("DELETE FROM daily_ticks")
+    suspend fun deleteAllTicks()
+
+    @Query("DELETE FROM daily_paaths")
+    suspend fun deleteAllDailyPaaths()
+
+    @Query("DELETE FROM sehaj_paaths")
+    suspend fun deleteAllSehajPaaths()
+
+    @Query("DELETE FROM paath_counters")
+    suspend fun deleteAllPaathCounters()
+
+    /**
+     * Replaces the bookmarks and/or the trackers with a backup's, in one
+     * transaction: all of it lands, or none of it. A null section is left as
+     * it is. Folders and paaths get new IDs; their bookmarks and ticks follow.
+     */
+    @Transaction
+    suspend fun restore(bookmarks: RestoredBookmarks?, tracker: RestoredTracker?) {
+        if (bookmarks != null) {
+            deleteAllBookmarks()
+            deleteAllFolders()
+            for (folder in bookmarks.folders) {
+                val id = insertFolder(folder.folder.copy(id = 0))
+                folder.bookmarks.forEach { upsertBookmark(it.copy(folderId = id)) }
+            }
+            setCounter(CounterEntity(NEXT_FOLDER_COLOR, bookmarks.nextFolderColor))
+        }
+        if (tracker != null) {
+            deleteAllTicks()
+            deleteAllDailyPaaths()
+            deleteAllSehajPaaths()
+            deleteAllPaathCounters()
+            for (daily in tracker.daily) {
+                val id = insertDailyPaath(daily.paath.copy(id = 0))
+                daily.days.forEach { insertTick(DailyTickEntity(id, it)) }
+            }
+            tracker.sehaj.forEach { insertSehajPaath(it.copy(id = 0)) }
+            tracker.counters.forEach { insertPaathCounter(it.copy(id = 0)) }
+            setCounter(CounterEntity(NEXT_DAILY_COLOR, tracker.nextDailyColor))
+        }
+    }
 }
+
+/** A folder and its bookmarks, from a backup (the folder ID in the bookmarks is filled in on restore). */
+data class RestoredFolder(val folder: FolderEntity, val bookmarks: List<BookmarkEntity>)
+
+data class RestoredBookmarks(val folders: List<RestoredFolder>, val nextFolderColor: Int)
+
+/** A daily paath and the days it was done. */
+data class RestoredDaily(val paath: DailyPaathEntity, val days: List<Long>)
+
+data class RestoredTracker(
+    val daily: List<RestoredDaily>,
+    val sehaj: List<SehajPaathEntity>,
+    val counters: List<PaathCounterEntity>,
+    val nextDailyColor: Int,
+)
 
 /**
  * 1 -> 2: folder colors. Existing folders get colors in the order they were

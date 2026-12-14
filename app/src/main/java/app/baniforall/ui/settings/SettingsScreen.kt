@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -28,11 +29,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * The settings menu: Appearance and About, each its own page. Reading settings
+ * The settings menu: Appearance, Backup and About, each its own page. Reading settings
  * (size, thickness) live in the reader's Aa sheet.
  */
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onOpenAppearance: () -> Unit, onOpenAbout: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onOpenAppearance: () -> Unit, onOpenBackup: () -> Unit, onOpenAbout: () -> Unit) {
     PageScaffold("Settings", onBack) {
         // One rounded group: the outer corners are round, the inner ones tight.
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -42,6 +43,13 @@ fun SettingsScreen(onBack: () -> Unit, onOpenAppearance: () -> Unit, onOpenAbout
                 summary = "Theme, AMOLED black",
                 shape = RoundedCornerShape(16.dp, 16.dp, 4.dp, 4.dp),
                 onClick = onOpenAppearance,
+            )
+            SettingsLink(
+                icon = Icons.Outlined.SettingsBackupRestore,
+                title = "Backup",
+                summary = "Export or import bookmarks, trackers, settings",
+                shape = RoundedCornerShape(4.dp),
+                onClick = onOpenBackup,
             )
             SettingsLink(
                 icon = Icons.Outlined.Info,
@@ -56,7 +64,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenAppearance: () -> Unit, onOpenAbout
 
 /** A row that opens a settings page. */
 @Composable
-private fun SettingsLink(icon: ImageVector, title: String, summary: String, shape: Shape, onClick: () -> Unit) {
+internal fun SettingsLink(icon: ImageVector, title: String, summary: String, shape: Shape, onClick: () -> Unit) {
     Surface(onClick = onClick, shape = shape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Row(
             Modifier.fillMaxWidth().padding(16.dp),

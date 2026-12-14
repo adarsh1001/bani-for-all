@@ -1,5 +1,6 @@
 package app.baniforall.data
 
+import kotlinx.coroutines.flow.first
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -37,6 +38,16 @@ class HistoryRepository(private val context: Context) {
 
     suspend fun clear() {
         context.historyStore.edit { it.remove(key) }
+    }
+
+    /** The history now, for a backup. */
+    suspend fun current(): List<HistoryEntry> = entries.first()
+
+    /** Replaces the whole history (from a backup), most recent first. */
+    suspend fun restore(restored: List<HistoryEntry>) {
+        context.historyStore.edit { prefs ->
+            if (restored.isEmpty()) prefs.remove(key) else prefs[key] = encode(restored.take(MAX_ENTRIES))
+        }
     }
 
     // Stored as one string, an entry per line: "<shabadId> <lineId>". Shabad OS

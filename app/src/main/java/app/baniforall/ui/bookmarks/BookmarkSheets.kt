@@ -4,8 +4,6 @@ import app.baniforall.ui.components.ColorChoice
 import app.baniforall.ui.components.SheetButtons
 import app.baniforall.ui.components.SheetRow
 import app.baniforall.ui.components.rainbowColors
-import android.content.Context
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,9 +38,6 @@ import app.baniforall.data.user.FolderSummary
 
 /** "5 shabads", "1 shabad". */
 fun shabadCount(n: Int): String = if (n == 1) "1 shabad" else "$n shabads"
-
-/** A short message at the bottom of the screen ("Bookmark removed"). */
-fun toast(context: Context, message: String) = Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
 
 /**
  * Pick a folder: every folder (except [excludeId], e.g. the one a shabad is
