@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Read, search and save Gurbani. Nitnem, paath tracking and Simran Maala, available offline.">
+  <meta name="theme-color" content="#f5f2fb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Bani For All">
+  <title>Bani For All</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="header" class="site-header"></header>
+  <main id="main" class="layout" tabindex="-1"><p class="empty">Loading Bani For All…</p></main>
+  <nav id="nav" class="tab-bar" aria-label="Main navigation"></nav>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <form id="dialog-form">
+      <h2 id="dialog-title"></h2>
+      <div id="dialog-fields" class="dialog-fields"></div>
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+      <div class="actions">
+        <button id="dialog-close" type="button" class="button secondary">Cancel</button>
+        <button id="dialog-save" type="submit" class="button primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <noscript>Enable JavaScript to read and search Gurbani in Bani For All.</noscript>
+</body>
+</html>
