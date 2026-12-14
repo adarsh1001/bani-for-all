@@ -626,7 +626,22 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 
 ## Known issues
 
-None open.
+- **Jitter at the end of opening a page is still there** (owner, Dec 14,
+  2026), less than before 0.1.38's fractional slides but visible. Tried in
+  1.2.1 (withdrawn, reverted; version code 47 is used up): Samsung's own
+  timing, measured from a 120 Hz screen recording of its Settings (opening
+  450 ms, `CubicBezierEasing(0.2, 0.6, 0.05, 1)`; back button 410 ms,
+  `(0.2, 0.4, 0.05, 1)`). The jitter got **more** obvious, so duration and
+  curve aren't the cause: something per frame is, and a longer slow glide
+  only shows it for longer. Suspects to check next, measuring before
+  changing anything: (1) whether the fractional `graphicsLayer` translation
+  really reaches the screen fractionally, or text is snapped to whole
+  pixels as it's drawn (glyph positions, or the layer itself); (2) uneven
+  frame pacing (a late or doubled frame) during the slide, e.g. from
+  composition or layout work while it runs. Compare frame by frame with a
+  recording of Samsung's Settings (which records every 8.3 ms while
+  moving); the analysis approach from Dec 14 (match each frame to the
+  settled page shifted sideways) gives the page's position per frame.
 
 ## Fixed (kept for the record)
 
