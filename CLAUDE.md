@@ -700,5 +700,25 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
    OS lists sources (e.g. Sahib Singh, Bhai Vir Singh, Manmohan Singh) without
    clearing them, and v1 deliberately ships none.
 3. ~~Bookmarks in folders~~: done (see "Bookmarks" above).
+5. **Larivaar** (gurbani with the words joined; in README's "Planned"):
+   waiting on the owner, who is consulting elders and looking at a
+   relative's Larivaar saroop. Findings, questions for elders and a
+   checklist for the saroop: https://claude.ai/artifact/GunskRNcEFnsgsyDxpWCvm
+   (Dec 14, 2026). Technical notes: display only (join words, the DB stays
+   padd chhed), an invisible U+200B between words so lines still break at
+   word ends, alongside `keepMarkersTogether` in `GurbaniLine.kt`; open
+   questions include spacing of ॥ and verse numbers, headings, a "Larivaar
+   Assist", and vishraam colors. Don't build until the owner has answers.
+6. **Missing banis, waiting on Shabad OS** (owner's ticket on
+   `shabados/shabados`, posted Dec 14, 2026, also asking about translation
+   licensing). Elders pointed out common banis missing from More banis; the
+   text is in the data, only Shabad OS's bani definitions are missing:
+   Basant Ki Vaar = shabad `QMT` (Ang 1193, one whole shabad); Sukhmana
+   Sahib = the six Bilaval Mahalla 4 ashtpadis `LWG`, `33E`, `DXZ`, `EGE`,
+   `CM9`, `9ND` (Angs 833-836; confirm with elders it's all six). Owner:
+   **never define banis ourselves** (no table of our own in the DB); the
+   ticket asks whether Shabad OS will add them (we offered a PR) and
+   whether named links to whole shabads are fine meanwhile. Wait for their
+   answer.
 4. ~~Track page~~: done (see "Track" above). Daswand was built, then taken
    out (see "Daswand").
