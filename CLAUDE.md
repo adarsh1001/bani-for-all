@@ -393,7 +393,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   https://claude.ai/artifact/8dGF36Z1TD9qnDL8zDUfeK
 - Search text sizes (owner's choice), as fractions of the reader's
   **default** size 36: results 0.65× with source · Ang underneath; Recent
-  0.5×, line only (`RESULT_SIZE`, `RECENT_SIZE` in `SearchScreen.kt`).
+  0.5×, line only (`RESULT_SIZE`, `RECENT_SIZE`).
   Search never follows the reader settings (owner: reader settings apply to
   the reader only); it uses the defaults (`SEARCH_TEXT`). Recent rows have 12dp
   above and below the text (`RECENT_ROW_PADDING`); result rows 8dp (`RESULT_ROW_PADDING`; 4dp until
@@ -444,7 +444,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     New and edited folders use one sheet (`FolderSheet`: name with a
     folder icon in the chosen color, the color row, Cancel/Create).
     Long-press a folder: Edit name and color, Delete (confirm dialog: deletes its
-    bookmarks too). A folder's page lists its shabads newest first;
+    bookmarks too). A folder's page lists its shabads newest first, each
+    just its saved line at the search results' size (`RESULT_SIZE`; no source
+    or Ang, owner, Dec 2026: they added nothing);
     long-press: Move to another folder (or a new one), Remove bookmark.
     Owner chose edit/move and the delete confirmation.
   - Home: the Bookmarks tile shows the count; below Recent searches, the 5

@@ -92,6 +92,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.baniforall.data.db.SearchHit
 import app.baniforall.ui.components.GurbaniLine
+import app.baniforall.ui.components.RESULT_SIZE
 import app.baniforall.ui.components.repository
 import app.baniforall.data.ReaderSettings
 import app.baniforall.ui.theme.GurmukhiSmallStyle
@@ -589,10 +590,8 @@ private fun RecentList(
 // reader's defaults: size 36, weight 450, spacing 1.4, no vishraam colors.
 private val SEARCH_TEXT = ReaderSettings()
 
-// Gurmukhi text size in search, as a fraction of the reader's default size
-// (36): results 23.4sp, Recent 18sp. Results are a list to scan, so they are
-// smaller than the reader; Recent is smaller still, a compact list of reminders.
-private const val RESULT_SIZE = 0.65f
+// Recent's Gurmukhi text size, as a fraction of the reader's default size (36):
+// 18sp, smaller than results (RESULT_SIZE), a compact list of reminders.
 private const val RECENT_SIZE = 0.5f
 
 // Space above and below the text in each Recent row (4dp, then 8dp, looked cramped).

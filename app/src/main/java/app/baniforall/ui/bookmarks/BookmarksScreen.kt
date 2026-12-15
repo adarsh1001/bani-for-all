@@ -50,8 +50,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.baniforall.data.BookmarksRepository
 import app.baniforall.data.GurbaniRepository
+import app.baniforall.data.ReaderSettings
 import app.baniforall.data.db.SearchHit
 import app.baniforall.data.user.FolderSummary
+import app.baniforall.ui.components.RESULT_SIZE
 import app.baniforall.ui.components.SquircleShape
 import app.baniforall.ui.components.bookmarksRepository
 import app.baniforall.ui.components.repository
@@ -241,7 +243,10 @@ class FolderViewModel(folderId: Long, bookmarks: BookmarksRepository, gurbani: G
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
 
-/** One folder's shabads. [initialName] shows on the first frame, before the folder loads. */
+/** A shabad's text size in a folder: the same as a search result's. */
+private const val LINE_SIZE = ReaderSettings.DEFAULT_SIZE * RESULT_SIZE
+
+/** One folder's shabads, each just its saved line. [initialName] shows on the first frame, before the folder loads. */
 @Composable
 fun FolderScreen(
     folderId: Long,
@@ -279,18 +284,16 @@ fun FolderScreen(
                         onClick = { onOpenShabad(row.shabadId, row.lineId) },
                         onLongClick = { menuFor = row },
                     ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                withoutVishraams(row.hit.gurmukhi),
-                                style = GurmukhiSmallStyle.copy(fontSize = 18.sp, lineHeight = 28.sp),
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            val meta = row.hit.sourceAndAng
-                            if (meta.isNotEmpty()) {
-                                Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
+                        Text(
+                            withoutVishraams(row.hit.gurmukhi),
+                            modifier = Modifier.weight(1f),
+                            style = GurmukhiSmallStyle.copy(
+                                fontSize = LINE_SIZE.sp,
+                                lineHeight = (LINE_SIZE * ReaderSettings.DEFAULT_LINE_SPACING).sp,
+                            ),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }

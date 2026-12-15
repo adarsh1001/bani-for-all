@@ -30,6 +30,13 @@ import app.baniforall.ui.theme.isLightTheme
 import app.baniforall.ui.theme.gurmukhiFont
 
 /**
+ * Gurmukhi text size of search results and a bookmark folder's shabads, as a
+ * fraction of the reader's default size (36): 23.4sp. They are lists to scan,
+ * so smaller than the reader.
+ */
+const val RESULT_SIZE = 0.65f
+
+/**
  * One line of gurbani with its transliteration underneath.
  *
  * Vishraams (pauses) are stored as a mark after a word: ";" heavy, "," medium,
