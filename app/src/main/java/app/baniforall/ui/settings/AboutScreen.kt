@@ -72,7 +72,7 @@ fun AboutScreen(onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Tag(Icons.Outlined.WifiOff, "Works offline")
+                Tag(Icons.Outlined.WifiOff, "100% offline")
                 Tag(Icons.Outlined.VerifiedUser, "No ads, no tracking")
             }
         }

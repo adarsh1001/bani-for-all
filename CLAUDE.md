@@ -228,8 +228,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     ever. Any box holding text must grow with it: top bars use
     `appTextGrowth()`, no fixed heights around text. Stacks on Android's own
     font size, which still applies everywhere, reader included.
-  - About: app icon, name, version (`BuildConfig.VERSION_NAME`), "Works
-    offline" and "No ads, no tracking" tags, an Open source card (MIT, link to
+  - About: app icon, name, version (`BuildConfig.VERSION_NAME`), "100%
+    offline" (owner: "Works offline" undersold it) and "No ads, no tracking" tags, an Open source card (MIT, link to
     the repo) and a Shabad OS card (all gurbani comes from their database, link
     to `shabados/shabados`, data version from `shabados.lock.json` via
     `BuildConfig.SHABAD_OS_*`). Links open in the browser (no network
