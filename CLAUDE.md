@@ -562,8 +562,14 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   volume; one stream, ticks at 48 kHz: with 4 streams and 44.1 kHz the 3rd
   tick after every opening came out doubled, "ta-tak", owner, 0.1.40). A finished round (27): two heavy clicks and "Round N complete". The guru bead (sumeru)
   stays at the top; beads slip behind it. **The count starts from 0 on
-  every opening** (owner); only the sound on/off (`maala_sound`) and the
-  hand are saved.
+  every opening** (owner); only the sound and the hand are saved.
+  **Sound choice (owner, Dec 2026):** the speaker button opens a small menu,
+  Tick (default, `bead_tick_high`), Pop (`bead_pop`: short, soft, 620 to
+  760 Hz, our own synthesis after phone keyboards' pop; those recordings
+  are GPL, never copy one) and Off. Picking a sound plays it and keeps the
+  menu open to compare. Drawn in the page, not a `DropdownMenu` (a focused
+  popup can bring the hidden navigation bar back). Saved as `maala_sound`
+  (on/off, as before) plus `maala_sound_choice`.
   Not scaled by the app text size.
 
 ## Code layout

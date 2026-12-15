@@ -1,5 +1,8 @@
 package app.baniforall.maala
 
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
@@ -9,7 +12,14 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
+import app.baniforall.TestData
+import app.baniforall.data.MaalaSound
+import app.baniforall.data.SettingsRepository
 import app.baniforall.ui.maala.MaalaScreen
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -73,6 +83,46 @@ class MaalaScreenTest {
         compose.onNodeWithContentDescription("Start the count again").performClick()
         compose.onNodeWithText("0").assertExists()
         compose.onNodeWithText("Round 1").assertExists()
+    }
+
+    @Test
+    fun `the speaker offers Tick (the default), Pop and Off, and the pick is saved`() = runBlocking<Unit> {
+        val settings = SettingsRepository(TestData.context)
+        settings.restore(emptyMap())
+        val speaker = compose.onNodeWithContentDescription("Bead sound")
+        speaker.performClick()
+        compose.onNodeWithText("Tick").assertIsSelected()
+
+        // Picking a sound keeps the menu open, to compare them.
+        compose.onNodeWithText("Pop").performClick()
+        compose.waitUntil { runBlocking { settings.maalaSound.first() } == MaalaSound.POP }
+        compose.onNodeWithText("Pop").assertIsSelected()
+        compose.onNodeWithText("Tick").assertIsNotSelected()
+
+        // Off closes it.
+        compose.onNodeWithText("Off").performClick()
+        compose.waitUntil { runBlocking { settings.maalaSound.first() } == null }
+        compose.onNodeWithText("Off").assertDoesNotExist()
+        pull()
+        compose.onNodeWithText("1").assertExists()
+
+        // A tap elsewhere closes it too, and pulls no bead.
+        speaker.performClick()
+        compose.onNodeWithText("Off").assertIsSelected()
+        compose.onRoot().performTouchInput { click(center) }
+        compose.onNodeWithText("Off").assertDoesNotExist()
+        compose.onNodeWithText("1").assertExists()
+        settings.restore(emptyMap())
+    }
+
+    @Test
+    fun `sound turned off before there was a choice stays off`() = runBlocking<Unit> {
+        val settings = SettingsRepository(TestData.context)
+        settings.restore(mapOf("maala_sound" to false))
+        assertNull(settings.maalaSound.first())
+        settings.restore(mapOf("maala_sound" to true))
+        assertEquals(MaalaSound.TICK, settings.maalaSound.first())
+        settings.restore(emptyMap())
     }
 
     @Test

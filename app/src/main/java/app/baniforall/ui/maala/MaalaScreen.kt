@@ -5,6 +5,7 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.SoundPool
 import android.view.HapticFeedbackConstants
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -13,11 +14,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,10 +30,13 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeOff
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.SwapHoriz
@@ -46,6 +54,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -57,6 +66,7 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -69,6 +79,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.baniforall.R
+import app.baniforall.data.MaalaSound
 import app.baniforall.ui.components.TopBarInsets
 import app.baniforall.ui.components.settingsRepository
 import kotlinx.coroutines.launch
@@ -87,10 +98,10 @@ import kotlin.math.sin
  * bead down at a time in the strip to the maala's right (or, for the left
  * hand, its left: the whole maala mirrored): only downward, one bead per
  * pull however far the thumb goes. Each bead clicks (a heavy
- * vibration) and ticks (our own sound, res/raw/bead_tick_high.wav from
- * tools/sound/bead_tick.py); a finished round clicks twice. The count
+ * vibration) and sounds (our own Tick or Pop, res/raw/ from
+ * tools/sound/bead_tick.py, or off); a finished round clicks twice. The count
  * starts from 0 every time the page opens; nothing is saved but the
- * sound on/off and the hand.
+ * sound and the hand.
  */
 
 /** Between the two heavy clicks that mark a finished round. */
@@ -105,7 +116,8 @@ private val DIM = Color(0xFF8A8A8A)
 @Composable
 fun MaalaScreen(onBack: () -> Unit) {
     val settings = settingsRepository()
-    val soundOn by settings.maalaSound.collectAsStateWithLifecycle(initialValue = true)
+    val sound by settings.maalaSound.collectAsStateWithLifecycle(initialValue = MaalaSound.TICK)
+    var choosingSound by remember { mutableStateOf(false) }
     val leftHand by settings.maalaLeftHand.collectAsStateWithLifecycle(initialValue = false)
     val scope = rememberCoroutineScope()
     val view = LocalView.current
@@ -129,7 +141,7 @@ fun MaalaScreen(onBack: () -> Unit) {
         // would need the vibrate permission.
         view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         if (maala.roundComplete) view.postDelayed({ view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) }, ROUND_BUZZ_GAP_MS)
-        if (soundOn) ticker.play()
+        sound?.let(ticker::play)
     }
     val currentPull by rememberUpdatedState(pull)
 
@@ -254,12 +266,64 @@ fun MaalaScreen(onBack: () -> Unit) {
             IconButton(onClick = { maala = MaalaCount() }) {
                 Icon(Icons.Outlined.RestartAlt, contentDescription = "Start the count again", tint = DIM)
             }
-            IconButton(onClick = { scope.launch { settings.setMaalaSound(!soundOn) } }) {
+            IconButton(onClick = { choosingSound = true }) {
                 Icon(
-                    if (soundOn) Icons.AutoMirrored.Outlined.VolumeUp else Icons.AutoMirrored.Outlined.VolumeOff,
-                    contentDescription = if (soundOn) "Turn the bead sound off" else "Turn the bead sound on",
+                    if (sound != null) Icons.AutoMirrored.Outlined.VolumeUp else Icons.AutoMirrored.Outlined.VolumeOff,
+                    contentDescription = "Bead sound",
                     tint = DIM,
                 )
+            }
+        }
+
+        if (choosingSound) {
+            SoundMenu(
+                selected = sound,
+                onPick = { picked ->
+                    scope.launch { settings.setMaalaSound(picked) }
+                    // Heard as it's picked; the menu stays open to compare them.
+                    if (picked != null) ticker.play(picked) else choosingSound = false
+                },
+                onDismiss = { choosingSound = false },
+            )
+        }
+    }
+}
+
+/**
+ * The bead sounds to pick from, under the speaker button: Tick, Pop, Off. A
+ * tap anywhere else or Back closes it. Drawn in the page rather than as a
+ * DropdownMenu: that's a window of its own, and one taking the focus can
+ * bring back the navigation bar the maala hides.
+ */
+@Composable
+private fun SoundMenu(selected: MaalaSound?, onPick: (MaalaSound?) -> Unit, onDismiss: () -> Unit) {
+    BackHandler(onBack = onDismiss)
+    Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { onDismiss() } }) {
+        Column(
+            Modifier
+                .align(Alignment.TopEnd)
+                .windowInsetsPadding(TopBarInsets)
+                .padding(top = 60.dp, end = 12.dp)
+                .width(IntrinsicSize.Max)
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color(0xFF1F1F1F))
+                .selectableGroup()
+                .padding(vertical = 8.dp),
+        ) {
+            for ((sound, name) in listOf(MaalaSound.TICK to "Tick", MaalaSound.POP to "Pop", null to "Off")) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .selectable(selected = sound == selected, role = Role.RadioButton) { onPick(sound) }
+                        .heightIn(min = 48.dp)
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(name, color = BEAD_MID, fontSize = 16.sp, modifier = Modifier.weight(1f).padding(end = 40.dp))
+                    Box(Modifier.size(20.dp)) {
+                        if (sound == selected) Icon(Icons.Outlined.Check, contentDescription = null, tint = Color.White)
+                    }
+                }
             }
         }
     }
@@ -360,7 +424,7 @@ private fun FullScreen() {
 }
 
 /**
- * Plays the bead tick with little delay (SoundPool), at the media volume.
+ * Plays the bead sounds with little delay (SoundPool), at the media volume.
  * One stream only: a tick (45 ms) is always over before the next pull
  * (80 ms at least). With 4, the 3rd tick after opening the maala always
  * came out doubled ("ta-tak"), never again until the next opening, it
@@ -378,11 +442,16 @@ private class BeadTicker(context: Context) {
                 .build()
         )
         .build()
-    // The higher tick (0.1.32); R.raw.bead_tick is the first one, kept to switch back.
+    // The tick is the higher one (0.1.32); R.raw.bead_tick is the first, kept to switch back.
     private val tick = pool.load(context, R.raw.bead_tick_high, 1)
+    private val pop = pool.load(context, R.raw.bead_pop, 1)
 
-    fun play() {
-        pool.play(tick, 1f, 1f, 1, 0, 1f)
+    fun play(sound: MaalaSound) {
+        val id = when (sound) {
+            MaalaSound.TICK -> tick
+            MaalaSound.POP -> pop
+        }
+        pool.play(id, 1f, 1f, 1, 0, 1f)
     }
 
     fun release() = pool.release()

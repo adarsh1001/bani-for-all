@@ -1,14 +1,18 @@
-"""Synthesizes the simran maala's bead ticks (app/src/main/res/raw/).
+"""Synthesizes the simran maala's bead sounds (app/src/main/res/raw/).
 
 Our own sounds (MIT, like the app), made from scratch so no license needs
 clearing: a small hard bead hitting another (once, or with a rebound), a few
 damped tones plus a tiny burst of noise. Deterministic (fixed noise seed).
 
-Variants (the maala plays one; the others are kept to switch back):
-- bead_tick.wav: the first tick (0.1.31), lower, around 2.3 kHz.
+The maala offers Tick (bead_tick_high) and Pop (bead_pop):
+- bead_tick.wav: the first tick (0.1.31), lower, around 2.3 kHz; not
+  offered, kept to switch back.
 - bead_tick_high.wav: higher and brighter, around 4.4 kHz, and a single
   hit (0.1.32): with a rebound it could sound like two ticks,
   "ta-tak", through a phone speaker.
+- bead_pop.wav: a short, soft, low pop, 620 rising to 760 Hz (Dec 2026),
+  after the pop of phone keyboards. Only that general character: the
+  keyboard packs' recordings are often GPL, so never copy or trace one.
 
 Run: python3 tools/sound/bead_tick.py
 """
@@ -59,6 +63,19 @@ def render(tones, hits) -> list[float]:
     return samples
 
 
+def render_pop(start=620, end=760, bend=0.003, length=0.024, tau=0.009) -> list[float]:
+    """One sine easing from [start] to [end] Hz, with a rounded 1 ms onset and a smooth fade to silence."""
+    samples = []
+    phase = 0.0
+    for n in range(int(RATE * length)):
+        t = n / RATE
+        phase += 2 * math.pi * (end + (start - end) * math.exp(-t / bend)) / RATE
+        rise = min(1.0, t / 0.001)
+        onset = rise * rise * (3 - 2 * rise)
+        samples.append(onset * math.cos(math.pi / 2 * t / length) * math.exp(-t / tau) * math.sin(phase))
+    return samples
+
+
 def write(name: str, samples: list[float]) -> None:
     peak = max(abs(s) for s in samples)
     out = OUT_DIR / f"{name}.wav"
@@ -72,3 +89,4 @@ def write(name: str, samples: list[float]) -> None:
 
 for name, v in VARIANTS.items():
     write(name, render(v["tones"], v["hits"]))
+write("bead_pop", render_pop())

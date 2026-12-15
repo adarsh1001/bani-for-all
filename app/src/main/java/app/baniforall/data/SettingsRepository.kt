@@ -82,6 +82,9 @@ enum class TextColor { STANDARD, SOFT, TINTED }
  */
 enum class AppTextSize(val scale: Float) { DEFAULT(1f), MEDIUM(1.15f), LARGE(1.3f) }
 
+/** The sound each bead of the simran maala makes. */
+enum class MaalaSound { TICK, POP }
+
 /** Light or dark colors. AUTO follows the phone's dark theme setting. */
 enum class ThemeMode { AUTO, LIGHT, DARK }
 
@@ -96,6 +99,7 @@ class SettingsRepository(private val context: Context) {
         val fontWeight = intPreferencesKey("font_weight")
         val amoledBlack = booleanPreferencesKey("amoled_black")
         val maalaSound = booleanPreferencesKey("maala_sound")
+        val maalaSoundChoice = stringPreferencesKey("maala_sound_choice")
         val maalaLeftHand = booleanPreferencesKey("maala_left_hand")
         val lineSpacing = floatPreferencesKey("line_spacing")
         val searchMode = stringPreferencesKey("search_mode")
@@ -190,11 +194,22 @@ class SettingsRepository(private val context: Context) {
         context.dataStore.edit { it[Keys.searchMode] = mode }
     }
 
-    /** The simran maala's bead tick (its speaker button); on by default. */
-    val maalaSound: Flow<Boolean> = context.dataStore.data.map { it[Keys.maalaSound] ?: true }
+    /**
+     * The simran maala's bead sound (its speaker button): the tick by
+     * default, null when turned off. Stored as on/off plus which one, so
+     * anyone who turned the sound off before there was a choice keeps it off.
+     */
+    val maalaSound: Flow<MaalaSound?> = context.dataStore.data.map { prefs ->
+        if (prefs[Keys.maalaSound] == false) null
+        else prefs[Keys.maalaSoundChoice]?.let { saved -> MaalaSound.entries.firstOrNull { it.name == saved } } ?: MaalaSound.TICK
+    }
 
-    suspend fun setMaalaSound(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.maalaSound] = enabled }
+    /** Picks the bead sound; null turns it off. */
+    suspend fun setMaalaSound(sound: MaalaSound?) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.maalaSound] = sound != null
+            if (sound != null) prefs[Keys.maalaSoundChoice] = sound.name
+        }
     }
 
     /** The simran maala for the left thumb (strip left of the maala); off by default. */
@@ -247,6 +262,7 @@ class SettingsRepository(private val context: Context) {
         Keys.fontWeight to Kind.INT,
         Keys.amoledBlack to Kind.BOOLEAN,
         Keys.maalaSound to Kind.BOOLEAN,
+        Keys.maalaSoundChoice to Kind.STRING,
         Keys.maalaLeftHand to Kind.BOOLEAN,
         Keys.lineSpacing to Kind.FLOAT,
         Keys.searchMode to Kind.STRING,
