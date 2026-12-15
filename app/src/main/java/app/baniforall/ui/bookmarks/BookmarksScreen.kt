@@ -43,17 +43,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.baniforall.data.BookmarksRepository
 import app.baniforall.data.GurbaniRepository
-import app.baniforall.data.ReaderSettings
 import app.baniforall.data.db.SearchHit
 import app.baniforall.data.user.FolderSummary
-import app.baniforall.ui.components.RESULT_SIZE
+import app.baniforall.ui.components.HitText
 import app.baniforall.ui.components.SquircleShape
 import app.baniforall.ui.components.bookmarksRepository
 import app.baniforall.ui.components.repository
@@ -243,10 +241,7 @@ class FolderViewModel(folderId: Long, bookmarks: BookmarksRepository, gurbani: G
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
 
-/** A shabad's text size in a folder: the same as a search result's. */
-private const val LINE_SIZE = ReaderSettings.DEFAULT_SIZE * RESULT_SIZE
-
-/** One folder's shabads, each just its saved line. [initialName] shows on the first frame, before the folder loads. */
+/** One folder's shabads, each its saved line, source and Ang, just as in search results. [initialName] shows on the first frame, before the folder loads. */
 @Composable
 fun FolderScreen(
     folderId: Long,
@@ -284,16 +279,7 @@ fun FolderScreen(
                         onClick = { onOpenShabad(row.shabadId, row.lineId) },
                         onLongClick = { menuFor = row },
                     ) {
-                        Text(
-                            withoutVishraams(row.hit.gurmukhi),
-                            modifier = Modifier.weight(1f),
-                            style = GurmukhiSmallStyle.copy(
-                                fontSize = LINE_SIZE.sp,
-                                lineHeight = (LINE_SIZE * ReaderSettings.DEFAULT_LINE_SPACING).sp,
-                            ),
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        HitText(row.hit, Modifier.weight(1f))
                     }
                 }
             }
@@ -373,9 +359,9 @@ private fun GroupRow(
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            // None at the sides: HitText has its own 16dp.
+            .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
         content = content,
     )
 }

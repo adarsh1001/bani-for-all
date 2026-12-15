@@ -92,6 +92,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.baniforall.data.db.SearchHit
 import app.baniforall.ui.components.GurbaniLine
+import app.baniforall.ui.components.HitText
 import app.baniforall.ui.components.RESULT_SIZE
 import app.baniforall.ui.components.repository
 import app.baniforall.data.ReaderSettings
@@ -183,7 +184,7 @@ fun SearchScreen(
                 // History shows only while the search box is empty; the first
                 // letter typed replaces it with results.
                 if (query.isEmpty()) {
-                    recent?.let { RecentList(it, SEARCH_TEXT, open, vm::clearHistory) }
+                    recent?.let { RecentList(it, open, vm::clearHistory) }
                 } else {
                     val filterName = sources.firstOrNull { it.id == sourceFilter }?.nameLatn
                     ResultsList(results, filterName, SEARCH_TEXT, open, onOpenAng)
@@ -489,7 +490,7 @@ private fun ResultsList(
     LazyColumn {
         when (result) {
             is SearchResult.Lines -> items(result.hits, key = { it.id }) { hit ->
-                HitRow(hit, settings, onOpen, sizeFactor = RESULT_SIZE, verticalPadding = RESULT_ROW_PADDING)
+                HitRow(hit, onOpen, sizeFactor = RESULT_SIZE, verticalPadding = RESULT_ROW_PADDING)
                 HorizontalDivider()
             }
             is SearchResult.Angs -> items(result.hits, key = { it.sourceId }) { hit ->
@@ -543,7 +544,6 @@ private fun AngRow(hit: AngHit, settings: ReaderSettings, onOpen: () -> Unit) {
 @Composable
 private fun RecentList(
     recent: List<SearchHit>,
-    settings: ReaderSettings,
     onOpen: (SearchHit) -> Unit,
     onClear: () -> Unit,
 ) {
@@ -573,7 +573,6 @@ private fun RecentList(
         items(recent, key = { it.id }) { hit ->
             HitRow(
                 hit,
-                settings,
                 onOpen,
                 sizeFactor = RECENT_SIZE,
                 showSource = false,
@@ -608,7 +607,6 @@ private val RESULT_ROW_PADDING = 8.dp
 @Composable
 private fun HitRow(
     hit: SearchHit,
-    settings: ReaderSettings,
     onOpen: (SearchHit) -> Unit,
     sizeFactor: Float,
     showSource: Boolean = true,
@@ -630,24 +628,6 @@ private fun HitRow(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Column(Modifier.weight(1f)) {
-            GurbaniLine(
-                gurmukhi = hit.gurmukhi,
-                translit = hit.translit,
-                size = settings.gurmukhiSize * sizeFactor,
-                vishraamColors = settings.vishraamColors,
-                fontWeight = settings.fontWeight,
-                lineSpacing = settings.lineSpacing,
-                centered = false,
-            )
-            if (showSource) {
-                Text(
-                    text = hit.sourceAndAng,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
-            }
-        }
+        HitText(hit, Modifier.weight(1f), sizeFactor, showSource)
     }
 }

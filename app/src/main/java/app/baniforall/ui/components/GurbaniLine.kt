@@ -23,6 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.baniforall.data.ReaderSettings
+import app.baniforall.data.db.SearchHit
 import app.baniforall.data.TextColor
 import app.baniforall.ui.theme.BaniTheme
 import app.baniforall.ui.theme.GurbaniTextStyle
@@ -107,6 +108,33 @@ fun GurbaniLine(
                 ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = align,
+            )
+        }
+    }
+}
+
+/**
+ * A shabad in a list: its line, left-aligned, then (if [showSource]) its
+ * source and Ang. Search results and bookmark folders share it, so they
+ * always look the same. Never follows the reader's settings: those belong to
+ * the reader alone, so this is always [GurbaniLine]'s defaults, at [sizeFactor]
+ * of the default size. Has 16dp on each side.
+ */
+@Composable
+fun HitText(hit: SearchHit, modifier: Modifier = Modifier, sizeFactor: Float = RESULT_SIZE, showSource: Boolean = true) {
+    Column(modifier) {
+        GurbaniLine(
+            gurmukhi = hit.gurmukhi,
+            translit = hit.translit,
+            size = ReaderSettings.DEFAULT_SIZE * sizeFactor,
+            centered = false,
+        )
+        if (showSource) {
+            Text(
+                text = hit.sourceAndAng,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(horizontal = 16.dp),
             )
         }
     }

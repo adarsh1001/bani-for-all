@@ -154,7 +154,10 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     move to a group on top, in the order pinned, and leave the list below
     (never shown twice). The titles "Pinned" and "Other banis" show only
     once something is pinned. Long names wrap beside the pin, never under
-    it. Saved in settings (`pinned_banis`, so it's in Backup). Nitnem has
+    it. Pinning and unpinning glide the row to its new place (450 ms,
+    `animateBounds`) while the titles fade (owner: jumping was abrupt);
+    the list is one flat run of keyed entries so a row stays the same row
+    when it changes group. Saved in settings (`pinned_banis`, so it's in Backup). Nitnem has
     no pins (people would pin everything, and it's already easy to find
     your way in), and so home has no pinned row ("why can't I pin Japji
     Sahib?").
@@ -454,8 +457,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     folder icon in the chosen color, the color row, Cancel/Create).
     Long-press a folder: Edit name and color, Delete (confirm dialog: deletes its
     bookmarks too). A folder's page lists its shabads newest first, each
-    just its saved line at the search results' size (`RESULT_SIZE`; no source
-    or Ang, owner, Dec 2026: they added nothing);
+    its saved line with source and Ang, exactly as a search result shows them
+    (both use `HitText`; owner, Dec 2026: without the source, as in the
+    1.3.0 preview, it looked empty);
     long-press: Move to another folder (or a new one), Remove bookmark.
     Owner chose edit/move and the delete confirmation.
   - Home: the Bookmarks tile shows the count; below Recent searches, the 5
@@ -558,9 +562,12 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   the phone's touch-vibration setting; stronger still would need the
   VIBRATE permission) and a tick (**our own synthesized sounds**,
   `tools/sound/bead_tick.py`: `bead_tick_high.wav` played, owner asked for
-  higher; `bead_tick.wav`, 0.1.31's, kept to switch back; SoundPool, media
-  volume; one stream, ticks at 48 kHz: with 4 streams and 44.1 kHz the 3rd
-  tick after every opening came out doubled, "ta-tak", owner, 0.1.40). A finished round (27): two heavy clicks and "Round N complete". The guru bead (sumeru)
+  higher; `bead_tick.wav`, 0.1.31's, kept to switch back; media volume).
+  **Played through one steady stream** (`BeadPlayer`, an `AudioTrack` running
+  while the maala is in front and the sound is on, each bead mixed into
+  silence), not SoundPool, which starts and stops a track per bead: it
+  doubled the 3rd tick ("ta-tak", 0.1.40) and made the Pop crackle for a few
+  beads at a time (1.3.0). Sounds are 48 kHz. A finished round (27): two heavy clicks and "Round N complete". The guru bead (sumeru)
   stays at the top; beads slip behind it. **The count starts from 0 on
   every opening** (owner); only the sound and the hand are saved.
   **Sound choice (owner, Dec 2026):** the speaker button opens a small menu,
