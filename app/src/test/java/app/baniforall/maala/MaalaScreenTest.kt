@@ -95,13 +95,13 @@ class MaalaScreenTest {
 
         // Picking a sound keeps the menu open, to compare them.
         compose.onNodeWithText("Pop").performClick()
-        compose.waitUntil { runBlocking { settings.maalaSound.first() } == MaalaSound.POP }
+        compose.waitUntil(5_000) { runBlocking { settings.maalaSound.first() } == MaalaSound.POP }
         compose.onNodeWithText("Pop").assertIsSelected()
         compose.onNodeWithText("Tick").assertIsNotSelected()
 
         // Off closes it.
         compose.onNodeWithText("Off").performClick()
-        compose.waitUntil { runBlocking { settings.maalaSound.first() } == null }
+        compose.waitUntil(5_000) { runBlocking { settings.maalaSound.first() } == null }
         compose.onNodeWithText("Off").assertDoesNotExist()
         pull()
         compose.onNodeWithText("1").assertExists()
@@ -132,14 +132,13 @@ class MaalaScreenTest {
         assertTrue("strip on the right", strip.getBoundsInRoot().left > half)
 
         compose.onNodeWithContentDescription("Pull with the left thumb").performClick()
-        compose.waitForIdle()
-        assertTrue("strip on the left", strip.getBoundsInRoot().right < half)
+        // The setting is saved on a background thread, which waitForIdle doesn't wait for.
+        compose.waitUntil("strip on the left", 5_000) { strip.getBoundsInRoot().right < half }
         pull()
         compose.onNodeWithText("1").assertExists()
 
         // Back to the right hand (the setting is saved, and other tests start right-handed).
         compose.onNodeWithContentDescription("Pull with the right thumb").performClick()
-        compose.waitForIdle()
-        assertTrue("strip on the right again", strip.getBoundsInRoot().left > half)
+        compose.waitUntil("strip on the right again", 5_000) { strip.getBoundsInRoot().left > half }
     }
 }
