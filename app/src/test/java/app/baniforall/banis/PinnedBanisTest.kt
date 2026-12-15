@@ -111,6 +111,27 @@ class PinnedBanisTest {
     }
 
     @Test
+    fun `pinning and unpinning glide the row to its place instead of jumping`() {
+        show()
+        fun glides(pin: String) {
+            val from = top("Sukhmani Sahib")
+            compose.mainClock.autoAdvance = false
+            compose.onNodeWithContentDescription(pin).performClick()
+            val steps = List(40) { compose.mainClock.advanceTimeByFrame(); top("Sukhmani Sahib") }
+            compose.mainClock.autoAdvance = true
+            compose.waitForIdle()
+            val to = top("Sukhmani Sahib")
+            assertTrue("it moves", from != to)
+            val between = steps.filter { it > minOf(from, to) + 1.dp && it < maxOf(from, to) - 1.dp }
+            assertTrue("only ${between.size} steps on the way", between.distinct().size > 8)
+            // One way all along, up or down: no bounce, no flicker back.
+            assertEquals(if (to < from) steps.sortedDescending() else steps.sorted(), steps)
+        }
+        glides("Pin Sukhmani Sahib")
+        glides("Unpin Sukhmani Sahib")
+    }
+
+    @Test
     fun `tapping a row opens its bani, pinned or not`() {
         pinned = listOf("SKMI")
         show()
