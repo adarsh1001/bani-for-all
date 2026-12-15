@@ -25,15 +25,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import app.baniforall.data.Backup
-import app.baniforall.data.BackupException
 import app.baniforall.data.BackupRepository
 import app.baniforall.ui.components.PageScaffold
 import app.baniforall.ui.components.backupRepository
+import app.baniforall.ui.components.fileImporter
 import app.baniforall.ui.components.toast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -46,16 +45,12 @@ import java.time.format.FormatStyle
  * touches only the file picked. See BackupRepository for the format and rules.
  */
 
-/** A backup is a few KB; anything far bigger isn't ours. */
-private const val MAX_FILE_BYTES = 4 * 1024 * 1024
-
 @Composable
 fun BackupScreen(onBack: () -> Unit) {
     val backup = backupRepository()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var pending by remember { mutableStateOf<Backup?>(null) } // checked, awaiting confirmation
-    var error by remember { mutableStateOf<String?>(null) }
 
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult // picker closed
@@ -66,19 +61,7 @@ fun BackupScreen(onBack: () -> Unit) {
             toast(context, if (saved.isSuccess) "Backup saved" else "Couldn’t save the backup")
         }
     }
-    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            try {
-                val text = withContext(Dispatchers.IO) { read(context, uri) }
-                pending = backup.parse(text)
-            } catch (e: BackupException) {
-                error = e.message
-            } catch (e: Exception) {
-                error = "Couldn’t read that file."
-            }
-        }
-    }
+    val import = fileImporter { text -> pending = backup.parse(text) }
 
     PageScaffold("Backup", onBack) {
         Text(
@@ -99,8 +82,7 @@ fun BackupScreen(onBack: () -> Unit) {
                 title = "Import",
                 summary = "Replace with a saved backup",
                 shape = RoundedCornerShape(4.dp, 4.dp, 16.dp, 16.dp),
-                // Any type: phones and cloud drives label .json files differently; the file is checked anyway.
-                onClick = { importer.launch(arrayOf("*/*")) },
+                onClick = import,
             )
         }
         Text(
@@ -137,14 +119,6 @@ fun BackupScreen(onBack: () -> Unit) {
             dismissButton = { TextButton(onClick = { pending = null }) { Text("Cancel") } },
         )
     }
-    error?.let { message ->
-        AlertDialog(
-            onDismissRequest = { error = null },
-            title = { Text("Can’t import") },
-            text = { Text(message) },
-            confirmButton = { TextButton(onClick = { error = null }) { Text("OK") } },
-        )
-    }
 }
 
 /** "14 Dec 2026", in the phone's own date style, or null if unreadable. */
@@ -156,18 +130,4 @@ private fun savedOn(exportedAt: String): String? = runCatching {
 private fun write(context: Context, uri: Uri, text: String) {
     // "wt": replace the file if the person picked an existing one.
     context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray()) }
-}
-
-private fun read(context: Context, uri: Uri): String {
-    val out = ByteArrayOutputStream()
-    context.contentResolver.openInputStream(uri)!!.use { input ->
-        val buffer = ByteArray(8192)
-        while (true) {
-            val n = input.read(buffer)
-            if (n < 0) break
-            out.write(buffer, 0, n)
-            if (out.size() > MAX_FILE_BYTES) throw BackupException("This file is too big to be a Bani For All backup.")
-        }
-    }
-    return out.toString(Charsets.UTF_8.name())
 }

@@ -51,8 +51,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 - **Feature tests** in `app/src/test` (since 0.1.33), one or more per main
   feature: search (first letters, ranking, filters, Angs, Recent), banis
   (Nitnem, More banis, morning Next), readers (marker joining, vishraams,
-  Sukhmani's 24 pages, reader defaults, auto-scroll speeds), bookmarks,
-  Track (and its haptics), backup (export/import), the search mode switch's haptic, the simran maala (its rules, and
+  Sukhmani's 24 pages, reader defaults, auto-scroll speeds), bookmarks
+  (and sharing a folder), Track (and its haptics), backup (export/import), the search mode switch's haptic, the simran maala (its rules, and
   its screen driven by swipes), and every user.db migration. **When a feature changes or a
   new one lands, add or update its tests in the same change.**
 - They run on the computer under **Robolectric** (no phone, no emulator):
@@ -463,6 +463,22 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     1.3.0 preview, it looked empty);
     long-press: Move to another folder (or a new one), Remove bookmark.
     Owner chose edit/move and the delete confirmation.
+  - **Sharing a folder** (owner's idea, Dec 2026): long-press a folder,
+    Share (not on an empty one) opens Android's share sheet with a JSON file
+    named after the folder (`ShareFolder.kt`; a `FileProvider` over
+    `cache/shared` only, no permission). Import: the download icon in the
+    Bookmarks top bar, and a button in the empty state; then a confirmation
+    with the folder's icon, name and counts. The file is one folder of the
+    backup format (`exportFolder`, `parseFolder`, `importFolder` in
+    `BackupRepository`, same code as a backup's folders), `format`
+    "bani-for-all-folder", version 1: name, color, shabads in order, **no
+    dates**. **Import only adds** (owner): always a new folder, never merged
+    with one of the same name; shabads already bookmarked are left out and
+    stay where they are, and the person is told how many; if that's all of
+    them, nothing is added, not even a folder. A shared folder opened in
+    Settings > Backup is refused and points to Bookmarks, and a backup
+    opened in Bookmarks points to Settings. Opening the file straight from a
+    chat app isn't supported (we'd be offered for every JSON file).
   - Home: the Bookmarks tile shows the count; below Recent searches, the 5
     latest bookmarks ("Recent bookmarks") as cards to swipe sideways (folder and line; no
     source or Ang, the cards are small, owner), hidden when there are none.
@@ -588,6 +604,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   the reader shows bookmarks' `BookmarkButton`). Anything two features
   share goes in `ui/components` (Dec 2026 tidy): `PageScaffold` (the
   frame most pages use), `Sheets.kt` (`ActionsSheet`, `SheetButtons`),
+  `FileImport.kt` (`fileImporter`: file picker, reading, error dialog),
   `Groups.kt` (`groupShape`, `TintedIcon`), `Rainbow.kt` (the VIBGYOR
   palette: `rainbowColors`, `rainbowColor`, `ColorChoice`). Light/dark
   is `isLightTheme()` in `ui/theme`.

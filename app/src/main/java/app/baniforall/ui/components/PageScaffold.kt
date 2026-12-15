@@ -3,6 +3,7 @@ package app.baniforall.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,7 +30,8 @@ import androidx.compose.ui.unit.dp
  * Bookmarks, Track): a top bar with Back, then a scrolling column. With
  * [bigTitle] (Settings, Appearance) the page opens with its title large and
  * centered above the content, for one-handed use (see BigTitle); without it
- * (About) the title sits in the top bar as usual.
+ * (About) the title sits in the top bar as usual. [actions]: icon buttons at
+ * the top bar's end.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,6 +39,7 @@ fun PageScaffold(
     title: String,
     onBack: () -> Unit,
     bigTitle: Boolean = true,
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val titleState = rememberBigTitleState()
@@ -51,6 +54,7 @@ fun PageScaffold(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
+                actions = actions,
                 // Taller when the app text size makes the title taller.
                 expandedHeight = TopAppBarDefaults.TopAppBarExpandedHeight + appTextGrowth(MaterialTheme.typography.titleLarge),
                 windowInsets = TopBarInsets,

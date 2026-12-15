@@ -210,6 +210,20 @@ interface UserDao {
         return id
     }
 
+    /**
+     * Adds a folder someone shared, with those of its shabads that aren't
+     * bookmarked yet; if there are none, no folder is made. Returns how many were added.
+     */
+    @Transaction
+    suspend fun addFolder(shared: RestoredFolder): Int {
+        val saved = allBookmarks().mapTo(mutableSetOf()) { it.shabadId }
+        val new = shared.bookmarks.filter { it.shabadId !in saved }
+        if (new.isEmpty()) return 0
+        val id = createFolder(shared.folder.name, shared.folder.color, shared.folder.createdAt)
+        new.forEach { upsertBookmark(it.copy(folderId = id)) }
+        return new.size
+    }
+
     @Query("UPDATE folders SET name = :name, color = :color WHERE id = :id")
     suspend fun editFolder(id: Long, name: String, color: Int)
 
@@ -382,7 +396,7 @@ interface UserDao {
     }
 }
 
-/** A folder and its bookmarks, from a backup (the folder ID in the bookmarks is filled in on restore). */
+/** A folder and its bookmarks, from a backup or a shared folder (the folder ID in the bookmarks is filled in on import). */
 data class RestoredFolder(val folder: FolderEntity, val bookmarks: List<BookmarkEntity>)
 
 data class RestoredBookmarks(val folders: List<RestoredFolder>, val nextFolderColor: Int)

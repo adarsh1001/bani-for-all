@@ -13,6 +13,7 @@ import app.baniforall.data.user.RestoredFolder
 import app.baniforall.data.user.RestoredTracker
 import app.baniforall.data.user.SehajPaathEntity
 import app.baniforall.data.user.UserDatabase
+import kotlinx.coroutines.flow.first
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -32,6 +33,11 @@ import java.time.LocalDate
  * left alone; a section that's there but empty empties it. Our exports always
  * have every section, so importing one restores the app as it was. The whole
  * file is checked first; if anything is wrong, nothing changes.
+ *
+ * A shared bookmark folder (Bookmarks > long-press > Share) is a file of its
+ * own kind: one folder, written and read by the same code as a backup's, but
+ * without dates. Importing it only ever adds (see importFolder). Each kind of
+ * file opened in the other's place is refused, saying where it belongs.
  */
 
 /** What's wrong with a file, in words for the person importing it. */
@@ -63,7 +69,33 @@ data class Backup(
         return replaced to kept
     }
 
-    private fun count(n: Int, thing: String) = "$n $thing" + if (n == 1) "" else "s"
+}
+
+private fun count(n: Int, thing: String) = "$n $thing" + if (n == 1) "" else "s"
+
+/**
+ * A checked folder that someone shared, ready to import. [alreadySaved] of its
+ * shabads are in this phone's bookmarks: they're left out, since a shabad is
+ * in one folder at most.
+ */
+data class SharedFolder(val folder: RestoredFolder, val alreadySaved: Int) {
+    val name: String get() = folder.folder.name
+    val color: Int get() = folder.folder.color
+    val newShabads: Int get() = folder.bookmarks.size - alreadySaved
+
+    /** What importing it will do, for the confirmation. */
+    fun summary(): List<String> = when {
+        newShabads == 0 && alreadySaved == 1 -> listOf("Its 1 shabad is already in your bookmarks, so there’s nothing to add.")
+        newShabads == 0 -> listOf("All $alreadySaved of its shabads are already in your bookmarks, so there’s nothing to add.")
+        else -> listOfNotNull(
+            "This adds a new folder with ${count(newShabads, "shabad")}.",
+            when (alreadySaved) {
+                0 -> null
+                1 -> "1 shabad is left out: it’s already in your bookmarks, and stays where it is."
+                else -> "$alreadySaved shabads are left out: they’re already in your bookmarks, and stay where they are."
+            },
+        )
+    }
 }
 
 class BackupRepository(
@@ -93,15 +125,7 @@ class BackupRepository(
             .put("nextFolderColor", dao.counter(NEXT_FOLDER_COLOR) ?: 0)
             .put("folders", JSONArray().apply {
                 dao.allFolders().forEach { folder ->
-                    put(JSONObject()
-                        .put("name", folder.name)
-                        .put("color", folder.color)
-                        .put("createdAt", folder.createdAt)
-                        .put("shabads", JSONArray().apply {
-                            bookmarksByFolder[folder.id].orEmpty().forEach {
-                                put(JSONObject().put("shabad", it.shabadId).put("line", it.lineId).put("savedAt", it.createdAt))
-                            }
-                        }))
+                    put(folderJson(folder, bookmarksByFolder[folder.id].orEmpty(), dates = true))
                 }
             }))
 
@@ -139,17 +163,7 @@ class BackupRepository(
      * [BackupException] with a message for the person if it can't be imported.
      */
     fun parse(text: String, today: Long = TrackRepository.today()): Backup {
-        val root = try {
-            JSONObject(text)
-        } catch (e: JSONException) {
-            throw BackupException(NOT_A_BACKUP)
-        }
-        if (root.optString("format") != FORMAT) throw BackupException(NOT_A_BACKUP)
-        val version = root.optInt("formatVersion", -1)
-        if (version < 1) throw BackupException(NOT_A_BACKUP)
-        if (version > FORMAT_VERSION) {
-            throw BackupException("This backup was made by a newer version of Bani For All. Update the app, then import it again.")
-        }
+        val root = open(text, FORMAT, FORMAT_VERSION, NOT_A_BACKUP, otherKind = FOLDER_FORMAT to FOLDER_NOT_BACKUP)
         return Backup(
             appVersion = root.optString("appVersion").ifEmpty { null },
             exportedAt = root.optString("exportedAt").ifEmpty { null },
@@ -167,6 +181,74 @@ class BackupRepository(
         backup.history?.let { history.restore(it) }
         backup.settings?.let { settings.restore(it) }
     }
+
+    /** One folder, as the text of a file to share: name, color and shabads, oldest first. Null if it's gone. */
+    suspend fun exportFolder(folderId: Long): String? {
+        val folder = dao.folder(folderId).first() ?: return null
+        return JSONObject()
+            .put("format", FOLDER_FORMAT)
+            .put("formatVersion", FOLDER_FORMAT_VERSION)
+            .put("appVersion", appVersion)
+            // No dates: when the shabads were saved is nobody else's business.
+            .put("folder", folderJson(folder, dao.bookmarksIn(folderId).first().reversed(), dates = false))
+            .toString(2)
+    }
+
+    /**
+     * Reads and checks a shared folder without changing anything. Throws
+     * [BackupException] with a message for the person if it can't be imported.
+     */
+    suspend fun parseFolder(text: String): SharedFolder {
+        val root = open(text, FOLDER_FORMAT, FOLDER_FORMAT_VERSION, NOT_A_FOLDER, otherKind = FORMAT to BACKUP_NOT_FOLDER)
+        val folder = parseFolder(root.optJSONObject("folder") ?: throw BackupException(damaged("the folder")), mutableSetOf())
+        if (folder.bookmarks.isEmpty()) throw BackupException("This folder has no shabads in it.")
+        val saved = dao.allBookmarks().mapTo(mutableSetOf()) { it.shabadId }
+        return SharedFolder(folder, alreadySaved = folder.bookmarks.count { it.shabadId in saved })
+    }
+
+    /**
+     * Adds a shared folder as a new one, even if one has the same name; never
+     * merges or moves. Shabads already bookmarked are left out, and if that's
+     * all of them no folder is made. Returns how many shabads were added.
+     */
+    suspend fun importFolder(shared: SharedFolder, now: Long = System.currentTimeMillis()): Int {
+        // Saved now, a millisecond apart, so the folder keeps its order.
+        val last = shared.folder.bookmarks.lastIndex
+        val bookmarks = shared.folder.bookmarks.mapIndexed { i, b -> b.copy(createdAt = now - (last - i)) }
+        return dao.addFolder(RestoredFolder(shared.folder.folder.copy(createdAt = now), bookmarks))
+    }
+
+    /**
+     * The JSON of one of our files, once its header says it's a [format] this
+     * version can read. [otherKind]: our other kind of file, and what to say about it.
+     */
+    private fun open(text: String, format: String, newest: Int, notOurs: String, otherKind: Pair<String, String>): JSONObject {
+        val root = try {
+            JSONObject(text)
+        } catch (e: JSONException) {
+            throw BackupException(notOurs)
+        }
+        val found = root.optString("format")
+        if (found == otherKind.first) throw BackupException(otherKind.second)
+        val version = root.optInt("formatVersion", -1)
+        if (found != format || version < 1) throw BackupException(notOurs)
+        if (version > newest) {
+            throw BackupException("This file was made by a newer version of Bani For All. Update the app, then import it again.")
+        }
+        return root
+    }
+
+    private fun folderJson(folder: FolderEntity, bookmarks: List<BookmarkEntity>, dates: Boolean): JSONObject =
+        JSONObject()
+            .put("name", folder.name)
+            .put("color", folder.color)
+            .apply { if (dates) put("createdAt", folder.createdAt) }
+            .put("shabads", JSONArray().apply {
+                bookmarks.forEach {
+                    put(JSONObject().put("shabad", it.shabadId).put("line", it.lineId)
+                        .apply { if (dates) put("savedAt", it.createdAt) })
+                }
+            })
 
     private fun parseSettings(json: JSONObject): Map<String, Any> {
         val kinds = settings.backupNames
@@ -191,18 +273,20 @@ class BackupRepository(
 
     private fun parseBookmarks(json: JSONObject): RestoredBookmarks {
         val seen = mutableSetOf<String>()
-        val folders = objects(json.optJSONArray("folders") ?: JSONArray(), "bookmarks").map { f ->
-            val name = BookmarksRepository.cleanName(f.optString("name"))
-            if (name.isEmpty()) throw BackupException(damaged("a bookmark folder (no name)"))
-            val bookmarks = objects(f.optJSONArray("shabads") ?: JSONArray(), "bookmarks").map { b ->
-                val shabad = id(b, "shabad", "bookmarks")
-                // A shabad is in one folder at most, as in the app.
-                if (!seen.add(shabad)) throw BackupException(damaged("bookmarks (a shabad is saved twice)"))
-                BookmarkEntity(shabad, id(b, "line", "bookmarks"), folderId = 0, createdAt = time(b, "savedAt"))
-            }
-            RestoredFolder(FolderEntity(name = name, createdAt = time(f, "createdAt"), color = color(f, "bookmarks")), bookmarks)
-        }
+        val folders = objects(json.optJSONArray("folders") ?: JSONArray(), "bookmarks").map { parseFolder(it, seen) }
         return RestoredBookmarks(folders, colorOf(json, "nextFolderColor", "bookmarks"))
+    }
+
+    /** One folder with its shabads. [seen]: the file's shabads so far, as a shabad is in one folder at most. */
+    private fun parseFolder(json: JSONObject, seen: MutableSet<String>): RestoredFolder {
+        val name = BookmarksRepository.cleanName(json.optString("name"))
+        if (name.isEmpty()) throw BackupException(damaged("a bookmark folder (no name)"))
+        val bookmarks = objects(json.optJSONArray("shabads") ?: JSONArray(), "bookmarks").map { b ->
+            val shabad = id(b, "shabad", "bookmarks")
+            if (!seen.add(shabad)) throw BackupException(damaged("bookmarks (a shabad is saved twice)"))
+            BookmarkEntity(shabad, id(b, "line", "bookmarks"), folderId = 0, createdAt = time(b, "savedAt"))
+        }
+        return RestoredFolder(FolderEntity(name = name, createdAt = time(json, "createdAt"), color = color(json, "bookmarks")), bookmarks)
     }
 
     private fun parseTracker(json: JSONObject, today: Long): RestoredTracker {
@@ -257,12 +341,24 @@ class BackupRepository(
     companion object {
         const val FORMAT = "bani-for-all-backup"
         const val FORMAT_VERSION = 1
+        const val FOLDER_FORMAT = "bani-for-all-folder"
+        const val FOLDER_FORMAT_VERSION = 1
         private val ID = Regex("[A-Za-z0-9]+")
         private const val NOT_A_BACKUP = "This file isn't a Bani For All backup."
 
-        private fun damaged(what: String) = "This backup can't be imported: $what looks damaged. Nothing was changed."
+        private const val NOT_A_FOLDER = "This file isn't a bookmark folder shared from Bani For All."
+        private const val FOLDER_NOT_BACKUP =
+            "This file is a shared bookmark folder, not a backup. To add it, go to Bookmarks and tap the import icon at the top."
+        private const val BACKUP_NOT_FOLDER =
+            "This file is a full backup, not a shared folder. To restore it, go to Settings, then Backup, then Import."
+
+        private fun damaged(what: String) = "This file can't be imported: $what looks damaged. Nothing was changed."
 
         /** The file name an export suggests, e.g. bani-for-all-backup-2026-12-14.json. */
         fun fileName(today: LocalDate = LocalDate.now()) = "bani-for-all-backup-$today.json"
+
+        /** A shared folder's file name: the folder's own name, without characters file systems refuse. */
+        fun folderFileName(name: String): String =
+            name.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]+"), " ").trim(' ', '.').ifEmpty { "Bookmarks" } + ".json"
     }
 }

@@ -22,9 +22,13 @@ import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.BookmarkRemove
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -49,11 +53,14 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.baniforall.data.BookmarksRepository
 import app.baniforall.data.GurbaniRepository
+import app.baniforall.data.SharedFolder
 import app.baniforall.data.db.SearchHit
 import app.baniforall.data.user.FolderSummary
 import app.baniforall.ui.components.HitText
 import app.baniforall.ui.components.SquircleShape
+import app.baniforall.ui.components.backupRepository
 import app.baniforall.ui.components.bookmarksRepository
+import app.baniforall.ui.components.fileImporter
 import app.baniforall.ui.components.repository
 import app.baniforall.ui.components.withoutVishraams
 import app.baniforall.ui.theme.GurmukhiSmallStyle
@@ -66,7 +73,8 @@ import kotlinx.coroutines.launch
 
 /*
  * Bookmarks (from the home page's Bookmarks tile): folders, then each
- * folder's shabads. Long-press a folder to edit (name and color) or delete it; long-press a
+ * folder's shabads. Long-press a folder to edit (name and color), share or delete it
+ * (a shared one is added with the import icon at the top); long-press a
  * shabad to move it to another folder or remove its bookmark. Shabads are
  * bookmarked from the reader (the bookmark button beside Aa), only for
  * shabads, never banis or Angs.
@@ -86,7 +94,18 @@ fun BookmarksScreen(onOpenFolder: (FolderSummary) -> Unit, onOpenSearch: () -> U
     var deleting by remember { mutableStateOf<FolderSummary?>(null) }
     var creatingColor by remember { mutableStateOf<Int?>(null) } // set: the New folder sheet is open
 
-    PageScaffold("Bookmarks", onBack) {
+    // Sharing a folder, and adding one that someone shared.
+    val backup = backupRepository()
+    var importing by remember { mutableStateOf<SharedFolder?>(null) } // checked, awaiting confirmation
+    val import = fileImporter { text -> importing = backup.parseFolder(text) }
+
+    PageScaffold(
+        "Bookmarks",
+        onBack,
+        actions = {
+            IconButton(onClick = import) { Icon(Icons.Outlined.FileDownload, contentDescription = "Import a folder") }
+        },
+    ) {
         val list = folders ?: return@PageScaffold // still loading: just the title
         if (list.isEmpty()) {
             EmptyCard(
@@ -95,6 +114,8 @@ fun BookmarksScreen(onOpenFolder: (FolderSummary) -> Unit, onOpenSearch: () -> U
                 body = "Open a shabad from search, then tap the bookmark at the top of the page to save it into a folder.",
                 buttonLabel = "Search",
                 onButton = onOpenSearch,
+                secondLabel = "Import a folder",
+                onSecond = import,
             )
         }
         // Like a file manager's grid: 3 folders per row, "New folder" last.
@@ -105,14 +126,22 @@ fun BookmarksScreen(onOpenFolder: (FolderSummary) -> Unit, onOpenSearch: () -> U
             onLongPress = { folder -> menuFor = folder },
             onNewFolder = { scope.launch { creatingColor = bookmarks.nextFolderColor() } },
         )
-        if (list.isNotEmpty()) Hint("Long-press a folder to edit or delete it.")
+        if (list.isNotEmpty()) Hint("Long-press a folder to edit, share or delete it.")
     }
 
     menuFor?.let { folder ->
         ActionsSheet(
             title = folder.name,
-            actions = listOf(
+            actions = listOfNotNull(
                 SheetAction(Icons.Outlined.Edit, "Edit name and color") { menuFor = null; editing = folder },
+                // Nothing to share in an empty folder.
+                if (folder.count == 0) null else SheetAction(Icons.Outlined.Share, "Share") {
+                    menuFor = null
+                    scope.launch {
+                        val shared = runCatching { backup.exportFolder(folder.id)?.let { shareFolder(context, folder.name, it) } }
+                        if (shared.isFailure) toast(context, "Couldn’t share the folder")
+                    }
+                },
                 SheetAction(Icons.Outlined.Delete, "Delete folder", destructive = true) { menuFor = null; deleting = folder },
             ),
             onDismiss = { menuFor = null },
@@ -151,6 +180,29 @@ fun BookmarksScreen(onOpenFolder: (FolderSummary) -> Unit, onOpenSearch: () -> U
                 }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancel") } },
+        )
+    }
+    importing?.let { shared ->
+        val nothingNew = shared.newShabads == 0
+        AlertDialog(
+            onDismissRequest = { importing = null },
+            icon = { FolderIcon(shared.color) },
+            title = { Text(shared.name, textAlign = TextAlign.Center) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { shared.summary().forEach { Text(it) } }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    importing = null
+                    if (!nothingNew) scope.launch {
+                        val added = runCatching { backup.importFolder(shared) }
+                        toast(context, if (added.isSuccess) "Folder imported" else "Couldn’t import the folder")
+                    }
+                }) { Text(if (nothingNew) "OK" else "Import") }
+            },
+            dismissButton = if (nothingNew) null else {
+                { TextButton(onClick = { importing = null }) { Text("Cancel") } }
+            },
         )
     }
     creatingColor?.let { offered ->
@@ -376,7 +428,7 @@ private fun Hint(text: String) {
     )
 }
 
-/** For an empty page: an icon, what's missing, how to fill it, and an optional button. */
+/** For an empty page: an icon, what's missing, how to fill it, and up to two optional buttons. */
 @Composable
 private fun EmptyCard(
     icon: ImageVector,
@@ -384,6 +436,8 @@ private fun EmptyCard(
     body: String,
     buttonLabel: String? = null,
     onButton: () -> Unit = {},
+    secondLabel: String? = null,
+    onSecond: () -> Unit = {},
 ) {
     Surface(shape = SquircleShape(38.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Column(
@@ -401,6 +455,9 @@ private fun EmptyCard(
             )
             if (buttonLabel != null) {
                 FilledTonalButton(onClick = onButton) { Text(buttonLabel) }
+            }
+            if (secondLabel != null) {
+                TextButton(onClick = onSecond) { Text(secondLabel) }
             }
         }
     }
