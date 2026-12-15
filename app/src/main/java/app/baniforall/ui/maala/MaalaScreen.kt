@@ -1,9 +1,6 @@
 package app.baniforall.ui.maala
 
 import android.app.Activity
-import android.content.Context
-import android.media.AudioAttributes
-import android.media.SoundPool
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -77,8 +74,8 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.baniforall.R
 import app.baniforall.data.MaalaSound
 import app.baniforall.ui.components.TopBarInsets
 import app.baniforall.ui.components.settingsRepository
@@ -121,7 +118,7 @@ fun MaalaScreen(onBack: () -> Unit) {
     val leftHand by settings.maalaLeftHand.collectAsStateWithLifecycle(initialValue = false)
     val scope = rememberCoroutineScope()
     val view = LocalView.current
-    val ticker = rememberBeadTicker()
+    val player = rememberBeadPlayer(on = sound != null)
 
     FullScreen()
     DisposableEffect(view) {
@@ -141,7 +138,7 @@ fun MaalaScreen(onBack: () -> Unit) {
         // would need the vibrate permission.
         view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         if (maala.roundComplete) view.postDelayed({ view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) }, ROUND_BUZZ_GAP_MS)
-        sound?.let(ticker::play)
+        sound?.let(player::play)
     }
     val currentPull by rememberUpdatedState(pull)
 
@@ -281,7 +278,7 @@ fun MaalaScreen(onBack: () -> Unit) {
                 onPick = { picked ->
                     scope.launch { settings.setMaalaSound(picked) }
                     // Heard as it's picked; the menu stays open to compare them.
-                    if (picked != null) ticker.play(picked) else choosingSound = false
+                    if (picked != null) player.play(picked) else choosingSound = false
                 },
                 onDismiss = { choosingSound = false },
             )
@@ -423,44 +420,14 @@ private fun FullScreen() {
     }
 }
 
-/**
- * Plays the bead sounds with little delay (SoundPool), at the media volume.
- * One stream only: a tick (45 ms) is always over before the next pull
- * (80 ms at least). With 4, the 3rd tick after opening the maala always
- * came out doubled ("ta-tak"), never again until the next opening, it
- * seems from the pool setting up a new stream for each of the first plays.
- * One stream, set up once, and the tick at 48 kHz fixed it (0.1.40,
- * confirmed on our Galaxy S25+).
- */
-private class BeadTicker(context: Context) {
-    private val pool = SoundPool.Builder()
-        .setMaxStreams(1)
-        .setAudioAttributes(
-            AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_GAME)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build()
-        )
-        .build()
-    // The tick is the higher one (0.1.32); R.raw.bead_tick is the first, kept to switch back.
-    private val tick = pool.load(context, R.raw.bead_tick_high, 1)
-    private val pop = pool.load(context, R.raw.bead_pop, 1)
-
-    fun play(sound: MaalaSound) {
-        val id = when (sound) {
-            MaalaSound.TICK -> tick
-            MaalaSound.POP -> pop
-        }
-        pool.play(id, 1f, 1f, 1, 0, 1f)
-    }
-
-    fun release() = pool.release()
-}
-
+/** The bead sounds, their stream running only while the maala is in front and the sound is [on]. */
 @Composable
-private fun rememberBeadTicker(): BeadTicker {
+private fun rememberBeadPlayer(on: Boolean): BeadPlayer {
     val context = LocalContext.current
-    val ticker = remember { BeadTicker(context.applicationContext) }
-    DisposableEffect(ticker) { onDispose { ticker.release() } }
-    return ticker
+    val player = remember { BeadPlayer(context.applicationContext) }
+    LifecycleResumeEffect(player, on) {
+        if (on) player.start()
+        onPauseOrDispose { player.stop() }
+    }
+    return player
 }
