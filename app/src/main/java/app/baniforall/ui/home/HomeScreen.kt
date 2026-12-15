@@ -313,8 +313,8 @@ private fun SectionHeader(title: String, onSeeAll: () -> Unit) {
 
 /**
  * The latest bookmarks, as cards to swipe sideways (unlike the recent
- * searches' list): each with its folder, its saved line (up to 2 lines) and
- * where it's from. "See all" opens Bookmarks.
+ * searches' list): each with its folder and its saved line (up to 2 lines),
+ * no source: the cards are small. "See all" opens Bookmarks.
  */
 @Composable
 private fun BookmarksSection(bookmarks: List<HomeBookmark>, onOpen: (HomeBookmark) -> Unit, onSeeAll: () -> Unit) {
@@ -356,12 +356,6 @@ private fun BookmarksSection(bookmarks: List<HomeBookmark>, onOpen: (HomeBookmar
                             minLines = 2,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            bookmark.hit.sourceAndAng,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
                         )
                     }
                 }

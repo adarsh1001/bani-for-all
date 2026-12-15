@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import app.baniforall.TestData
 import app.baniforall.ui.components.HitText
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,6 +25,14 @@ class HitTextTest {
     fun `it shows the source and Ang under the line`() {
         compose.setContent { MaterialTheme { Column { HitText(hit) } } }
         compose.onNodeWithText(hit.sourceAndAng).assertExists()
+    }
+
+    @Test
+    fun `lists name the source in full as search does, only the filter pills shorten it`() = runBlocking<Unit> {
+        val gurbani = TestData.gurbani()
+        val line = gurbani.angLines("SGGS", 1).first()
+        assertEquals("Sri Guru Granth Sahib", gurbani.linesAsHits(listOf(line.id)).single().sourceNameLatn)
+        assertEquals("Guru Granth Sahib", gurbani.searchSources().first { it.id == "SGGS" }.nameLatn)
     }
 
     @Test

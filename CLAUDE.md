@@ -165,7 +165,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     Progress) opens the Track page (see "Track"). Both lists are kept in memory once home reads
     them (`cachedNitnemBanis`, `cachedOtherBanis`), so their pages show the
     list on the first frame instead of popping it in while sliding in.
-  - **Recent searches**: the latest 3 from search history (source · Ang),
+  - **Recent searches**: the latest 3 from search history (source · Ang, the source's full name as in search,
+    "Sri Guru Granth Sahib"; only the search filter pills use short names, owner),
     "See all" opens search; opening one records it again, as in search. A new
     user (no history) gets a "Find any shabad" tip with a Search button
     instead; nothing shows until history has loaded. Latest bookmarks (cards
@@ -463,8 +464,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     long-press: Move to another folder (or a new one), Remove bookmark.
     Owner chose edit/move and the delete confirmation.
   - Home: the Bookmarks tile shows the count; below Recent searches, the 5
-    latest bookmarks ("Recent bookmarks") as cards to swipe sideways (folder, line, source and
-    Ang), hidden when there are none.
+    latest bookmarks ("Recent bookmarks") as cards to swipe sideways (folder and line; no
+    source or Ang, the cards are small, owner), hidden when there are none.
   - Stored in **user.db**, a separate Room database (`UserDatabase`,
     schema exported to `app/schemas/app.baniforall.data.user.UserDatabase/`),
     never in the bundled gurbani.db (replaced on data updates;

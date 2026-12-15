@@ -136,17 +136,14 @@ class GurbaniRepository(
     suspend fun shabadSourceName(shabadId: String): String? = dao().shabadSourceName(shabadId)
 
     /**
-     * The given lines as search results, in the given order. Lines missing from
+     * The given lines as search results (full source names included, as in
+     * search), in the given order. Lines missing from
      * the data (e.g. retired by a later Shabad OS update) are skipped.
      */
     suspend fun linesAsHits(lineIds: List<String>): List<SearchHit> {
         if (lineIds.isEmpty()) return emptyList()
-        // Short source names ("Guru Granth Sahib"), as on the search filter pills.
-        val shortNames = dao().sources().associate { src -> src.nameLatn to (SHORT_SOURCE_NAMES[src.id] ?: src.nameLatn) }
         val byId = dao().hitsByLineIds(lineIds).associateBy { it.id }
-        return lineIds.mapNotNull { id ->
-            byId[id]?.let { hit -> hit.copy(sourceNameLatn = hit.sourceNameLatn?.let { shortNames[it] ?: it }) }
-        }
+        return lineIds.mapNotNull { byId[it] }
     }
 
     /** Ang [ang] of Sri Guru Granth Sahib and of Sri Dasam Granth, where they have one. */
