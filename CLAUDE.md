@@ -149,6 +149,15 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     looked like home's, so like folders that open to more (owner).
     More banis lists every other bani: ASKV, SHZR, TPDK (Tav Prasad
     Savaiye, Deenan Ki), ARTI, SKMI, SLK9 first (`OTHER_BANIS_FIRST`), then Shabad OS's order, RHRT/CPDT included.
+    **Pins (owner, Dec 2026; mockup A, "More banis: pin the ones you do"
+    on the keypad canvas):** a pin on every More banis row; pinned banis
+    move to a group on top, in the order pinned, and leave the list below
+    (never shown twice). The titles "Pinned" and "Other banis" show only
+    once something is pinned. Long names wrap beside the pin, never under
+    it. Saved in settings (`pinned_banis`, so it's in Backup). Nitnem has
+    no pins (people would pin everything, and it's already easy to find
+    your way in), and so home has no pinned row ("why can't I pin Japji
+    Sahib?").
     Bookmarks opens the Bookmarks page (see "Bookmarks"); Track (code:
     Progress) opens the Track page (see "Track"). Both lists are kept in memory once home reads
     them (`cachedNitnemBanis`, `cachedOtherBanis`), so their pages show the

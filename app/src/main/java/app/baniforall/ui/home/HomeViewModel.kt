@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.baniforall.data.BookmarksRepository
 import app.baniforall.data.GurbaniRepository
 import app.baniforall.data.HistoryRepository
+import app.baniforall.data.SettingsRepository
 import app.baniforall.data.db.BaniEntity
 import app.baniforall.data.db.SearchHit
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -35,6 +37,7 @@ class HomeViewModel(
     private val repository: GurbaniRepository,
     private val history: HistoryRepository,
     bookmarks: BookmarksRepository,
+    settings: SettingsRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow<HomeState>(HomeState.Loading)
     val state: StateFlow<HomeState> = _state.asStateFlow()
@@ -65,6 +68,8 @@ class HomeViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     init {
+        // Read once here so More banis has its pins on its first frame.
+        viewModelScope.launch { settings.pinnedBanis.first() }
         viewModelScope.launch {
             _state.value = HomeState.Loaded(
                 nitnem = repository.nitnemBanis(),

@@ -57,7 +57,7 @@ Sohila Sahib and more) in one tap.
   Prasad Savaiye, Chaupai Sahib, Anand Sahib, Rehras Sahib and Sohila Sahib,
   plus Ardaas.
 - **22 more banis**, such as Sukhmani Sahib, Asa Ki Vaar, Shabad Hazare and
-  Salok Mehla 9. **Sukhmani Sahib** opens one ashtpadi per page, picks up at
+  Salok Mehla 9; pin the ones you read to the top. **Sukhmani Sahib** opens one ashtpadi per page, picks up at
   the ashtpadi you last read, and lets you jump to any of the 24.
 - **First-letter search** with an on-screen Gurmukhi keypad (ੳ ਅ ੲ ਸ ਹ …), or
   in English letters: type the first English letter of each word, e.g. `ncr` for

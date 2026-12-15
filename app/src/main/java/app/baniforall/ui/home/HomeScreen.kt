@@ -27,8 +27,6 @@ import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Settings
 import app.baniforall.ui.maala.MaalaIcon
 import androidx.compose.material.icons.outlined.WbSunny
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -72,6 +70,7 @@ import app.baniforall.ui.components.appTextGrowth
 import app.baniforall.ui.components.historyRepository
 import app.baniforall.ui.components.rememberBigTitleState
 import app.baniforall.ui.components.repository
+import app.baniforall.ui.components.settingsRepository
 import app.baniforall.ui.components.withoutVishraams
 import app.baniforall.ui.theme.BaniTheme
 import app.baniforall.ui.theme.GurmukhiFont
@@ -112,7 +111,8 @@ fun HomeScreen(actions: HomeActions) {
     val repo = repository()
     val history = historyRepository()
     val bookmarks = bookmarksRepository()
-    val vm = viewModel { HomeViewModel(repo, history, bookmarks) }
+    val settings = settingsRepository()
+    val vm = viewModel { HomeViewModel(repo, history, bookmarks, settings) }
     val state by vm.state.collectAsStateWithLifecycle()
     val recent by vm.recent.collectAsStateWithLifecycle()
     val latestBookmarks by vm.latestBookmarks.collectAsStateWithLifecycle()
@@ -466,25 +466,6 @@ private fun SearchTip(onOpenSearch: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             FilledTonalButton(onClick = onOpenSearch) { Text("Search") }
-        }
-    }
-}
-
-/** A bani as a card: Gurmukhi name over English name. Used by More banis. */
-@Composable
-internal fun BaniCard(bani: BaniEntity, onClick: () -> Unit) {
-    Card(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-    ) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Text(bani.nameGuru, style = GurmukhiSmallStyle)
-            Text(
-                bani.nameLatn,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }

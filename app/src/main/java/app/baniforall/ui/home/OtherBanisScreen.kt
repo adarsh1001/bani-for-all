@@ -1,5 +1,20 @@
 package app.baniforall.ui.home
 
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.baniforall.ui.components.groupShape
+import app.baniforall.ui.components.settingsRepository
+import kotlinx.coroutines.launch
 import app.baniforall.ui.components.PageScaffold
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.clip
@@ -37,17 +52,104 @@ import app.baniforall.ui.theme.GurmukhiSmallStyle
  * Every bani not in Nitnem (from the home page's More banis tile): Asa Ki Var,
  * Shabad Hazare, Tav Prasad Savaiye (Deenan Ki), Aarti, Sukhmani Sahib and
  * Salok Mehla 9 first, then the rest
- * in Shabad OS's order, Damdami Taksal's versions included.
+ * in Shabad OS's order, Damdami Taksal's versions included. Any of them can be
+ * pinned to the top.
  */
 @Composable
 fun OtherBanisScreen(onOpenBani: (String) -> Unit, onBack: () -> Unit) {
     val repo = repository()
-    // Ready on the first frame when home has already read it (it has, for the
-    // tile's count), so nothing pops in while the page slides in.
+    val settings = settingsRepository()
+    val scope = rememberCoroutineScope()
+    // Both ready on the first frame when home has already read them (it has),
+    // so nothing pops in or moves while the page slides in.
     val banis by produceState(repo.cachedOtherBanis()) { value = repo.otherBanis() }
+    val pinned by settings.pinnedBanis.collectAsStateWithLifecycle(initialValue = settings.cachedPinnedBanis())
     // Same frame as the settings pages: big centered title, then the list.
     PageScaffold("More banis", onBack) {
-        banis?.forEach { bani -> BaniCard(bani, onClick = { onOpenBani(bani.id) }) }
+        OtherBanisList(
+            banis = banis ?: return@PageScaffold,
+            pinnedIds = pinned ?: return@PageScaffold,
+            onOpenBani = onOpenBani,
+            onTogglePin = { id -> scope.launch { settings.togglePinnedBani(id) } },
+        )
+    }
+}
+
+/**
+ * More banis' list (mockup A, "More banis: pin the ones you do" on the keypad
+ * canvas): a pin on every row; pinned banis move into a group of their own on
+ * top, in the order they were pinned, and leave the list below. The "Pinned"
+ * and "Other banis" titles show only once something is pinned, so for a new
+ * user it's one plain list.
+ */
+@Composable
+internal fun ColumnScope.OtherBanisList(
+    banis: List<BaniEntity>,
+    pinnedIds: List<String>,
+    onOpenBani: (String) -> Unit,
+    onTogglePin: (String) -> Unit,
+) {
+    // A pinned bani missing after a data update is skipped.
+    val pinned = pinnedIds.mapNotNull { id -> banis.firstOrNull { it.id == id } }
+    if (pinned.isNotEmpty()) {
+        ListTitle("Pinned")
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            pinned.forEachIndexed { i, bani ->
+                key(bani.id) {
+                    BaniRow(bani, true, groupShape(i, pinned.size), { onOpenBani(bani.id) }, { onTogglePin(bani.id) })
+                }
+            }
+        }
+        // 24dp above it in all (the page's 12 + 12): a new group, as on home.
+        if (pinned.size < banis.size) ListTitle("Other banis", Modifier.padding(top = 12.dp))
+    }
+    banis.filter { it !in pinned }.forEach { bani ->
+        key(bani.id) {
+            BaniRow(bani, false, CardDefaults.shape, { onOpenBani(bani.id) }, { onTogglePin(bani.id) })
+        }
+    }
+}
+
+@Composable
+private fun ListTitle(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = modifier.padding(start = 16.dp).semantics { heading() },
+    )
+}
+
+/** A bani as a card: Gurmukhi name over English name, and its pin at the end. */
+@Composable
+private fun BaniRow(bani: BaniEntity, pinned: Boolean, shape: Shape, onOpen: () -> Unit, onTogglePin: () -> Unit) {
+    Card(
+        onClick = onOpen,
+        modifier = Modifier.fillMaxWidth(),
+        shape = shape,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+    ) {
+        Row(Modifier.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            // The names take the width the pin leaves, so a long one wraps
+            // beside the pin, never under it.
+            Column(Modifier.weight(1f).padding(start = 16.dp, top = 12.dp, bottom = 12.dp)) {
+                Text(bani.nameGuru, style = GurmukhiSmallStyle)
+                Text(
+                    bani.nameLatn,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IconButton(onClick = onTogglePin) {
+                Icon(
+                    if (pinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
+                    contentDescription = if (pinned) "Unpin ${bani.nameLatn}" else "Pin ${bani.nameLatn}",
+                    // Quiet until pinned: there's one on every row.
+                    tint = if (pinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+        }
     }
 }
 

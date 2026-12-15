@@ -24,7 +24,7 @@ import java.time.LocalDate
  * to another phone or keep a copy (Settings > Backup; our spec, Dec 2026).
  *
  * Sections: "settings" (app and reader settings, Sukhmani Sahib's ashtpadi,
- * search mode, maala sound), "history" (recent shabads), "bookmarks" (folders
+ * search mode, maala sound, pinned banis), "history" (recent shabads), "bookmarks" (folders
  * and their shabads), "tracker" (daily paaths with their ticks, sehaj paaths,
  * counters). Gurbani itself is never in it: shabads and lines are Shabad OS IDs.
  *

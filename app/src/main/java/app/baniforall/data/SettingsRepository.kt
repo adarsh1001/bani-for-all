@@ -104,6 +104,7 @@ class SettingsRepository(private val context: Context) {
         val appTextSize = stringPreferencesKey("app_text_size")
         val sukhmaniAshtpadi = intPreferencesKey("sukhmani_ashtpadi")
         val scrollSpeed = intPreferencesKey("scroll_speed")
+        val pinnedBanis = stringPreferencesKey("pinned_banis")
     }
 
     /** Emits the current settings, then again whenever they change. */
@@ -133,6 +134,34 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSukhmaniAshtpadi(ashtpadi: Int) {
         context.dataStore.edit { it[Keys.sukhmaniAshtpadi] = ashtpadi }
+    }
+
+    /**
+     * The banis pinned to the top of More banis (Shabad OS IDs), in the order
+     * they were pinned. Stored as one comma-separated string: the IDs are
+     * plain letters and digits, and a string set would lose the order.
+     */
+    val pinnedBanis: Flow<List<String>> = context.dataStore.data.map { prefs ->
+        pinnedIn(prefs).also { pinnedBanisCache = it }
+    }
+
+    // So More banis can draw its pins on the first frame (home reads them
+    // first), like GurbaniRepository.cachedOtherBanis.
+    @Volatile private var pinnedBanisCache: List<String>? = null
+
+    /** [pinnedBanis] if already read, without waiting; null otherwise. */
+    fun cachedPinnedBanis(): List<String>? = pinnedBanisCache
+
+    private fun pinnedIn(prefs: Preferences): List<String> =
+        prefs[Keys.pinnedBanis].orEmpty().split(',').filter { it.isNotBlank() }.distinct()
+
+    /** Pins a bani after the ones already pinned, or unpins it. */
+    suspend fun togglePinnedBani(id: String) {
+        val saved = context.dataStore.edit { prefs ->
+            val pinned = pinnedIn(prefs)
+            prefs[Keys.pinnedBanis] = (if (id in pinned) pinned - id else pinned + id).joinToString(",")
+        }
+        pinnedBanisCache = pinnedIn(saved)
     }
 
     /** Text size outside the reader. */
@@ -226,6 +255,7 @@ class SettingsRepository(private val context: Context) {
         Keys.appTextSize to Kind.STRING,
         Keys.sukhmaniAshtpadi to Kind.INT,
         Keys.scrollSpeed to Kind.INT,
+        Keys.pinnedBanis to Kind.STRING,
     )
 
     /** How many keys [Keys] declares, for the test that [backupKinds] has them all. */
@@ -246,7 +276,7 @@ class SettingsRepository(private val context: Context) {
      */
     @Suppress("UNCHECKED_CAST")
     suspend fun restore(values: Map<String, Any>) {
-        context.dataStore.edit { prefs ->
+        val saved = context.dataStore.edit { prefs ->
             prefs.clear()
             for ((key, kind) in backupKinds) {
                 val value = values[key.name] ?: continue
@@ -258,5 +288,6 @@ class SettingsRepository(private val context: Context) {
                 }
             }
         }
+        pinnedBanisCache = pinnedIn(saved)
     }
 }
