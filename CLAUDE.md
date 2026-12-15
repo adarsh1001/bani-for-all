@@ -568,7 +568,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   while the maala is in front and the sound is on, each bead mixed into
   silence), not SoundPool, which starts and stops a track per bead: it
   doubled the 3rd tick ("ta-tak", 0.1.40) and made the Pop crackle for a few
-  beads at a time (1.3.0). Sounds are 48 kHz. A finished round (27): two heavy clicks and "Round N complete". The guru bead (sumeru)
+  beads at a time (1.3.0; gone in 1.3.1, owner confirmed on the S25+). Sounds are 48 kHz. A finished round (27): two heavy clicks and "Round N complete". The guru bead (sumeru)
   stays at the top; beads slip behind it. **The count starts from 0 on
   every opening** (owner); only the sound and the hand are saved.
   **Sound choice (owner, Dec 2026):** the speaker button opens a small menu,
