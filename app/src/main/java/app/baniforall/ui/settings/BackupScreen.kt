@@ -61,7 +61,7 @@ fun BackupScreen(onBack: () -> Unit) {
             toast(context, if (saved.isSuccess) "Backup saved" else "Couldn’t save the backup")
         }
     }
-    val import = fileImporter { text -> pending = backup.parse(text) }
+    val import = fileImporter { text -> pending = backup.parse(text) }.pick
 
     PageScaffold("Backup", onBack) {
         Text(

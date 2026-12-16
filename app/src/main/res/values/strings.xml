@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Bani For All</string>
+    <!-- Under the app's name in Android's "Open with" list; longer text is cut off. -->
+    <string name="open_shared_folder">Bookmarks</string>
 </resources>

@@ -1,8 +1,13 @@
 package app.baniforall.ui.navigation
 
+import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
@@ -34,12 +39,24 @@ import app.baniforall.ui.maala.MaalaScreen
  * @param appTextScale the app text size (Settings > Appearance): scales the text
  *   of every screen except the readers (banis, shabads, Angs), which have
  *   their own text settings.
+ * @param openedFile a file opened with the app from elsewhere: goes to Bookmarks,
+ *   which imports it and then calls [onOpenedFileDone].
  */
 @Composable
-fun BaniNavHost(darkTheme: Boolean, appTextScale: Float) {
+fun BaniNavHost(
+    darkTheme: Boolean,
+    appTextScale: Float,
+    openedFile: Uri? = null,
+    onOpenedFileDone: () -> Unit = {},
+) {
     val backStack = rememberNavBackStack(HomeRoute)
     // Which motion is playing, for the pages' own slide (Transitions.kt).
     val motion = remember { NavMotion() }
+
+    val fileForBookmarks by rememberUpdatedState(openedFile)
+    LaunchedEffect(openedFile) {
+        if (openedFile != null) backStack.goToBookmarks()
+    }
 
     NavDisplay(
         backStack = backStack,
@@ -109,6 +126,8 @@ fun BaniNavHost(darkTheme: Boolean, appTextScale: Float) {
                         onOpenFolder = { backStack.add(FolderRoute(it.id, it.name)) },
                         onOpenSearch = { backStack.add(SearchRoute) },
                         onBack = { backStack.removeLastOrNull() },
+                        openedFile = fileForBookmarks,
+                        onOpenedFileDone = onOpenedFileDone,
                     )
                 }
             }
@@ -186,4 +205,14 @@ fun BaniNavHost(darkTheme: Boolean, appTextScale: Float) {
             }
         },
     )
+}
+
+/**
+ * Back to Bookmarks if it's open already (a page can't be in the stack twice),
+ * else on top, so Back returns to what was being read.
+ */
+internal fun MutableList<NavKey>.goToBookmarks() {
+    val open = indexOf(BookmarksRoute)
+    if (open < 0) add(BookmarksRoute)
+    else while (lastIndex > open) removeAt(lastIndex)
 }

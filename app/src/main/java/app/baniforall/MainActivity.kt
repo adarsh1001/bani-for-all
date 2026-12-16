@@ -1,6 +1,8 @@
 package app.baniforall
 
+import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -9,6 +11,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.baniforall.data.ThemeMode
 import app.baniforall.ui.navigation.BaniNavHost
@@ -19,8 +23,14 @@ import app.baniforall.ui.theme.BaniTheme
  * Everything inside it is drawn by Compose; screens are just @Composable functions.
  */
 class MainActivity : ComponentActivity() {
+    /** A file opened with the app from elsewhere (a chat), until Bookmarks has imported it. */
+    private var openedFile by mutableStateOf<Uri?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Only on a fresh start: when Android recreates the activity (a theme change,
+        // say) the intent is still the old one, and was already dealt with.
+        if (savedInstanceState == null) openedFile = fileToOpen(intent)
         enableEdgeToEdge() // draw behind the status and navigation bars
         val settings = (application as BaniApp).settings
         setContent {
@@ -47,11 +57,28 @@ class MainActivity : ComponentActivity() {
                     )
                 }
                 BaniTheme(darkTheme = dark, amoledBlack = amoled) {
-                    BaniNavHost(darkTheme = dark, appTextScale = textSize.scale)
+                    BaniNavHost(
+                        darkTheme = dark,
+                        appTextScale = textSize.scale,
+                        openedFile = openedFile,
+                        onOpenedFileDone = { openedFile = null },
+                    )
                 }
             }
         }
     }
+
+    /** A file opened while the app is already running (singleTask: there's only ever one of us). */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        fileToOpen(intent)?.let { openedFile = it }
+    }
+}
+
+/** The file [intent] asks us to open, if any. Reopening the app from the recent apps list repeats its old intent: not a new file. */
+internal fun fileToOpen(intent: Intent): Uri? = intent.data?.takeIf {
+    intent.action == Intent.ACTION_VIEW && it.scheme == "content" &&
+        intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0
 }
 
 // The scrims enableEdgeToEdge() uses by default behind 3-button navigation.

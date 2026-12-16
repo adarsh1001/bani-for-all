@@ -52,7 +52,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   feature: search (first letters, ranking, filters, Angs, Recent), banis
   (Nitnem, More banis, morning Next), readers (marker joining, vishraams,
   Sukhmani's 24 pages, reader defaults, auto-scroll speeds), bookmarks
-  (and sharing a folder), Track (and its haptics), backup (export/import), the search mode switch's haptic, the simran maala (its rules, and
+  (and sharing a folder, and opening a shared file), Track (and its haptics), backup (export/import), the search mode switch's haptic, the simran maala (its rules, and
   its screen driven by swipes), and every user.db migration. **When a feature changes or a
   new one lands, add or update its tests in the same change.**
 - They run on the computer under **Robolectric** (no phone, no emulator):
@@ -477,8 +477,17 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     stay where they are, and the person is told how many; if that's all of
     them, nothing is added, not even a folder. A shared folder opened in
     Settings > Backup is refused and points to Bookmarks, and a backup
-    opened in Bookmarks points to Settings. Opening the file straight from a
-    chat app isn't supported (we'd be offered for every JSON file).
+    opened in Bookmarks points to Settings. **Opening
+    the file from a chat** (owner, Dec 16, 2026): tapping it in WhatsApp and
+    picking our app goes to Bookmarks and imports it at once, no
+    confirmation (it only adds); a toast names the folder and how many
+    shabads were left out, and the dialog shows only when there's nothing
+    to add. An `ACTION_VIEW` filter for `application/json`, `content://`
+    only: Android can't match our files alone, so we're offered for every
+    JSON file (accepted), labeled "Bookmarks" in the list; other files,
+    backups included, are refused with the usual messages. `MainActivity` is
+    `singleTask` for this (one instance; `onNewIntent`), and ignores the old
+    intent when recreated or reopened from recent apps (`fileToOpen`).
   - Home: the Bookmarks tile shows the count; below Recent searches, the 5
     latest bookmarks ("Recent bookmarks") as cards to swipe sideways (folder and line; no
     source or Ang, the cards are small, owner), hidden when there are none.

@@ -66,8 +66,8 @@ Sohila Sahib and more) in one tap.
   Type a number to open an Ang of Sri Guru Granth Sahib or Sri Dasam Granth,
   filter results by scripture, and reopen recent shabads.
 - **Bookmarks:** save shabads into folders, each in a color you pick; the
-  latest ones show on the home page. Share a folder as a file, and import
-  one that someone sent you.
+  latest ones show on the home page. Share a folder as a file; tap one
+  that someone sent you and open it with the app to import it.
 - **Paath tracker:** tick your daily paaths over the last 7 days, keep your
   place in a sehaj paath (Ang and pankti), and count extra paaths.
 - **Comfortable reading:** text size, thickness, line spacing and color;

@@ -3,7 +3,9 @@ package app.baniforall.bookmarks
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import app.baniforall.MainActivity
 import app.baniforall.TestData
+import app.baniforall.fileToOpen
 import app.baniforall.data.BackupException
 import app.baniforall.data.BackupRepository
 import app.baniforall.data.BookmarksRepository
@@ -177,6 +179,37 @@ class SharedFolderTest {
         val uri = send.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)!!
         assertEquals("Kirtan.json", uri.lastPathSegment)
         assertEquals(json, activity.contentResolver.openInputStream(uri)!!.use { it.readBytes().decodeToString() })
+    }
+
+    @Test
+    fun `Android offers us for JSON files, and only those`() {
+        fun offered(type: String): Boolean {
+            val intent = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse("content://chat/item/1"), type)
+                .addCategory(Intent.CATEGORY_DEFAULT)
+            return TestData.context.packageManager.queryIntentActivities(intent, 0)
+                .any { it.activityInfo.name == MainActivity::class.java.name }
+        }
+        assertTrue(offered("application/json"))
+        assertFalse(offered("text/plain"))
+        assertFalse(offered("application/pdf"))
+    }
+
+    @Test
+    fun `a file is opened once, not again from recent apps or a normal start`() {
+        val file = Uri.parse("content://chat/item/1")
+        val view = Intent(Intent.ACTION_VIEW).setDataAndType(file, "application/json")
+        assertEquals(file, fileToOpen(view))
+        assertNull(fileToOpen(Intent(view).addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)))
+        assertNull(fileToOpen(Intent(Intent.ACTION_MAIN)))
+        assertNull(fileToOpen(Intent(Intent.ACTION_VIEW, Uri.parse("file:///sdcard/a.json"))))
+    }
+
+    @Test
+    fun `the message after importing says what was left out`() = runBlocking {
+        val file = sharedKirtan()
+        assertEquals("“Kirtan” imported", myFiles.parseFolder(file).importedMessage())
+        mine.save("S2", "MY", mine.createFolder("Mine", 0))
+        assertEquals("“Kirtan” imported, without 1 shabad you already have", myFiles.parseFolder(file).importedMessage())
     }
 
     @Test

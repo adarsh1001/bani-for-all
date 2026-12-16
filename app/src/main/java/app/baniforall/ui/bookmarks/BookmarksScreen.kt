@@ -1,5 +1,6 @@
 package app.baniforall.ui.bookmarks
 
+import android.net.Uri
 import app.baniforall.ui.components.toast
 import app.baniforall.ui.components.ActionsSheet
 import app.baniforall.ui.components.PageScaffold
@@ -34,6 +35,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -74,15 +76,24 @@ import kotlinx.coroutines.launch
 /*
  * Bookmarks (from the home page's Bookmarks tile): folders, then each
  * folder's shabads. Long-press a folder to edit (name and color), share or delete it
- * (a shared one is added with the import icon at the top); long-press a
+ * (a shared one is added by opening its file, or with the import icon at the top); long-press a
  * shabad to move it to another folder or remove its bookmark. Shabads are
  * bookmarked from the reader (the bookmark button beside Aa), only for
  * shabads, never banis or Angs.
  */
 
-/** The folder list. */
+/**
+ * The folder list. [openedFile]: a shared folder tapped in another app (a chat),
+ * imported straight away; [onOpenedFileDone] is called once that's over.
+ */
 @Composable
-fun BookmarksScreen(onOpenFolder: (FolderSummary) -> Unit, onOpenSearch: () -> Unit, onBack: () -> Unit) {
+fun BookmarksScreen(
+    onOpenFolder: (FolderSummary) -> Unit,
+    onOpenSearch: () -> Unit,
+    onBack: () -> Unit,
+    openedFile: Uri? = null,
+    onOpenedFileDone: () -> Unit = {},
+) {
     val bookmarks = bookmarksRepository()
     val folders by bookmarks.folders.collectAsStateWithLifecycle(initialValue = null)
     val scope = rememberCoroutineScope()
@@ -97,7 +108,22 @@ fun BookmarksScreen(onOpenFolder: (FolderSummary) -> Unit, onOpenSearch: () -> U
     // Sharing a folder, and adding one that someone shared.
     val backup = backupRepository()
     var importing by remember { mutableStateOf<SharedFolder?>(null) } // checked, awaiting confirmation
-    val import = fileImporter { text -> importing = backup.parseFolder(text) }
+    val importer = fileImporter { text -> importing = backup.parseFolder(text) }
+    val import = importer.pick
+    suspend fun add(shared: SharedFolder) {
+        val added = runCatching { backup.importFolder(shared) }
+        toast(context, if (added.isSuccess) shared.importedMessage() else "Couldn’t import the folder")
+    }
+    // Opening the file with our app is the go-ahead, so no confirmation: it only
+    // ever adds a folder. With nothing to add, the usual dialog says so.
+    LaunchedEffect(openedFile) {
+        if (openedFile == null) return@LaunchedEffect
+        importer.open(openedFile) { text ->
+            val shared = backup.parseFolder(text)
+            if (shared.newShabads == 0) importing = shared else add(shared)
+        }
+        onOpenedFileDone()
+    }
 
     PageScaffold(
         "Bookmarks",
@@ -194,10 +220,7 @@ fun BookmarksScreen(onOpenFolder: (FolderSummary) -> Unit, onOpenSearch: () -> U
             confirmButton = {
                 TextButton(onClick = {
                     importing = null
-                    if (!nothingNew) scope.launch {
-                        val added = runCatching { backup.importFolder(shared) }
-                        toast(context, if (added.isSuccess) "Folder imported" else "Couldn’t import the folder")
-                    }
+                    if (!nothingNew) scope.launch { add(shared) }
                 }) { Text(if (nothingNew) "OK" else "Import") }
             },
             dismissButton = if (nothingNew) null else {

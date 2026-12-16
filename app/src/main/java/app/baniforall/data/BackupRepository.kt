@@ -96,6 +96,11 @@ data class SharedFolder(val folder: RestoredFolder, val alreadySaved: Int) {
             },
         )
     }
+
+    /** Said once it's imported; the shabads left out are mentioned, as there may have been no confirmation. */
+    fun importedMessage(): String =
+        if (alreadySaved == 0) "“$name” imported"
+        else "“$name” imported, without ${count(alreadySaved, "shabad")} you already have"
 }
 
 class BackupRepository(

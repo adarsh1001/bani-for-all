@@ -18,10 +18,19 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTask"
             android:screenOrientation="portrait">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- A shared bookmark folder tapped in a chat or a file manager ("Open with").
+                 Android can only match by type, so we're offered for any JSON file;
+                 the label says what we do with one, and other files are refused. -->
+            <intent-filter android:label="@string/open_shared_folder">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="application/json" />
             </intent-filter>
         </activity>
         <!-- Lets the app picked in the share sheet read the shared bookmark folder's file. -->
