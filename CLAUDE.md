@@ -767,6 +767,24 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 2. **Translations.** Check each translator's copyright and license first. Shabad
    OS lists sources (e.g. Sahib Singh, Bhai Vir Singh, Manmohan Singh) without
    clearing them, and v1 deliberately ships none.
+   **Parked, decided: an add-on, never bundled** (owner, Dec 16, 2026), even
+   if we get permission to bundle: other apps ship every translation and
+   pass 100 MB, when people read one at a time and many read none. Idea:
+   the app links to a file, the person downloads it in the browser (no
+   network permission) and imports it, one translation per file.
+   Findings (Dec 16, 2026): `shabados/database` release `v5.0.0-next.0`
+   (May 2025, a pre-release in the archived repo, so it may vanish) has one
+   SQLite per source, `asset-<ID>.sqlite`, table `asset_lines` (`line_id`,
+   `type` = 'translation', `data`, language in the `additional` JSON). Every
+   line ID in SBMS and PSST is in our DB. SGGS: DSSK (Sant Singh Khalsa, en,
+   10 MB), SBMS (Manmohan Singh, en + pa, 25 MB), PSST (Sahib Singh, pa,
+   31 MB), NKFT (Faridkot Teeka, pa, 19 MB; probably out of copyright,
+   unconfirmed). Design notes: check the file, copy only its translations
+   into a separate database, look them up by line ID; keep that database out
+   of Android's backup (25 MB limit per app, or bookmarks may stop being
+   backed up). **Before building or linking:** linking lowers the copyright
+   risk but doesn't remove it, so ask Shabad OS (ticket #47, no reply yet)
+   whether linking is fine and which translations they have permission for.
 3. ~~Bookmarks in folders~~: done (see "Bookmarks" above).
 5. **Larivaar** (gurbani with the words joined; in README's "Planned"):
    waiting on the owner, who is consulting elders and looking at a
