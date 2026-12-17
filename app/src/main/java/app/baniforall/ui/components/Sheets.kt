@@ -12,17 +12,23 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetState
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.first
 
 /* Bottom sheets shared by Bookmarks and Track: long-press menus and their buttons. */
 
@@ -93,5 +99,20 @@ fun SheetButtons(saveLabel: String, enabled: Boolean, onCancel: () -> Unit, onSa
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
         TextButton(onClick = onCancel) { Text("Cancel") }
         Button(onClick = onSave, enabled = enabled) { Text(saveLabel) }
+    }
+}
+
+/**
+ * Focuses a sheet's text box, which opens the keyboard, once the sheet has
+ * finished opening. A settled Material sheet rises with the keyboard by
+ * itself; one still opening restarts its animation each time the keyboard
+ * moves, so it fell behind, got covered and jumped up late.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FocusWhenOpen(sheetState: SheetState, focus: FocusRequester) {
+    LaunchedEffect(sheetState, focus) {
+        snapshotFlow { sheetState.currentValue == SheetValue.Expanded && !sheetState.isAnimationRunning }.first { it }
+        focus.requestFocus()
     }
 }

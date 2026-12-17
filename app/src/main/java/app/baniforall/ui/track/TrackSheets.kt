@@ -1,6 +1,7 @@
 package app.baniforall.ui.track
 
 import app.baniforall.ui.components.ColorChoice
+import app.baniforall.ui.components.FocusWhenOpen
 import app.baniforall.ui.components.SheetButtons
 import app.baniforall.ui.components.rainbowColor
 import androidx.compose.foundation.layout.Arrangement
@@ -69,9 +70,10 @@ fun DailyPaathSheet(
     var color by rememberSaveable { mutableIntStateOf(initialColor) }
     val clean = TrackRepository.cleanTitle(title)
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { if (isNew) focus.requestFocus() }
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    if (isNew) FocusWhenOpen(sheetState, focus)
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),

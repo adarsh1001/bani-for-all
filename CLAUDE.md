@@ -624,6 +624,13 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   `LongPress` itself when there's an `onLongClick`). Don't add another by
   hand: until 0.1.34 bookmarks and Track did, so a long-press buzzed twice.
 
+- **A sheet's text box is focused only once the sheet has finished
+  opening** (`FocusWhenOpen` in `Sheets.kt`; New folder, Add daily paath). A
+  settled Material sheet follows the keyboard by itself, frame by frame;
+  one still opening restarts its animation whenever the keyboard moves, so
+  it got covered and jumped up late (owner, Dec 2026). Owner: no custom
+  sheet of ours just for this.
+
 - **The reader's title bar** hides on scroll with Material's
   `enterAlwaysScrollBehavior`, through two corrections of ours
   (`ui/reader/TopBarReveal.kt`, 0.1.37): a hidden bar comes back only
