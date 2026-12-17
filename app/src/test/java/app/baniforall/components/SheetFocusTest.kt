@@ -12,7 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** New folder and Add daily paath open the keyboard only once the sheet has finished opening. */
+/** New folder and Add daily paath open the keyboard once the sheet has finished opening, and right then. */
 @RunWith(RobolectricTestRunner::class)
 class SheetFocusTest {
     @get:Rule val compose = createComposeRule()
@@ -24,7 +24,7 @@ class SheetFocusTest {
         compose.setContent { sheet() }
         repeat(4) { compose.mainClock.advanceTimeByFrame() }
         box.assertIsNotFocused() // still sliding up
-        compose.mainClock.advanceTimeBy(3_000)
+        compose.mainClock.advanceTimeBy(300) // a 250 ms slide: no long wait after it
         box.assertIsFocused()
     }
 

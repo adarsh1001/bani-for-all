@@ -1,9 +1,9 @@
 package app.baniforall.ui.bookmarks
 
 import app.baniforall.ui.components.ColorChoice
-import app.baniforall.ui.components.FocusWhenOpen
 import app.baniforall.ui.components.SheetButtons
 import app.baniforall.ui.components.SheetRow
+import app.baniforall.ui.components.TextBoxSheet
 import app.baniforall.ui.components.rainbowColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,7 +18,6 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -98,10 +97,8 @@ fun FolderSheet(
     val clean = BookmarksRepository.cleanName(name)
     val focus = remember { FocusRequester() }
     val isNew = initialName.isEmpty()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    if (isNew) FocusWhenOpen(sheetState, focus)
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    TextBoxSheet(onDismiss, focus = if (isNew) focus else null) {
         Column(
             Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),

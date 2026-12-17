@@ -1,8 +1,12 @@
 package app.baniforall.ui.components
 
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -12,12 +16,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetState
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -102,17 +108,41 @@ fun SheetButtons(saveLabel: String, enabled: Boolean, onCancel: () -> Unit, onSa
     }
 }
 
+/** How long a [TextBoxSheet] takes to slide up, in ms. */
+private const val SHEET_OPEN_MS = 250
+
 /**
- * Focuses a sheet's text box, which opens the keyboard, once the sheet has
- * finished opening. A settled Material sheet rises with the keyboard by
- * itself; one still opening restarts its animation each time the keyboard
- * moves, so it fell behind, got covered and jumped up late.
+ * A sheet with a text box: slides up, then opens the keyboard ([focus];
+ * null to leave it closed) and rises with it.
+ *
+ * The keyboard has to wait for the slide to end: a settled Material sheet
+ * follows the keyboard by itself, but one still opening restarts its
+ * animation each time the keyboard moves, so it got covered and jumped up
+ * late. Material's own slide is a spring that looks done after ~0.2 s but
+ * ends at ~0.5 s, which left a gap before the keyboard, so this sheet
+ * slides for a set time instead.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FocusWhenOpen(sheetState: SheetState, focus: FocusRequester) {
-    LaunchedEffect(sheetState, focus) {
-        snapshotFlow { sheetState.currentValue == SheetValue.Expanded && !sheetState.isAnimationRunning }.first { it }
-        focus.requestFocus()
+fun TextBoxSheet(onDismiss: () -> Unit, focus: FocusRequester?, content: @Composable ColumnScope.() -> Unit) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    if (focus != null) {
+        LaunchedEffect(sheetState, focus) {
+            snapshotFlow { sheetState.currentValue == SheetValue.Expanded && !sheetState.isAnimationRunning }.first { it }
+            focus.requestFocus()
+        }
     }
+    val appMotion = MaterialTheme.motionScheme
+    val sheetMotion = remember(appMotion) { TimedSlide(appMotion) }
+    MaterialTheme(motionScheme = sheetMotion) {
+        ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+            // Only the sheet's own slide is timed, not what's inside it.
+            MaterialTheme(motionScheme = appMotion) { content() }
+        }
+    }
+}
+
+/** The app's motion, with the spring that slides a sheet up replaced by a set time. */
+private class TimedSlide(app: MotionScheme) : MotionScheme by app {
+    override fun <T> defaultSpatialSpec(): FiniteAnimationSpec<T> = tween(SHEET_OPEN_MS, easing = LinearOutSlowInEasing)
 }
