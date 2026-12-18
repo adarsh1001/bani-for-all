@@ -779,7 +779,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   36 raag headings in Shabad OS's text carry Latin subscript digits
   (U+2080-2089), e.g. "ਗਉੜੀ₂ ਮਹਲਾ ੫ ॥" (line J88V, Ang 212),
   "ਗਉੜੀ ਕਬੀਰ ਜੀ ਤਿਪਦੇ₁₅ ॥", all in SGGS, Angs 204-393, Gauri and
-  Asa only. We show them as is; Noto Sans Gurmukhi likely lacks them, so
+  Asa only. We show them as is; Noto Sans Gurmukhi lacks them, so
   the phone's fallback font draws them (they look like English digits).
   First-letter search already ignores them (`MARKUP` in `build_db.py`).
   Meaning unknown: not the number of shabads under the heading (each
@@ -791,13 +791,30 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   (owner's saroop PDF, Ang 212): a tiny, thin Gurmukhi numeral (about a
   third of the letter height, light strokes) right under the word's last
   letter (੨ under ੜ of ਗਉੜੀ, ੪ under ਬ of ਪੂਰਬੀ). Compose text can't
-  stack a digit under a letter: closest is a display-only ੨ for ₂, small,
-  soft color, shifted down and pulled back under the letter's end (or a
-  font that draws them below, as Shabad OS's site does; Noto doesn't).
-  The owner will ask Shabad OS;
-  until then leave them. Either way display-only (DB untouched, all gurbani
-  displays, with a test): hide like vishraams (as STTM), or draw as a small
-  Gurmukhi digit in the soft color (as Shabad OS).
+  stack a digit under a letter in code. **Owner's leaning (Dec 19):
+  keep them, since the saroop has them**; checking with elders and
+  Shabad OS first.
+  **How to draw them (researched, not built):** Noto Sans Gurmukhi 2.004
+  has no glyphs for U+2080-2089 (Android falls back to Roboto). Shabad
+  OS's site uses their Sant Lipi (OFL), whose `uni2080-2089` are small
+  Gurmukhi numerals with **zero advance width**, drawn left of their
+  origin and below the baseline (`uni2082` bounds x -228..-44, y -403..
+  -100, 1000 upm), so they tuck under the word's end with no app code.
+  Plan (recommended): a build-time fontTools script (like
+  `tools/icon/build_icon.py`) adds 10 composite glyphs to our Noto:
+  each references Noto's own digit (₂ -> ੦-੯'s ੨) scaled ~45%, zero
+  advance, offset under the preceding letter; mapped in cmap, HVAR
+  entries added. Works in every display (readers, search, Recent,
+  bookmarks, home), text and DB unchanged, follows the weight slider
+  (components inherit gvar), thin strokes come from the scale. Limits:
+  no softer color (a font can't), placement needs tuning on the phone
+  (ਗਉੜੀ ends in ੀ; saroop puts ੨ under ੜ). Check Noto declares no
+  Reserved Font Name before shipping a modified copy (believed none).
+  Add a test (the 10 code points present, nothing else changed).
+  Rejected: switching to Sant Lipi (too fancy, owner), a Sant Lipi
+  subset as fallback (`Typeface.CustomFallbackBuilder` per weight,
+  mismatched numerals), restyling spans in code (only where we code it,
+  fiddly with wrapping and highlight).
 - English search maps each English letter to a set of Gurmukhi letters
   (`FirstLetters.LATIN_TO_GURMUKHI`, documented in `docs/english-search-mapping.txt`;
   keep them in sync) and runs ONE SQLite `GLOB` query over the Gurmukhi
