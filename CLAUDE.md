@@ -427,7 +427,10 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   `lines.page`; queries scan, ~20 ms.
 - **Shabads: Previous and Next** (owner, Dec 19, 2026, as Sikhi To The
   Max has): the shabad reader (from search, Recent, Bookmarks) ends with
-  "Previous" / "Next" (labels only, no names) to the neighbouring shabads
+  two arrow buttons, **icons only** (`ShabadTurnButtons`; owner: no English
+  words of ours at the end of gurbani; Ang pages name the Ang, Nitnem the
+  next bani, a shabad has no short name; "Previous/Next shabad" for
+  TalkBack only), to the neighbouring shabads
   in Shabad OS's own order (`shabads.ord`, one run 0-12,723 matching line
   order; `GurbaniDao.shabadAt`), **across scriptures** (Raag Mala's Next is
   Sri Dasam Granth's first shabad); hidden only at the very first and last.

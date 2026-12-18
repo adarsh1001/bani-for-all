@@ -182,11 +182,9 @@ fun ShabadScreen(shabadId: String, highlightLineId: String?, onBack: () -> Unit,
                 // Each is hidden at the very first or last shabad, and until known.
                 val previous = previousId
                 val next = nextId
-                PageTurnButtons(
-                    previous = previous?.let { "Previous" },
-                    onPrevious = { if (previous != null) { turned = true; current = previous } },
-                    next = next?.let { "Next" },
-                    onNext = { if (next != null) { turned = true; current = next } },
+                ShabadTurnButtons(
+                    onPrevious = previous?.let { { turned = true; current = it } },
+                    onNext = next?.let { { turned = true; current = it } },
                 )
             },
         )
@@ -238,8 +236,8 @@ fun AngScreen(sourceId: String, startAng: Int, onBack: () -> Unit, onOpenTransla
 }
 
 /**
- * Previous and Next after the last line of a page (Ang pages, shabads,
- * Sukhmani Sahib's ashtpadis), each half of the row; a null label leaves its half
+ * Previous and Next after the last line of a page (Ang pages, Sukhmani
+ * Sahib's ashtpadis), each half of the row; a null label leaves its half
  * empty. With [nextArrow] false, Next is a plain button (Sukhmani Sahib's
  * "Start from 1" on its last page).
  */
@@ -278,6 +276,33 @@ internal fun PageTurnButtons(
             }
         } else {
             Spacer(Modifier.weight(1f))
+        }
+    }
+}
+
+/**
+ * Previous and Next after a shabad: arrows only, each at its own end, the
+ * same tonal buttons as the Ang pages'. No words of ours under gurbani
+ * (Ang pages name the Ang, Nitnem the next bani; a shabad has no short
+ * name). The words are for TalkBack only. A null side shows nothing.
+ */
+@Composable
+internal fun ShabadTurnButtons(onPrevious: (() -> Unit)?, onNext: (() -> Unit)?) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        if (onPrevious != null) {
+            FilledTonalButton(onClick = onPrevious) {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Previous shabad")
+            }
+        } else {
+            Spacer(Modifier.size(1.dp))
+        }
+        if (onNext != null) {
+            FilledTonalButton(onClick = onNext) {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Next shabad")
+            }
         }
     }
 }

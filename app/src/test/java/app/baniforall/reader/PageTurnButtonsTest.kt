@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import app.baniforall.data.db.SearchHit
 import app.baniforall.ui.reader.AshtpadiButton
 import app.baniforall.ui.reader.PageTurnButtons
+import app.baniforall.ui.reader.ShabadTurnButtons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -19,7 +20,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** Previous / Next after an Ang page or a Sukhmani Sahib ashtpadi, its ashtpadi button, and where a line is from. */
+/** Previous / Next after an Ang page, a shabad or a Sukhmani Sahib ashtpadi, its ashtpadi button, and where a line is from. */
 @RunWith(RobolectricTestRunner::class)
 class PageTurnButtonsTest {
     @get:Rule
@@ -36,6 +37,28 @@ class PageTurnButtonsTest {
         compose.onNodeWithText("Ang 2").performClick()
         compose.onNodeWithText("Ang 0").assertDoesNotExist()
         assertEquals(listOf("next"), turned)
+    }
+
+    @Test
+    fun `a shabad's Previous and Next are arrows, with no words on screen`() {
+        val turned = mutableListOf<String>()
+        compose.setContent {
+            MaterialTheme {
+                ShabadTurnButtons(onPrevious = { turned += "prev" }, onNext = { turned += "next" })
+            }
+        }
+        compose.onNodeWithText("Previous").assertDoesNotExist()
+        compose.onNodeWithText("Next").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Previous shabad").performClick()
+        compose.onNodeWithContentDescription("Next shabad").performClick()
+        assertEquals(listOf("prev", "next"), turned)
+    }
+
+    @Test
+    fun `at the very last shabad there is no Next`() {
+        compose.setContent { MaterialTheme { ShabadTurnButtons(onPrevious = {}, onNext = null) } }
+        compose.onNodeWithContentDescription("Previous shabad").assertExists()
+        compose.onNodeWithContentDescription("Next shabad").assertDoesNotExist()
     }
 
     @Test
