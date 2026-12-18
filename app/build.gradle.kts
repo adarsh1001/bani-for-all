@@ -19,8 +19,8 @@ android {
         applicationId = "app.baniforall"
         minSdk = 31 // Android 12: Material You dynamic color is always available
         targetSdk = 37
-        versionCode = 57
-        versionName = "1.6.0"
+        versionCode = 58
+        versionName = "1.6.1"
 
         // The Shabad OS commit the bundled gurbani is built from, for the About
         // screen. The data pipeline builds from this same pin.
