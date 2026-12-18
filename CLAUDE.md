@@ -852,6 +852,18 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 
 ## Roadmap (not implemented yet)
 
+- **Next up: share a shabad as a Shabad OS link** (owner, Dec 19, 2026;
+  easy). Our shabad IDs are Shabad OS's line-group IDs, the ones in their
+  site's URLs: shabad 8K4 is `https://shabados.com/g/8K4/`. A share
+  button in the shabad reader (search, Recent, Bookmarks; not banis, and
+  not Ang pages unless their site has page links) opens Android's share
+  sheet with plain text (`ACTION_SEND`, as sharing a folder does): no
+  internet permission, the app never opens the link itself. Proposed, to
+  confirm with the owner: an icon in the top bar beside the bookmark, and
+  the text = the line (searched-for, else first, as the bookmark saves),
+  "Sri Guru Granth Sahib, Ang 212", then the link. Before building, check
+  a Dasam Granth shabad's link works the same way on their site.
+
 0. **Web version from the same codebase** (Compose Multiplatform, web target):
    follow the step-by-step plan in `docs/web-support.md`, one step at a time,
    ticking steps off there and writing findings under them. Owner: small
