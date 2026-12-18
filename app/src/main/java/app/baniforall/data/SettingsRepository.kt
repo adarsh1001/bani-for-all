@@ -82,6 +82,14 @@ enum class TextColor { STANDARD, SOFT, TINTED }
  */
 enum class AppTextSize(val scale: Float) { DEFAULT(1f), MEDIUM(1.15f), LARGE(1.3f) }
 
+/**
+ * Where a translation choice applies (our spec, Dec 2026): people mostly read
+ * translations with what they search, and do paath without, so shabads and
+ * Angs (from search, Recent, Bookmarks) have one choice and banis (Nitnem,
+ * More banis) another, like Scroll speed, which only banis have.
+ */
+enum class TranslationScope { SHABADS, BANIS }
+
 /** The sound each bead of the simran maala makes. */
 enum class MaalaSound { TICK, POP }
 
@@ -109,6 +117,23 @@ class SettingsRepository(private val context: Context) {
         val sukhmaniAshtpadi = intPreferencesKey("sukhmani_ashtpadi")
         val scrollSpeed = intPreferencesKey("scroll_speed")
         val pinnedBanis = stringPreferencesKey("pinned_banis")
+        val translationShabads = stringPreferencesKey("translation_shabads")
+        val translationBanis = stringPreferencesKey("translation_banis")
+    }
+
+    private fun translationKey(scope: TranslationScope) = when (scope) {
+        TranslationScope.SHABADS -> Keys.translationShabads
+        TranslationScope.BANIS -> Keys.translationBanis
+    }
+
+    /** The translation shown in [scope] (its ID, see TranslationsRepository), or null for none. */
+    fun translation(scope: TranslationScope): Flow<String?> =
+        context.dataStore.data.map { it[translationKey(scope)] }
+
+    suspend fun setTranslation(scope: TranslationScope, id: String?) {
+        context.dataStore.edit { prefs ->
+            if (id == null) prefs.remove(translationKey(scope)) else prefs[translationKey(scope)] = id
+        }
     }
 
     /** Emits the current settings, then again whenever they change. */
@@ -272,6 +297,8 @@ class SettingsRepository(private val context: Context) {
         Keys.sukhmaniAshtpadi to Kind.INT,
         Keys.scrollSpeed to Kind.INT,
         Keys.pinnedBanis to Kind.STRING,
+        Keys.translationShabads to Kind.STRING,
+        Keys.translationBanis to Kind.STRING,
     )
 
     /** How many keys [Keys] declares, for the test that [backupKinds] has them all. */

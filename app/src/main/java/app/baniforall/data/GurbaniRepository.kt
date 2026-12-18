@@ -155,6 +155,14 @@ class GurbaniRepository(
 
     suspend fun sourceName(sourceId: String): String? = dao().sourceName(sourceId)
 
+    /** The sources a bani's lines come from (for which translations cover it). */
+    suspend fun baniSourceIds(baniId: String): Set<String> = dao().baniSourceIds(baniId).toSet()
+
+    suspend fun shabadSourceId(shabadId: String): String? = dao().shabadSourceId(shabadId)
+
+    /** Every source's full name by ID, e.g. "SDGR" to "Sri Dasam Granth". */
+    suspend fun sourceNames(): Map<String, String> = dao().sources().associate { it.id to it.nameLatn }
+
     /**
      * First-letter search. Gurmukhi input is matched directly; English input is
      * mapped to the Gurmukhi letters each English letter can stand for (see

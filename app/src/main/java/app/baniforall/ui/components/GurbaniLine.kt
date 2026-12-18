@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
@@ -38,6 +39,19 @@ import app.baniforall.ui.theme.gurmukhiFont
 const val RESULT_SIZE = 0.65f
 
 /**
+ * A translation's text size as a fraction of the gurbani's (our spec, Dec
+ * 2026): it follows the reader's text size, always smaller. Its weight and
+ * line height are fixed: the thickness and spacing settings are for gurbani.
+ */
+const val TRANSLATION_SIZE = 0.5f
+
+/** Line height of a translation, as a multiple of its size. */
+private const val TRANSLATION_LINE_HEIGHT = 1.5f
+
+/** Shabad OS's mark where a teeka moves on to introduce what follows; shown as a line break (display only). */
+private const val TEEKA_BREAK = '☬'
+
+/**
  * One line of gurbani with its transliteration underneath.
  *
  * Vishraams (pauses) are stored as a mark after a word: ";" heavy, "," medium,
@@ -45,6 +59,9 @@ const val RESULT_SIZE = 0.65f
  * before it is colored instead: the wallpaper's primary hue for heavy pauses,
  * its tertiary hue for lighter ones (see [vishraamColor]).
  * The rest of the text is in the [textColor] the reader picked.
+ *
+ * [translation], if any, shows under the line in full, smaller and in a
+ * faded color, so the gurbani stands out at a glance.
  */
 @Composable
 fun GurbaniLine(
@@ -58,6 +75,7 @@ fun GurbaniLine(
     textColor: TextColor = TextColor.STANDARD,
     centered: Boolean = true,
     highlighted: Boolean = false,
+    translation: String? = null,
 ) {
     val heavy = vishraamColor(heavy = true)
     val light = vishraamColor(heavy = false)
@@ -110,8 +128,30 @@ fun GurbaniLine(
                 textAlign = align,
             )
         }
+        if (!translation.isNullOrBlank()) {
+            val translationSize = size * TRANSLATION_SIZE
+            Text(
+                text = remember(translation) { translation.replace(TEEKA_BREAK, '\n').trim() },
+                style = TextStyle(
+                    fontFamily = gurmukhiFont(TRANSLATION_WEIGHT),
+                    fontWeight = FontWeight(TRANSLATION_WEIGHT),
+                    fontSize = translationSize.sp,
+                    lineHeight = (translationSize * TRANSLATION_LINE_HEIGHT).sp,
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = TRANSLATION_ALPHA),
+                textAlign = align,
+                // A small gap from its line, a bigger one before the next line.
+                modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
+            )
+        }
     }
 }
+
+/** A translation's font weight: regular, whatever the gurbani's thickness. */
+private const val TRANSLATION_WEIGHT = 400
+
+/** How faded a translation is (of onSurfaceVariant): clearly apart from the gurbani. */
+private const val TRANSLATION_ALPHA = 0.78f
 
 /**
  * A shabad in a list: its line, left-aligned, then (if [showSource]) its

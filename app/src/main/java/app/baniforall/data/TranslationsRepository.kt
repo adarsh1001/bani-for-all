@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import android.database.sqlite.SQLiteDatabase
 import java.io.File
 import java.io.InputStream
 import java.security.MessageDigest
@@ -33,6 +34,8 @@ data class Translation(
     val namePa: String,
     /** The script it's written in, for the page's sections: "Gurmukhi", later "English" etc. */
     val script: String,
+    /** The sources (scriptures) it covers, by Shabad OS ID, e.g. "SGGS". */
+    val sources: Set<String>,
     /** A few sentences about it, for the Translations page. */
     val about: String,
     val downloadUrl: String,
@@ -92,6 +95,32 @@ class TranslationsRepository(
         }
     }
 
+    /**
+     * [translation]'s text for each of [lineIds] that has one, by line ID.
+     * Empty if it isn't on the phone. Opens the file read-only, with
+     * Android's own SQLite, for each call (a few milliseconds), so a deleted
+     * file is never held open.
+     */
+    suspend fun lookup(translation: Translation, lineIds: Collection<String>): Map<String, String> =
+        withContext(Dispatchers.IO) {
+            val path = file(translation)
+            if (!path.isFile || lineIds.isEmpty()) return@withContext emptyMap()
+            val found = HashMap<String, String>()
+            SQLiteDatabase.openDatabase(path.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+                // In chunks: SQLite caps the number of ? in one query.
+                for (chunk in lineIds.distinct().chunked(500)) {
+                    val marks = chunk.joinToString(",") { "?" }
+                    db.rawQuery("SELECT line_id, text FROM lines WHERE line_id IN ($marks)", chunk.toTypedArray()).use { c ->
+                        while (c.moveToNext()) found[c.getString(0)] = c.getString(1)
+                    }
+                }
+            }
+            found
+        }
+
+    /** What Reader settings > Translation offers for a page from [sourceIds] (see [TranslationChoice]). */
+    fun choiceFor(sourceIds: Set<String>): TranslationChoice = translationChoice(sourceIds, installed.value.keys, catalog)
+
     suspend fun delete(translation: Translation) = withContext(Dispatchers.IO) {
         file(translation).delete()
         _installed.value = scan()
@@ -110,6 +139,7 @@ class TranslationsRepository(
             nameEn = "Faridkot Wala Teeka",
             namePa = "ਫਰੀਦਕੋਟ ਵਾਲਾ ਟੀਕਾ",
             script = "Gurmukhi",
+            sources = setOf("SGGS"),
             about = "The first complete teeka of Sri Guru Granth Sahib Ji, in the Nirmala tradition, by Giani " +
                 "Badan Singh and the scholars of Faridkot (written 1877–1883). Digital edition by Bhai Baljinder " +
                 "Singh (Rara Sahib), text from Shabad OS. Public domain.",
@@ -127,6 +157,32 @@ class TranslationsRepository(
 
         private val SQLITE_HEADER = "SQLite format 3\u0000".toByteArray(Charsets.US_ASCII)
     }
+}
+
+/**
+ * What Reader settings > Translation can offer for what's being read, from
+ * the scriptures it comes from (our spec, Dec 2026):
+ * - [Choose]: translations on the phone cover it; [uncovered] lists the
+ *   scriptures of a mixed bani that none of them covers (Rehras Sahib's Sri
+ *   Dasam Granth lines, with the Faridkot Teeka).
+ * - [Download]: none on the phone covers it, but one we publish does: point
+ *   to Settings > Translations, never to a particular translation.
+ * - [Unavailable]: nothing we publish covers it yet (Sri Dasam Granth today).
+ */
+sealed interface TranslationChoice {
+    data class Choose(val options: List<Translation>, val uncovered: Set<String>) : TranslationChoice
+    data object Download : TranslationChoice
+    data class Unavailable(val sourceIds: Set<String>) : TranslationChoice
+}
+
+fun translationChoice(sourceIds: Set<String>, installed: Set<String>, catalog: List<Translation>): TranslationChoice {
+    val options = catalog.filter { it.id in installed && it.sources.any { s -> s in sourceIds } }
+    if (options.isNotEmpty()) {
+        val covered = options.flatMap { it.sources }.toSet()
+        return TranslationChoice.Choose(options, sourceIds - covered)
+    }
+    if (catalog.any { t -> t.sources.any { it in sourceIds } }) return TranslationChoice.Download
+    return TranslationChoice.Unavailable(sourceIds)
 }
 
 /** "15.6 MB", as the release page gives sizes. */

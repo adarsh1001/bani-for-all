@@ -176,4 +176,26 @@ interface GurbaniDao {
 
     @Query("SELECT name_latn FROM sources WHERE id = :sourceId")
     suspend fun sourceName(sourceId: String): String?
+
+    /** The sources (scriptures) a bani's lines come from, e.g. SGGS and SDGR for Rehras Sahib. */
+    @Query(
+        """
+        SELECT DISTINCT sec.source_id FROM bani_lines bl
+        JOIN lines l ON l.id = bl.line_id
+        JOIN shabads sh ON sh.id = l.shabad_id
+        JOIN sections sec ON sec.id = sh.section_id
+        WHERE bl.bani_id = :baniId AND sec.source_id IS NOT NULL
+        """
+    )
+    suspend fun baniSourceIds(baniId: String): List<String>
+
+    /** The source a shabad belongs to, e.g. "SGGS". */
+    @Query(
+        """
+        SELECT sec.source_id FROM shabads sh
+        JOIN sections sec ON sec.id = sh.section_id
+        WHERE sh.id = :shabadId
+        """
+    )
+    suspend fun shabadSourceId(shabadId: String): String?
 }

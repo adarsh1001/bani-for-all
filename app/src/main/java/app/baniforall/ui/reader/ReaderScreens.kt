@@ -25,7 +25,16 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.TextFields
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import app.baniforall.data.TranslationChoice
+import app.baniforall.data.TranslationScope
+import app.baniforall.data.translationChoice
+import app.baniforall.ui.components.TranslationMenu
+import app.baniforall.ui.components.settingsRepository
+import app.baniforall.ui.components.translationsRepository
+import kotlinx.coroutines.launch
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -72,9 +81,9 @@ import kotlinx.coroutines.flow.first
  * no Previous, no Go to, nothing remembered.
  */
 @Composable
-fun BaniReaderScreen(baniId: String, onBack: () -> Unit) {
+fun BaniReaderScreen(baniId: String, onBack: () -> Unit, onOpenTranslations: () -> Unit = {}) {
     if (baniId == SUKHMANI_ID) {
-        SukhmaniScreen(onBack)
+        SukhmaniScreen(onBack, onOpenTranslations)
         return
     }
     val repo = repository()
@@ -84,7 +93,7 @@ fun BaniReaderScreen(baniId: String, onBack: () -> Unit) {
     val vm = viewModel(key = "bani-$id") {
         ReaderViewModel {
             val bani = repo.bani(id) ?: return@ReaderViewModel null
-            ReaderContent(bani.nameGuru, bani.nameLatn, repo.baniLines(id))
+            ReaderContent(bani.nameGuru, bani.nameLatn, repo.baniLines(id), sourceIds = repo.baniSourceIds(id))
         }
     }
     val state by vm.state.collectAsStateWithLifecycle()
@@ -100,6 +109,8 @@ fun BaniReaderScreen(baniId: String, onBack: () -> Unit) {
             highlightLineId = null,
             onBack = onBack,
             autoScroll = true,
+            translationScope = TranslationScope.BANIS,
+            onOpenTranslations = onOpenTranslations,
             footer = if (nextId != null && name != null) {
                 { NextBaniButton(name) { currentId = nextId } }
             } else null,
@@ -124,7 +135,7 @@ private fun NextBaniButton(name: String, onClick: () -> Unit) {
 
 /** Reads one shabad, scrolled to (and highlighting) the line that was searched for. */
 @Composable
-fun ShabadScreen(shabadId: String, highlightLineId: String?, onBack: () -> Unit) {
+fun ShabadScreen(shabadId: String, highlightLineId: String?, onBack: () -> Unit, onOpenTranslations: () -> Unit = {}) {
     val repo = repository()
     val vm = viewModel {
         ReaderViewModel {
@@ -134,6 +145,7 @@ fun ShabadScreen(shabadId: String, highlightLineId: String?, onBack: () -> Unit)
                 titleLatn = repo.shabadSourceName(shabadId),
                 lines = lines,
                 subtitle = angLabel(lines.mapNotNull { it.page }),
+                sourceIds = setOfNotNull(repo.shabadSourceId(shabadId)),
             )
         }
     }
@@ -147,6 +159,7 @@ fun ShabadScreen(shabadId: String, highlightLineId: String?, onBack: () -> Unit)
         highlightLineId,
         onBack,
         actions = { if (savedLineId != null) BookmarkButton(shabadId, savedLineId) },
+        onOpenTranslations = onOpenTranslations,
     )
 }
 
@@ -156,7 +169,7 @@ fun ShabadScreen(shabadId: String, highlightLineId: String?, onBack: () -> Unit)
  * place, so Back still returns straight to search.
  */
 @Composable
-fun AngScreen(sourceId: String, startAng: Int, onBack: () -> Unit) {
+fun AngScreen(sourceId: String, startAng: Int, onBack: () -> Unit, onOpenTranslations: () -> Unit = {}) {
     val repo = repository()
     var ang by rememberSaveable { mutableIntStateOf(startAng) }
     val lastAng by produceState<Int?>(null, sourceId) { value = repo.lastAng(sourceId) }
@@ -172,6 +185,7 @@ fun AngScreen(sourceId: String, startAng: Int, onBack: () -> Unit) {
                 titleLatn = repo.sourceName(sourceId),
                 lines = lines,
                 subtitle = "Ang $page",
+                sourceIds = setOf(sourceId),
             )
         }
     }
@@ -180,7 +194,7 @@ fun AngScreen(sourceId: String, startAng: Int, onBack: () -> Unit) {
     HideStatusBar()
     // key(ang): a new page starts fresh, scrolled to the top with the title bar showing.
     key(ang) {
-        ReaderContentScreen(state, highlightLineId = null, onBack = onBack, footer = {
+        ReaderContentScreen(state, highlightLineId = null, onBack = onBack, onOpenTranslations = onOpenTranslations, footer = {
             // Next is hidden on the last Ang, and until the last Ang is known.
             val last = lastAng
             PageTurnButtons(
@@ -252,6 +266,10 @@ internal fun PageTurnButtons(
  *   by itself, and a Scroll speed setting in the Aa sheet (see AutoScroll.kt).
  * @param titleAction a button beside a bani's English title (Sukhmani Sahib's
  *   ashtpadi, which opens Go to).
+ * @param translationScope which translation choice applies: banis, or
+ *   shabads and Angs (see TranslationScope).
+ * @param onOpenTranslations opens Settings > Translations (from Reader
+ *   settings > Translation).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -266,6 +284,8 @@ internal fun ReaderContentScreen(
     onReachedEnd: (() -> Unit)? = null,
     autoScroll: Boolean = false,
     titleAction: (@Composable () -> Unit)? = null,
+    translationScope: TranslationScope = TranslationScope.SHABADS,
+    onOpenTranslations: () -> Unit = {},
 ) {
     // Not saved across launches: every opening starts still.
     var playing by rememberSaveable { mutableStateOf(false) }
@@ -276,6 +296,32 @@ internal fun ReaderContentScreen(
     val listState = rememberLazyListState()
     val settings by readerSettings()
     var showSettings by rememberSaveable { mutableStateOf(false) }
+
+    // The translation for this scope, if one on the phone covers these lines.
+    val translations = translationsRepository()
+    val settingsRepo = settingsRepository()
+    val gurbani = repository()
+    val scope = rememberCoroutineScope()
+    val installed by translations.installed.collectAsStateWithLifecycle()
+    val activeId by remember(translationScope) { settingsRepo.translation(translationScope) }
+        .collectAsStateWithLifecycle(initialValue = null)
+    val content = (state as? ReaderState.Loaded)?.content
+    val sourceIds = content?.sourceIds.orEmpty()
+    val choice = remember(sourceIds, installed) { translationChoice(sourceIds, installed.keys, translations.catalog) }
+    val active = (choice as? TranslationChoice.Choose)?.options?.firstOrNull { it.id == activeId }
+    // Turning a translation on or off mid-paath keeps your place (our spec,
+    // Dec 2026): the top-most line showing when it was picked comes back to
+    // the top once the text has changed, instead of drifting as the lines
+    // grow or shrink around it.
+    var keepPlace by remember { mutableStateOf<Int?>(null) }
+    val translated by produceState(emptyMap<String, String>(), active, content) {
+        value = if (active != null && content != null) translations.lookup(active, content.lines.map { it.id }) else emptyMap()
+        keepPlace?.let { line ->
+            keepPlace = null
+            listState.scrollToItem(line)
+        }
+    }
+    val sourceNames by produceState(emptyMap<String, String>()) { value = gurbani.sourceNames() }
 
     // LaunchedEffect runs a coroutine when its key changes: here, once the lines
     // have loaded, jump to the highlighted line.
@@ -338,7 +384,7 @@ internal fun ReaderContentScreen(
                     actions()
                     if (autoScroll) AutoScrollButton(playing) { playing = !playing }
                     IconButton(onClick = { showSettings = true }) {
-                        Icon(Icons.Default.TextFields, contentDescription = "Text settings")
+                        Icon(Icons.Outlined.Settings, contentDescription = "Reader settings")
                     }
                 },
                 // The title, back arrow and Aa icon follow the text color setting,
@@ -400,6 +446,7 @@ internal fun ReaderContentScreen(
                             lineSpacing = current.lineSpacing,
                             textColor = current.textColor,
                             highlighted = line.id == highlightLineId,
+                            translation = translated[line.id],
                         )
                     }
                     if (footer != null) item(key = "footer") { footer() }
@@ -423,7 +470,25 @@ internal fun ReaderContentScreen(
 
     val current = settings
     if (showSettings && current != null) {
-        ReaderSettingsSheet(current, onDismiss = { showSettings = false }, showScrollSpeed = autoScroll)
+        ReaderSettingsSheet(
+            current,
+            onDismiss = { showSettings = false },
+            showScrollSpeed = autoScroll,
+            translation = TranslationMenu(
+                scope = translationScope,
+                choice = choice,
+                activeId = activeId,
+                sourceNames = sourceNames,
+                onSelect = { id ->
+                    if (id != active?.id) keepPlace = listState.firstVisibleItemIndex
+                    scope.launch { settingsRepo.setTranslation(translationScope, id) }
+                },
+                onOpenTranslations = {
+                    showSettings = false
+                    onOpenTranslations()
+                },
+            ),
+        )
     }
 }
 

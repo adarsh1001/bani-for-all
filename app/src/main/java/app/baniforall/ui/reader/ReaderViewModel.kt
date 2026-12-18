@@ -11,12 +11,15 @@ import kotlinx.coroutines.launch
 /**
  * What the reader shows. Banis have a Gurmukhi title with the English name under
  * it; shabads have their source as the title and the Ang as [subtitle].
+ * [sourceIds]: the scriptures the lines come from, for which translations
+ * cover them (Reader settings > Translation).
  */
 data class ReaderContent(
     val titleGuru: String?,
     val titleLatn: String?,
     val lines: List<LineEntity>,
     val subtitle: String? = null,
+    val sourceIds: Set<String> = emptySet(),
 )
 
 sealed interface ReaderState {

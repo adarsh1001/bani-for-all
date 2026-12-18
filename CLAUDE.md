@@ -53,7 +53,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   (Nitnem, More banis, morning Next), readers (marker joining, vishraams,
   Sukhmani's 24 pages, reader defaults, auto-scroll speeds), bookmarks
   (and sharing a folder, and opening a shared file), Track (and its haptics), backup (export/import),
-  translations (import only our exact files, delete, opening a file), the search mode switch's haptic, the simran maala (its rules, and
+  translations (import only our exact files, delete, opening a file; the
+  reader's two choices, what each scripture offers, the settings sheet), the search mode switch's haptic, the simran maala (its rules, and
   its screen driven by swipes), and every user.db migration. **When a feature changes or a
   new one lands, add or update its tests in the same change.**
 - They run on the computer under **Robolectric** (no phone, no emulator):
@@ -190,7 +191,14 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     too strict: on a 384dp-wide Galaxy S25+ a long name missed by ~5dp and
     the whole grid went one per row.) Minimum heights, never fixed ones; a
     row's tiles share the tallest one's height.
-- Reader settings (Aa sheet): size, thickness (real font weight 300-800), line
+- **Reader settings** (the gear in the reader's top bar; it was an Aa icon
+  until 1.5.0, and "the Aa sheet" below means its Text page): owner's design
+  A, "Reader settings: one button for text and translation" on the keypad
+  canvas (Dec 2026). A menu in the sheet: **Text** (everything that was the
+  Aa sheet except Scroll speed), **Translation**, and in banis **Scroll
+  speed**, each its own page inside the sheet with a back arrow. No
+  Transliteration item until it exists.
+- Text page: size, thickness (real font weight 300-800), line
   spacing (lineHeight multiplier), vishraam colors. Defaults, chosen by the owner:
   size 36, weight 450, line spacing 1.4, vishraam colors off. Color
   vishraams' explanation is behind a (?) beside its title, a tooltip on tap
@@ -293,7 +301,32 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     file starting with `{` goes to Bookmarks, anything else to
     Translations (`isTranslationFile` in `BaniNavHost`). First and only
     file so far: the Faridkot Wala Teeka (NKFT, public domain; Punjabi).
-    Showing translations in the reader comes later (owner will spec it).
+    **In the reader** (owner's spec, Dec 2026): **two choices, like Scroll
+    speed**: shabads and Angs (from search, Ang search, Recent, Bookmarks)
+    share one (`translation_shabads`), banis (Nitnem, More banis, Sukhmani
+    Sahib) another (`translation_banis`); owner: people read translations
+    with what they search, and do paath without. One translation at a time
+    per choice (a one-of list with Off). Each translation lists the
+    scriptures it covers (`Translation.sources`, NKFT = SGGS), and each
+    reader knows its scriptures (`ReaderContent.sourceIds`: a bani's are its
+    lines'), so Reader settings > Translation shows one of
+    (`translationChoice`): **Choose** (one on the phone covers it), with a
+    "For shabads and Angs" / "For banis" tag; **Download** (none on the
+    phone, one published: "Add a translation… Go to Translations", never
+    naming a translation, owner: it must scale); **Unavailable** (nothing
+    published covers it: the menu row grayed out, "None for Sri Dasam
+    Granth yet"). Mixed banis (Rehras Sahib, Aarti, Ardaas) show it under
+    the lines that have it, nothing elsewhere, with a note; when a Dasam
+    Granth translation comes, "one at a time" must become one per
+    scripture (owner). Display: under each line in full (owner: no
+    collapsing), Noto Sans Gurmukhi at a fixed weight 400, half the gurbani
+    size (`TRANSLATION_SIZE`, follows the size slider), fixed line height
+    1.5, `onSurfaceVariant` at 78%; not affected by thickness, spacing or
+    text color. `☬` (Shabad OS's mark where the teeka moves on) shows as a
+    line break, display only. **Turning one on or off keeps your place**
+    (owner): the top-most line showing when it was picked is scrolled back
+    to the top once the text has changed (`keepPlace`). Auto-scroll speed
+    is unchanged (owner: nobody auto-scrolls with a translation on).
 - One-handed page titles (home, Settings, Appearance, Translations, Backup; **not** About, not
   search, not the readers), after Samsung's One UI, owner-approved mockup on
   the keypad canvas: the first item's visible top is 34.1% down the screen

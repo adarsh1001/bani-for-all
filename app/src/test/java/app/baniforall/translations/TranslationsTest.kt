@@ -51,7 +51,7 @@ class TranslationsTest {
     /** A stand-in for one of our released files, and a catalog that knows it. */
     private val ours = "SQLite format 3\u0000".toByteArray() + ByteArray(5000) { (it * 31 % 251).toByte() }
     private val known = Translation(
-        id = "TEST", nameEn = "Test Teeka", namePa = "ਟੈਸਟ", script = "Gurmukhi", about = "",
+        id = "TEST", nameEn = "Test Teeka", namePa = "ਟੈਸਟ", script = "Gurmukhi", sources = setOf("SGGS"), about = "",
         downloadUrl = "https://example.invalid/test.sqlite", bytes = ours.size.toLong(), sha256 = sha256(ours),
     )
 

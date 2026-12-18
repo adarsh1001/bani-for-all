@@ -1,5 +1,7 @@
 package app.baniforall.ui.reader
 
+import app.baniforall.data.TranslationScope
+
 import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.runtime.CompositionLocalProvider
@@ -81,14 +83,14 @@ internal fun ashtpadiStarts(lines: List<LineEntity>): List<Int> {
 }
 
 @Composable
-fun SukhmaniScreen(onBack: () -> Unit) {
+fun SukhmaniScreen(onBack: () -> Unit, onOpenTranslations: () -> Unit = {}) {
     val repo = repository()
     val settings = settingsRepository()
     val scope = rememberCoroutineScope()
     val vm = viewModel {
         ReaderViewModel {
             val bani = repo.bani(SUKHMANI_ID) ?: return@ReaderViewModel null
-            ReaderContent(bani.nameGuru, bani.nameLatn, repo.baniLines(SUKHMANI_ID))
+            ReaderContent(bani.nameGuru, bani.nameLatn, repo.baniLines(SUKHMANI_ID), sourceIds = repo.baniSourceIds(SUKHMANI_ID))
         }
     }
     val state by vm.state.collectAsStateWithLifecycle()
@@ -121,7 +123,13 @@ fun SukhmaniScreen(onBack: () -> Unit) {
     val current = ashtpadi
     if (loaded == null || current == null) {
         // Loading (or, if the bani is missing, "Not found").
-        ReaderContentScreen(if (loaded != null) ReaderState.Loading else state, highlightLineId = null, onBack = onBack)
+        ReaderContentScreen(
+            if (loaded != null) ReaderState.Loading else state,
+            highlightLineId = null,
+            onBack = onBack,
+            translationScope = TranslationScope.BANIS,
+            onOpenTranslations = onOpenTranslations,
+        )
         return
     }
 
@@ -130,7 +138,14 @@ fun SukhmaniScreen(onBack: () -> Unit) {
     val count = starts.size
     if (count == 1) {
         // The headings weren't found (data changed): the whole bani, as before.
-        ReaderContentScreen(loaded, highlightLineId = null, onBack = onBack, autoScroll = true)
+        ReaderContentScreen(
+            loaded,
+            highlightLineId = null,
+            onBack = onBack,
+            autoScroll = true,
+            translationScope = TranslationScope.BANIS,
+            onOpenTranslations = onOpenTranslations,
+        )
         return
     }
     val page = current.coerceIn(1, count)
@@ -182,6 +197,8 @@ fun SukhmaniScreen(onBack: () -> Unit) {
             // is the Go to button. A separate Go to icon, with Play and Aa,
             // pushed "Ashtpadi 9" onto a second line. No "of 24": everyone knows.
             titleAction = { AshtpadiButton(page) { showJump = true } },
+            translationScope = TranslationScope.BANIS,
+            onOpenTranslations = onOpenTranslations,
             progress = page / count.toFloat(),
             snackbarHostState = snackbar,
             // Stops at the end of the ashtpadi: never turns the page by itself.

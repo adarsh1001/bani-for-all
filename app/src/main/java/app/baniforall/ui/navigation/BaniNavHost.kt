@@ -223,16 +223,22 @@ fun BaniNavHost(
                     sourceId = route.sourceId,
                     startAng = route.ang,
                     onBack = { backStack.removeLastOrNull() },
+                    onOpenTranslations = { backStack.add(TranslationsRoute) },
                 )
             }
             entry<BaniRoute> { route ->
-                BaniReaderScreen(baniId = route.baniId, onBack = { backStack.removeLastOrNull() })
+                BaniReaderScreen(
+                    baniId = route.baniId,
+                    onBack = { backStack.removeLastOrNull() },
+                    onOpenTranslations = { backStack.add(TranslationsRoute) },
+                )
             }
             entry<ShabadRoute> { route ->
                 ShabadScreen(
                     shabadId = route.shabadId,
                     highlightLineId = route.highlightLineId,
                     onBack = { backStack.removeLastOrNull() },
+                    onOpenTranslations = { backStack.add(TranslationsRoute) },
                 )
             }
         },
