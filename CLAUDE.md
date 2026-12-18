@@ -787,7 +787,14 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   "ਰਾਗੁ" headings, elsewhere they jump (₁₅, ₈, ₅); Shabad OS's repo
   doesn't explain them. STTM doesn't show them; Shabad OS's own site does
   (shabados.com/g/4QG), as a tiny Gurmukhi ੨ under the word's last letter,
-  so they treat it as part of the text. The owner will ask Shabad OS;
+  so they treat it as part of the text. **The printed saroop has them**
+  (owner's saroop PDF, Ang 212): a tiny, thin Gurmukhi numeral (about a
+  third of the letter height, light strokes) right under the word's last
+  letter (੨ under ੜ of ਗਉੜੀ, ੪ under ਬ of ਪੂਰਬੀ). Compose text can't
+  stack a digit under a letter: closest is a display-only ੨ for ₂, small,
+  soft color, shifted down and pulled back under the letter's end (or a
+  font that draws them below, as Shabad OS's site does; Noto doesn't).
+  The owner will ask Shabad OS;
   until then leave them. Either way display-only (DB untouched, all gurbani
   displays, with a test): hide like vishraams (as STTM), or draw as a small
   Gurmukhi digit in the soft color (as Shabad OS).
