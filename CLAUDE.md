@@ -322,9 +322,16 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     collapsing), Noto Sans Gurmukhi at a fixed weight 400, 0.7 x the
     gurbani size (`TRANSLATION_SIZE`, follows the size slider; owner: 0.5
     in 1.6.0 was too small), fixed line height
-    1.5, `onSurfaceVariant` at 78%; not affected by thickness, spacing or
+    1.35 (1.5 until 1.6.1), `onSurfaceVariant` at 78%. **It must read as
+    belonging to the line above** (owner): with a translation, the
+    gurbani's space below its last line is trimmed
+    (`Trim.LastLineBottom`) and the translation sits 2dp under it; the
+    gap after it (12dp plus the next line's spacing) is unchanged; not affected by thickness, spacing or
     text color. `☬` (Shabad OS's mark where the teeka moves on) shows as a
-    line break, display only. **Turning one on or off keeps your place**
+    line break, display only, and verse numbers are kept whole as in
+    gurbani (`translationText`, `keepMarkersTogether`); the teeka has no
+    space before them ("ਹੈ॥੨੧॥", 17,566 of 17,884), so the word moves with
+    its number. **Turning one on or off keeps your place**
     (owner): the top-most line showing when it was picked is scrolled back
     to the top once the text has changed (`keepPlace`). Auto-scroll speed
     is unchanged (owner: nobody auto-scrolls with a translation on).

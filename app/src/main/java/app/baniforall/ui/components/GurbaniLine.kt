@@ -45,8 +45,8 @@ const val RESULT_SIZE = 0.65f
  */
 const val TRANSLATION_SIZE = 0.7f
 
-/** Line height of a translation, as a multiple of its size. */
-private const val TRANSLATION_LINE_HEIGHT = 1.5f
+/** Line height of a translation, as a multiple of its size (1.5 until 1.6.1: a little loose). */
+private const val TRANSLATION_LINE_HEIGHT = 1.35f
 
 /** Shabad OS's mark where a teeka moves on to introduce what follows; shown as a line break (display only). */
 private const val TEEKA_BREAK = '☬'
@@ -108,9 +108,12 @@ fun GurbaniLine(
                 // would only change *inside* wrapped lines. Keeping it (Trim.None)
                 // and centering each line in its line height means the gap between
                 // separate gurbani lines grows just as much.
+                // With a translation under it, the space below the last line is
+                // trimmed instead, so the translation sits close to its own line
+                // and clearly apart from the next one (our spec, Dec 2026).
                 lineHeightStyle = LineHeightStyle(
                     alignment = LineHeightStyle.Alignment.Center,
-                    trim = LineHeightStyle.Trim.None,
+                    trim = if (translation.isNullOrBlank()) LineHeightStyle.Trim.None else LineHeightStyle.Trim.LastLineBottom,
                 ),
             ),
             color = textColor.color(),
@@ -131,7 +134,7 @@ fun GurbaniLine(
         if (!translation.isNullOrBlank()) {
             val translationSize = size * TRANSLATION_SIZE
             Text(
-                text = remember(translation) { translation.replace(TEEKA_BREAK, '\n').trim() },
+                text = remember(translation) { translationText(translation) },
                 style = TextStyle(
                     fontFamily = gurmukhiFont(TRANSLATION_WEIGHT),
                     fontWeight = FontWeight(TRANSLATION_WEIGHT),
@@ -140,8 +143,8 @@ fun GurbaniLine(
                 ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = TRANSLATION_ALPHA),
                 textAlign = align,
-                // A small gap from its line, a bigger one before the next line.
-                modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
+                // Close under its own line; the usual gap before the next one.
+                modifier = Modifier.padding(top = 2.dp, bottom = 12.dp),
             )
         }
     }
@@ -241,6 +244,14 @@ fun keepMarkersTogether(line: String): String {
     }
     return out.toString()
 }
+
+/**
+ * A translation as shown (display only, the file is never changed): each
+ * [TEEKA_BREAK] a line break, and verse numbers kept whole as in gurbani
+ * ([keepMarkersTogether]). In the Faridkot Teeka the number is stuck to the
+ * last word ("ਹੈ॥੨੧॥"), so the word moves with it.
+ */
+internal fun translationText(text: String): String = keepMarkersTogether(text.replace(TEEKA_BREAK, '\n').trim())
 
 /** Removes vishraam marks, leaving plain text. */
 fun withoutVishraams(line: String): String =

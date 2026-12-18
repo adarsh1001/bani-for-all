@@ -4,6 +4,7 @@ import app.baniforall.TestData
 import app.baniforall.data.ReaderSettings
 import app.baniforall.data.db.LineEntity
 import app.baniforall.ui.components.keepMarkersTogether
+import app.baniforall.ui.components.translationText
 import app.baniforall.ui.components.withoutVishraams
 import app.baniforall.ui.reader.SUKHMANI_ID
 import app.baniforall.ui.reader.ashtpadiStarts
@@ -26,6 +27,13 @@ class ReaderTest {
         assertEquals("ਸਚੁ ॥${joiner}੪॥${joiner}੨॥", keepMarkersTogether("ਸਚੁ ॥੪॥੨॥"))
         // Dasam Granth chapter endings: a number closed by ॥ and followed by letters.
         assertEquals("॥${joiner}੧॥${joiner}੪੮॥${joiner}ਅਫਜੂੰ॥", keepMarkersTogether("॥੧॥੪੮॥ਅਫਜੂੰ॥"))
+    }
+
+    @Test
+    fun `a teeka keeps its verse numbers whole and shows its breaks as new lines`() {
+        // The Faridkot Teeka's number is stuck to the last word: they move together.
+        assertEquals("ਭਇਆ ਹੈ॥${joiner}੨੧॥\nਕਲਿਜੁਗ ਕਾ ਪਰਕਾਰ ਕਹਿਤੇ ਹੈਂ:", translationText("ਭਇਆ ਹੈ॥੨੧॥☬ਕਲਿਜੁਗ ਕਾ ਪਰਕਾਰ ਕਹਿਤੇ ਹੈਂ:"))
+        assertEquals("ਲੇਵੋ॥${joiner}੪॥${joiner}੧੩॥${joiner}੨੦॥", translationText("ਲੇਵੋ॥੪॥੧੩॥੨੦॥"))
     }
 
     @Test
