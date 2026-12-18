@@ -198,4 +198,12 @@ interface GurbaniDao {
         """
     )
     suspend fun shabadSourceId(shabadId: String): String?
+
+    /**
+     * The shabad [step] places from [shabadId] in Shabad OS's order (-1 the
+     * previous, 1 the next), or null past the first or last. Across
+     * scriptures: after Sri Guru Granth Sahib's last comes Sri Dasam Granth's first.
+     */
+    @Query("SELECT id FROM shabads WHERE ord = (SELECT ord FROM shabads WHERE id = :shabadId) + :step")
+    suspend fun shabadAt(shabadId: String, step: Int): String?
 }

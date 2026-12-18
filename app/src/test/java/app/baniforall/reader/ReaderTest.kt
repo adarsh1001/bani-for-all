@@ -11,6 +11,7 @@ import app.baniforall.ui.reader.ashtpadiStarts
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -48,6 +49,27 @@ class ReaderTest {
     fun `vishraam marks can be hidden without touching anything else`() {
         assertEquals("ਆਦਿ ਸਚੁ ਜੁਗਾਦਿ ਸਚੁ ॥", withoutVishraams("ਆਦਿ ਸਚੁ; ਜੁਗਾਦਿ ਸਚੁ ॥"))
         assertEquals("ਨਹੀ ਛੋਡਉ ਰੇ ਬਾਬਾ ਰਾਮ ਨਾਮ ॥", withoutVishraams("ਨਹੀ ਛੋਡਉ. ਰੇ ਬਾਬਾ; ਰਾਮ ਨਾਮ ॥"))
+    }
+
+    @Test
+    fun `a shabad's Previous and Next follow Shabad OS's order, across scriptures`() = runBlocking {
+        val repo = TestData.gurbani()
+        // Bilaval Mahala 4, Ang 800: ASQ, then 1V5, both as Shabad OS orders them.
+        assertEquals("1V5", repo.nextShabad("ASQ"))
+        assertEquals("ASQ", repo.previousShabad("1V5"))
+        // Every shabad, in order: Next walks through all of them, then stops.
+        val db = TestData.gurbaniDatabase().openHelper.readableDatabase
+        val all = db.query("SELECT id FROM shabads ORDER BY ord").use { c ->
+            buildList { while (c.moveToNext()) add(c.getString(0)) }
+        }
+        assertNull(repo.previousShabad(all.first()))
+        assertNull(repo.nextShabad(all.last()))
+        // Sri Guru Granth Sahib's last shabad (Raag Mala) leads on to Sri Dasam Granth.
+        val lastOfSggs = db.query(
+            "SELECT sh.id FROM shabads sh JOIN sections sec ON sec.id = sh.section_id " +
+                "WHERE sec.source_id = 'SGGS' ORDER BY sh.ord DESC LIMIT 1",
+        ).use { c -> c.moveToFirst(); c.getString(0) }
+        assertEquals("SDGR", repo.nextShabad(lastOfSggs)?.let { repo.shabadSourceId(it) })
     }
 
     @Test

@@ -133,34 +133,64 @@ private fun NextBaniButton(name: String, onClick: () -> Unit) {
     }
 }
 
-/** Reads one shabad, scrolled to (and highlighting) the line that was searched for. */
+/**
+ * Reads one shabad, scrolled to (and highlighting) the line that was searched
+ * for. Previous/Next at the end turn to the neighbouring shabads in place, in
+ * Shabad OS's order and across scriptures, so Back still returns to where it
+ * was opened from. A shabad reached that way opens at its top with nothing
+ * highlighted, and isn't recorded in Recent (Recent is what was searched for).
+ */
 @Composable
 fun ShabadScreen(shabadId: String, highlightLineId: String?, onBack: () -> Unit, onOpenTranslations: () -> Unit = {}) {
     val repo = repository()
-    val vm = viewModel {
+    var current by rememberSaveable { mutableStateOf(shabadId) }
+    var turned by rememberSaveable { mutableStateOf(false) }
+    // One ViewModel per shabad visited (key), each loading its lines once. `id`
+    // is a copy, so a later turn can't change which shabad this one loads.
+    val id = current
+    val vm = viewModel(key = "shabad-$id") {
         ReaderViewModel {
-            val lines = repo.shabadLines(shabadId)
+            val lines = repo.shabadLines(id)
             ReaderContent(
                 titleGuru = null,
-                titleLatn = repo.shabadSourceName(shabadId),
+                titleLatn = repo.shabadSourceName(id),
                 lines = lines,
                 subtitle = angLabel(lines.mapNotNull { it.page }),
-                sourceIds = setOfNotNull(repo.shabadSourceId(shabadId)),
+                sourceIds = setOfNotNull(repo.shabadSourceId(id)),
             )
         }
     }
     val state by vm.state.collectAsStateWithLifecycle()
+    val previousId by produceState<String?>(null, id) { value = repo.previousShabad(id) }
+    val nextId by produceState<String?>(null, id) { value = repo.nextShabad(id) }
+    val highlight = if (turned) null else highlightLineId
+    // Outside key(id), so turning to another shabad doesn't flash the status bar.
     HideStatusBar()
     // Shabads (only shabads: not banis, not Angs) can be bookmarked, from the
-    // button beside Aa. The line saved is the one searched for, else the first.
-    val savedLineId = highlightLineId ?: (state as? ReaderState.Loaded)?.content?.lines?.firstOrNull()?.id
-    ReaderContentScreen(
-        state,
-        highlightLineId,
-        onBack,
-        actions = { if (savedLineId != null) BookmarkButton(shabadId, savedLineId) },
-        onOpenTranslations = onOpenTranslations,
-    )
+    // button beside Aa; it follows the shabad on screen. The line saved is the
+    // one searched for, else the first.
+    val savedLineId = highlight ?: (state as? ReaderState.Loaded)?.content?.lines?.firstOrNull()?.id
+    // key(id): another shabad starts fresh, at its top with the title bar showing.
+    key(id) {
+        ReaderContentScreen(
+            state,
+            highlight,
+            onBack,
+            actions = { if (savedLineId != null) BookmarkButton(id, savedLineId) },
+            onOpenTranslations = onOpenTranslations,
+            footer = {
+                // Each is hidden at the very first or last shabad, and until known.
+                val previous = previousId
+                val next = nextId
+                PageTurnButtons(
+                    previous = previous?.let { "Previous" },
+                    onPrevious = { if (previous != null) { turned = true; current = previous } },
+                    next = next?.let { "Next" },
+                    onNext = { if (next != null) { turned = true; current = next } },
+                )
+            },
+        )
+    }
 }
 
 /**
@@ -208,8 +238,8 @@ fun AngScreen(sourceId: String, startAng: Int, onBack: () -> Unit, onOpenTransla
 }
 
 /**
- * Previous and Next after the last line of a page (Ang pages, Sukhmani
- * Sahib's ashtpadis), each half of the row; a null label leaves its half
+ * Previous and Next after the last line of a page (Ang pages, shabads,
+ * Sukhmani Sahib's ashtpadis), each half of the row; a null label leaves its half
  * empty. With [nextArrow] false, Next is a plain button (Sukhmani Sahib's
  * "Start from 1" on its last page).
  */
@@ -256,8 +286,8 @@ internal fun PageTurnButtons(
  * The reader. Each screen that uses it also calls [HideStatusBar], outside any
  * key() that rebuilds this per page, so turning a page doesn't flash the bar.
  *
- * @param footer shows after the last line (Previous/Next on Ang pages and
- *   Sukhmani Sahib).
+ * @param footer shows after the last line (Previous/Next on Ang pages,
+ *   shabads and Sukhmani Sahib).
  * @param actions extra top bar buttons, before Aa.
  * @param progress if given (0-1), a thin progress line under the top bar.
  * @param snackbarHostState for short notices at the bottom.

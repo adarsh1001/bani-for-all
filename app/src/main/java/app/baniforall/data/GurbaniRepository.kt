@@ -160,6 +160,12 @@ class GurbaniRepository(
 
     suspend fun shabadSourceId(shabadId: String): String? = dao().shabadSourceId(shabadId)
 
+    /** The shabad before [shabadId] in Shabad OS's order, null for the very first. */
+    suspend fun previousShabad(shabadId: String): String? = dao().shabadAt(shabadId, -1)
+
+    /** The shabad after [shabadId] in Shabad OS's order, null for the very last. */
+    suspend fun nextShabad(shabadId: String): String? = dao().shabadAt(shabadId, 1)
+
     /** Every source's full name by ID, e.g. "SDGR" to "Sri Dasam Granth". */
     suspend fun sourceNames(): Map<String, String> = dao().sources().associate { it.id to it.nameLatn }
 

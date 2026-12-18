@@ -50,7 +50,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 
 - **Feature tests** in `app/src/test` (since 0.1.33), one or more per main
   feature: search (first letters, ranking, filters, Angs, Recent), banis
-  (Nitnem, More banis, morning Next), readers (marker joining, vishraams,
+  (Nitnem, More banis, morning Next), readers (marker joining, vishraams, a shabad's Previous/Next,
   Sukhmani's 24 pages, reader defaults, auto-scroll speeds), bookmarks
   (and sharing a folder, and opening a shared file), Track (and its haptics), backup (export/import),
   translations (import only our exact files, delete, opening a file; the
@@ -425,6 +425,20 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   the bottom that turn the page in place (Back returns to search). Only Ang
   pages get Previous/Next. Angs are never recorded in Recent. No index on
   `lines.page`; queries scan, ~20 ms.
+- **Shabads: Previous and Next** (owner, Dec 19, 2026, as Sikhi To The
+  Max has): the shabad reader (from search, Recent, Bookmarks) ends with
+  "Previous" / "Next" (labels only, no names) to the neighbouring shabads
+  in Shabad OS's own order (`shabads.ord`, one run 0-12,723 matching line
+  order; `GurbaniDao.shabadAt`), **across scriptures** (Raag Mala's Next is
+  Sri Dasam Granth's first shabad); hidden only at the very first and last.
+  Turns in place like Ang pages (Back returns to search); a shabad reached
+  this way opens at its top, nothing highlighted, and is **never recorded
+  in Recent** (Recent is only what was searched for). The bookmark button
+  follows the shabad on screen. Short or long, every shabad is a stop (we
+  follow Shabad OS's division). Never in banis; Ang pages keep their own
+  Ang Previous/Next. The teeka's lead-ins to the next shabad stay where
+  Shabad OS puts them (owner: no reordering of ours; STTM shows them the
+  same way).
 - Sukhmani Sahib (SKMI) only is paged, one ashtpadi per page
   (`ui/reader/SukhmaniScreen.kt`; owner-approved mockups on the keypad canvas).
   The 24 pages come from the bani's own lines, split at each `ਸਲੋਕੁ ॥` heading
