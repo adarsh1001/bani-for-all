@@ -775,6 +775,19 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   (`word॥word`) and ॥ ਰਹਾਉ ॥ (it has spaces) wrap as before; markers wider
   than the whole line may still break. Every marker in the data sits inside
   one line, so none spans two lines or Angs (checked Dec 2026).
+- **Subscript digits in some headings (open question, Dec 19, 2026):**
+  36 raag headings in Shabad OS's text carry Latin subscript digits
+  (U+2080-2089), e.g. "ਗਉੜੀ₂ ਮਹਲਾ ੫ ॥" (line J88V, Ang 212),
+  "ਗਉੜੀ ਕਬੀਰ ਜੀ ਤਿਪਦੇ₁₅ ॥", all in SGGS, Angs 204-393, Gauri and
+  Asa only. We show them as is; Noto Sans Gurmukhi likely lacks them, so
+  the phone's fallback font draws them (they look like English digits).
+  First-letter search already ignores them (`MARKUP` in `build_db.py`).
+  Meaning unknown: not the number of shabads under the heading (each
+  opens one shabad); in Mahala 5's Gauri they count 1-6 and restart at
+  "ਰਾਗੁ" headings, elsewhere they jump (₁₅, ₈, ₅); Shabad OS's repo
+  doesn't explain them. STTM doesn't show them. The owner will ask Shabad
+  OS; until then leave them. If hidden, do it display-only like vishraams
+  (all gurbani displays, DB untouched, with a test).
 - English search maps each English letter to a set of Gurmukhi letters
   (`FirstLetters.LATIN_TO_GURMUKHI`, documented in `docs/english-search-mapping.txt`;
   keep them in sync) and runs ONE SQLite `GLOB` query over the Gurmukhi
