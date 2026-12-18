@@ -833,8 +833,16 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
    into a separate database, look them up by line ID; keep that database out
    of Android's backup (25 MB limit per app, or bookmarks may stop being
    backed up). **Before building or linking:** linking lowers the copyright
-   risk but doesn't remove it, so ask Shabad OS (ticket #47, no reply yet)
-   whether linking is fine and which translations they have permission for.
+   risk but doesn't remove it, so ask Shabad OS (ticket #47) whether
+   linking is fine and which translations they have permission for.
+   **Ticket #47 (Dec 18, 2026):** Harjot said "In short - yes!" (their
+   README's public-domain statement); bhajneet asked what AI agents tell
+   us, to improve their docs. The owner replied the same day: explained
+   why the modern translations' basis is unclear and asked whether Shabad
+   OS has permission (e.g. from Dr. Sant Singh Khalsa or SGPC) that
+   extends to apps, and if not, whether we should ask the rights holders
+   ourselves. Waiting on their answer before shipping any modern
+   translation.
 3. ~~Bookmarks in folders~~: done (see "Bookmarks" above).
 5. **Larivaar** (gurbani with the words joined; in README's "Planned"):
    waiting on the owner, who is consulting elders and looking at a
@@ -845,7 +853,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
    word ends, alongside `keepMarkersTogether` in `GurbaniLine.kt`; open
    questions include spacing of ॥ and verse numbers, headings, a "Larivaar
    Assist", and vishraam colors. Don't build until the owner has answers.
-6. **Missing banis, waiting on Shabad OS** (owner's ticket on
+6. **Missing banis: Shabad OS said yes, PRs welcome** (owner's ticket on
    `shabados/shabados`, posted Dec 14, 2026, also asking about translation
    licensing). Elders pointed out common banis missing from More banis; the
    text is in the data, only Shabad OS's bani definitions are missing:
@@ -853,8 +861,11 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
    Sahib = the six Bilaval Mahalla 4 ashtpadis `LWG`, `33E`, `DXZ`, `EGE`,
    `CM9`, `9ND` (Angs 833-836; confirm with elders it's all six). Owner:
    **never define banis ourselves** (no table of our own in the DB); the
-   ticket asks whether Shabad OS will add them (we offered a PR) and
-   whether named links to whole shabads are fine meanwhile. Wait for their
-   answer.
+   ticket asked whether Shabad OS will add them. **Both Harjot and
+   bhajneet (Dec 18, 2026): send PRs, "don't be shy about adding any
+   banis you want to use if it's already sourced from our DB".** Owner
+   plans PRs following the Sundar Gutka (Basant Ki Vaar, Sukhmana Sahib,
+   Kuchajji and more); they reach the app through `build_db.py --update`.
+   Confirm each bani's exact panktis with the elders first.
 4. ~~Track page~~: done (see "Track" above). Daswand was built, then taken
    out (see "Daswand").
