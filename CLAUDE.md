@@ -785,9 +785,12 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   Meaning unknown: not the number of shabads under the heading (each
   opens one shabad); in Mahala 5's Gauri they count 1-6 and restart at
   "ਰਾਗੁ" headings, elsewhere they jump (₁₅, ₈, ₅); Shabad OS's repo
-  doesn't explain them. STTM doesn't show them. The owner will ask Shabad
-  OS; until then leave them. If hidden, do it display-only like vishraams
-  (all gurbani displays, DB untouched, with a test).
+  doesn't explain them. STTM doesn't show them; Shabad OS's own site does
+  (shabados.com/g/4QG), as a tiny Gurmukhi ੨ under the word's last letter,
+  so they treat it as part of the text. The owner will ask Shabad OS;
+  until then leave them. Either way display-only (DB untouched, all gurbani
+  displays, with a test): hide like vishraams (as STTM), or draw as a small
+  Gurmukhi digit in the soft color (as Shabad OS).
 - English search maps each English letter to a set of Gurmukhi letters
   (`FirstLetters.LATIN_TO_GURMUKHI`, documented in `docs/english-search-mapping.txt`;
   keep them in sync) and runs ONE SQLite `GLOB` query over the Gurmukhi
