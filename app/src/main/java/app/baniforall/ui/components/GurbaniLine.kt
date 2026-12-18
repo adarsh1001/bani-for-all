@@ -43,7 +43,7 @@ const val RESULT_SIZE = 0.65f
  * 2026): it follows the reader's text size, always smaller. Its weight and
  * line height are fixed: the thickness and spacing settings are for gurbani.
  */
-const val TRANSLATION_SIZE = 0.5f
+const val TRANSLATION_SIZE = 0.7f
 
 /** Line height of a translation, as a multiple of its size. */
 private const val TRANSLATION_LINE_HEIGHT = 1.5f

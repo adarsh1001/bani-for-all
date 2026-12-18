@@ -319,8 +319,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     the lines that have it, nothing elsewhere, with a note; when a Dasam
     Granth translation comes, "one at a time" must become one per
     scripture (owner). Display: under each line in full (owner: no
-    collapsing), Noto Sans Gurmukhi at a fixed weight 400, half the gurbani
-    size (`TRANSLATION_SIZE`, follows the size slider), fixed line height
+    collapsing), Noto Sans Gurmukhi at a fixed weight 400, 0.7 x the
+    gurbani size (`TRANSLATION_SIZE`, follows the size slider; owner: 0.5
+    in 1.6.0 was too small), fixed line height
     1.5, `onSurfaceVariant` at 78%; not affected by thickness, spacing or
     text color. `☬` (Shabad OS's mark where the teeka moves on) shows as a
     line break, display only. **Turning one on or off keeps your place**
