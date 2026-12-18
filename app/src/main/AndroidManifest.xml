@@ -32,6 +32,18 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="content" android:mimeType="application/json" />
             </intent-filter>
+            <!-- A translation file (Settings > Translations) tapped in the browser's downloads
+                 or a file manager. GitHub serves it as application/octet-stream, so phones
+                 often label it that way: we're offered for any such file, and the app only
+                 keeps the exact files we released (checked by SHA-256). -->
+            <intent-filter android:label="@string/open_translation">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/vnd.sqlite3" />
+                <data android:mimeType="application/x-sqlite3" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
         </activity>
         <!-- Lets the app picked in the share sheet read the shared bookmark folder's file. -->
         <provider

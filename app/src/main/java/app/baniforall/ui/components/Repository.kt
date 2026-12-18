@@ -12,6 +12,7 @@ import app.baniforall.data.HistoryRepository
 import app.baniforall.data.ReaderSettings
 import app.baniforall.data.SettingsRepository
 import app.baniforall.data.TrackRepository
+import app.baniforall.data.TranslationsRepository
 
 /** The app-wide repository, for creating ViewModels inside composables. */
 @Composable
@@ -28,6 +29,9 @@ fun trackRepository(): TrackRepository = (LocalContext.current.applicationContex
 
 @Composable
 fun backupRepository(): BackupRepository = (LocalContext.current.applicationContext as BaniApp).backup
+
+@Composable
+fun translationsRepository(): TranslationsRepository = (LocalContext.current.applicationContext as BaniApp).translations
 
 @Composable
 fun settingsRepository(): SettingsRepository = (LocalContext.current.applicationContext as BaniApp).settings

@@ -52,7 +52,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   feature: search (first letters, ranking, filters, Angs, Recent), banis
   (Nitnem, More banis, morning Next), readers (marker joining, vishraams,
   Sukhmani's 24 pages, reader defaults, auto-scroll speeds), bookmarks
-  (and sharing a folder, and opening a shared file), Track (and its haptics), backup (export/import), the search mode switch's haptic, the simran maala (its rules, and
+  (and sharing a folder, and opening a shared file), Track (and its haptics), backup (export/import),
+  translations (import only our exact files, delete, opening a file), the search mode switch's haptic, the simran maala (its rules, and
   its screen driven by swipes), and every user.db migration. **When a feature changes or a
   new one lands, add or update its tests in the same change.**
 - They run on the computer under **Robolectric** (no phone, no emulator):
@@ -218,9 +219,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   next idea.
   The page background is `colorScheme.background` in both modes (light is a
   tinted near-white, not #FFFFFF).
-- App settings (`ui/settings/`): a menu of three pages, Appearance, Backup
-  and About (owner-approved mockups on the keypad canvas linked below;
-  Backup came later, without one).
+- App settings (`ui/settings/`): a menu of four pages, Appearance,
+  Translations, Backup and About (owner-approved mockups on the keypad
+  canvas linked below; Backup and Translations came later, without one).
   - Appearance: theme Auto (default; follows the phone) / Light / Dark, shown as
     3 cards with mini previews in the real Material You colors (`theme_mode`
     setting, `ThemeMode`). The app's dark/light comes from `MainActivity`, which
@@ -267,7 +268,33 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     days are dropped; a newer `formatVersion` is refused ("update the
     app"). A confirmation lists what's replaced and what stays. The page
     says the file is plain text, readable by anyone who has it.
-- One-handed page titles (home, Settings, Appearance, Backup; **not** About, not
+  - **Translations** (`TranslationsScreen`, `data/TranslationsRepository.kt`;
+    owner's spec, Dec 19, 2026): teekas and translations as add-on files,
+    never bundled. The page explains that the app has no internet, so each
+    comes as a file: Download (opens our release in the browser), then
+    come back and Import (file picker). Sections by script ("Gurmukhi"
+    for now, one card per translation with a few lines about it, like
+    About); once imported, "On this phone" lists it with its file size
+    and Delete (confirm dialog). Success is a toast. Files come from our
+    repo `adarsh1001/bani-for-all-translations` (built from the same
+    Shabad OS pin, one SQLite per translation: `meta` + `lines(line_id,
+    text)`; credits in its NOTICE.md). **Only our exact released files
+    are accepted** (owner: a tampered file must never look like it came
+    from us): each is hardcoded in `CATALOG` by byte size and SHA-256,
+    and its download link is pinned to that release (never `latest`); a
+    new release of a file needs an app update with the new hash. Kept in
+    `noBackupFilesDir/translations` (out of Android's phone backup).
+    **SQLite, not zip** (owner: a zip is too generic to open with the
+    app): tapping the downloaded file and picking our app ("Translations"
+    in the Open with list) imports it at once. The filter takes
+    `application/vnd.sqlite3`, `application/x-sqlite3` and
+    `application/octet-stream` (GitHub serves it as the last), so we're
+    offered for unknown files too (accepted, as with JSON). An opened
+    file starting with `{` goes to Bookmarks, anything else to
+    Translations (`isTranslationFile` in `BaniNavHost`). First and only
+    file so far: the Faridkot Wala Teeka (NKFT, public domain; Punjabi).
+    Showing translations in the reader comes later (owner will spec it).
+- One-handed page titles (home, Settings, Appearance, Translations, Backup; **not** About, not
   search, not the readers), after Samsung's One UI, owner-approved mockup on
   the keypad canvas: the first item's visible top is 34.1% down the screen
   on every page (`CONTENT_TOP_FRACTION` in `ui/components/BigTitle.kt`;
@@ -774,7 +801,20 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
    bindgen`, then `uniffi-bindgen generate --language python`, cached per
    commit), the Aa-sheet setting, readers only, search without it. The
    library isn't on PyPI/npm/Maven despite its README (checked Dec 2026).
-2. **Translations.** Check each translator's copyright and license first. Shabad
+2. **Translations.** Settings page and import done (see "Translations"
+   under App settings); the reader part is next. Status of the sources
+   (researched Dec 18, 2026; Shabad OS answered ticket #47 "In short -
+   yes!", pointing to their README's public-domain statement, but they
+   don't hold the translators' copyrights): Faridkot Teeka is public
+   domain (written 1877-1883, published 1906-1924; Bhai Baljinder Singh's
+   © on his 2005 retyped edition covers only his typing; we checked
+   Shabad OS's text matches it word for word), shipped first. English:
+   only Sant Singh Khalsa (DSSK) and Manmohan Singh (SBMS) cover all of
+   SGGS in the data. DSSK is the preferred English (modern, most used)
+   but under copyright: ask SikhNet for permission first; SBMS (SGPC,
+   translator died 1969 per one source) is the fallback. Sahib Singh
+   (PSST, died 1977) is under copyright in India until 2038.
+   Older notes: check each translator's copyright and license first. Shabad
    OS lists sources (e.g. Sahib Singh, Bhai Vir Singh, Manmohan Singh) without
    clearing them, and v1 deliberately ships none.
    **Parked, decided: an add-on, never bundled** (owner, Dec 16, 2026), even

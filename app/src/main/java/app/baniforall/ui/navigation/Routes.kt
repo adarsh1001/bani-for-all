@@ -46,6 +46,10 @@ data object AppearanceRoute : NavKey
 @Serializable
 data object BackupRoute : NavKey
 
+/** Settings > Translations: teekas and translations to add, as files. */
+@Serializable
+data object TranslationsRoute : NavKey
+
 @Serializable
 data object AboutRoute : NavKey
 

@@ -16,6 +16,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -29,11 +30,17 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * The settings menu: Appearance, Backup and About, each its own page. Reading settings
+ * The settings menu: Appearance, Translations, Backup and About, each its own page. Reading settings
  * (size, thickness) live in the reader's Aa sheet.
  */
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onOpenAppearance: () -> Unit, onOpenBackup: () -> Unit, onOpenAbout: () -> Unit) {
+fun SettingsScreen(
+    onBack: () -> Unit,
+    onOpenAppearance: () -> Unit,
+    onOpenTranslations: () -> Unit,
+    onOpenBackup: () -> Unit,
+    onOpenAbout: () -> Unit,
+) {
     PageScaffold("Settings", onBack) {
         // One rounded group: the outer corners are round, the inner ones tight.
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -43,6 +50,13 @@ fun SettingsScreen(onBack: () -> Unit, onOpenAppearance: () -> Unit, onOpenBacku
                 summary = "Theme, AMOLED black",
                 shape = RoundedCornerShape(16.dp, 16.dp, 4.dp, 4.dp),
                 onClick = onOpenAppearance,
+            )
+            SettingsLink(
+                icon = Icons.Outlined.Translate,
+                title = "Translations",
+                summary = "Add a teeka or translation",
+                shape = RoundedCornerShape(4.dp),
+                onClick = onOpenTranslations,
             )
             SettingsLink(
                 icon = Icons.Outlined.SettingsBackupRestore,
