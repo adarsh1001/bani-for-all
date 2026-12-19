@@ -251,12 +251,13 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   tinted near-white, not #FFFFFF).
 - **Shabad menu** (`ui/reader/ShabadMenu.kt`; owner's idea, design A of
   "Shabad: one button for bookmark, share and settings" on the keypad
-  canvas, Dec 19, 2026): in shabads one ⋮ replaces the bookmark button and
-  the gear (the bookmark sat too close to the title; a third icon wouldn't
-  fit). It opens the reader settings sheet with Bookmark and Share side by
+  canvas, Dec 19, 2026): ⋮ replaces the gear (a third icon for Share wouldn't fit). It opens the reader settings sheet with Bookmark and Share side by
   side on top, in place of its title; 52dp high, lower than the settings
-  rows (owner: 88dp was too big). A saved shabad shows a small filled
-  bookmark beside its Ang. Banis and Angs have neither, but show the same ⋮
+  rows (owner: 88dp was too big). **Bookmark is in the title bar too**, left
+  of ⋮ (owner, after 1.9.0): a shortcut, and filled it shows at a glance
+  that the shabad is saved. It stays in the sheet as well (Share alone
+  looked odd). 1.9.0's small mark beside the Ang is gone: scriptures
+  without Angs had nowhere to show it. Banis and Angs have neither, but show the same ⋮
   (owner: consistent), opening only the settings, under their title; Play
   stays beside it in banis. **Share sends only the link** (owner: no gurbani, no words of
   ours): `https://shabados.com/g/<shabad ID>/`, Shabad OS's page for it
@@ -866,6 +867,12 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   drawn behind its neighbours (`zIndex(-1f)` in `ReaderScreens.kt`), or its
   background cuts the numeral (owner, 1.8.3; chosen over extra spacing,
   which would break the equal gaps).
+- **The highlight ends 0.1x the text size above** the bottom of its line's
+  own space (`HIGHLIGHT_TRIM` in `GurbaniLine.kt`; owner, after 1.9.0: its
+  bottom edge hugged the next line; the top was right, so it never moves).
+  Sant Lipi's letters sit high in their line: on average 0.15x the size
+  above the tallest mark, 0.25x below the lowest (all of SGGS). Only the
+  color is trimmed, never the text. Measure again if the font changes.
 - English search maps each English letter to a set of Gurmukhi letters
   (`FirstLetters.LATIN_TO_GURMUKHI`, documented in `docs/english-search-mapping.txt`;
   keep them in sync) and runs ONE SQLite `GLOB` query over the Gurmukhi

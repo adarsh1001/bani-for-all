@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
  * one button for bookmark, share and settings" on the keypad canvas). Shabads
  * only: in banis and Angs ⋮ has just the settings.
  */
-internal class ShabadMenu(val saved: Boolean, val onBookmark: () -> Unit, val onShare: () -> Unit)
+internal class ShabadMenu(val saved: Boolean?, val onBookmark: () -> Unit, val onShare: () -> Unit)
 
 /**
  * The last button of every reader's top bar: ⋮, the same in shabads, banis and
@@ -48,27 +48,34 @@ internal fun ReaderMenuButton(isShabad: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** "Ang 212" under the title, with a small bookmark beside it if the shabad is saved. */
+/**
+ * Bookmark again, in a shabad's top bar: a shortcut, and it shows at a glance
+ * whether the shabad is saved (filled) or not. Nothing until that's known.
+ */
 @Composable
-internal fun ReaderSubtitle(text: String, saved: Boolean) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text, style = MaterialTheme.typography.labelMedium)
-        if (saved) Icon(Icons.Filled.Bookmark, contentDescription = "Bookmarked", modifier = Modifier.size(14.dp))
+internal fun BookmarkButton(menu: ShabadMenu) {
+    val saved = menu.saved ?: return
+    IconButton(onClick = menu.onBookmark) {
+        Icon(
+            if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+            contentDescription = if (saved) "Remove bookmark" else "Bookmark",
+        )
     }
 }
 
 /** Bookmark and Share side by side, lower than the settings rows under them. */
 @Composable
 internal fun ShabadActions(menu: ShabadMenu) {
+    val saved = menu.saved == true
     Row(Modifier.fillMaxWidth().padding(bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ActionButton(
-            icon = if (menu.saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-            label = if (menu.saved) "Bookmarked" else "Bookmark",
+            icon = if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+            label = if (saved) "Bookmarked" else "Bookmark",
             onClick = menu.onBookmark,
-            active = menu.saved,
+            active = saved,
             // For TalkBack: "Bookmarked" alone doesn't say what a tap does.
             modifier = Modifier.weight(1f).semantics {
-                if (menu.saved) onClick(label = "Remove bookmark", action = null)
+                if (saved) onClick(label = "Remove bookmark", action = null)
             },
         )
         ActionButton(Icons.Outlined.Share, "Share", menu.onShare, Modifier.weight(1f))

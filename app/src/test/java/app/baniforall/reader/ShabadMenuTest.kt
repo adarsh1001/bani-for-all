@@ -13,8 +13,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import app.baniforall.data.ReaderSettings
 import app.baniforall.ui.components.ReaderSettingsSheet
+import app.baniforall.ui.reader.BookmarkButton
 import app.baniforall.ui.reader.ReaderMenuButton
-import app.baniforall.ui.reader.ReaderSubtitle
 import app.baniforall.ui.reader.ShabadActions
 import app.baniforall.ui.reader.ShabadMenu
 import app.baniforall.ui.reader.shareShabad
@@ -34,7 +34,7 @@ class ShabadMenuTest {
     val compose = createComposeRule()
 
     private val taps = mutableListOf<String>()
-    private fun menu(saved: Boolean) = ShabadMenu(saved, { taps += "bookmark" }, { taps += "share" })
+    private fun menu(saved: Boolean?) = ShabadMenu(saved, { taps += "bookmark" }, { taps += "share" })
 
     private fun sheet(saved: Boolean) = compose.setContent {
         MaterialTheme {
@@ -64,13 +64,16 @@ class ShabadMenuTest {
     }
 
     @Test
-    fun `a saved shabad has a mark beside its Ang, an unsaved one doesn't`() {
-        var saved by mutableStateOf(true)
-        compose.setContent { MaterialTheme { ReaderSubtitle("Ang 212", saved) } }
-        compose.onNodeWithText("Ang 212").assertExists()
-        compose.onNodeWithContentDescription("Bookmarked").assertExists()
+    fun `the top bar's Bookmark shows whether the shabad is saved, once known`() {
+        var saved by mutableStateOf<Boolean?>(null)
+        compose.setContent { MaterialTheme { BookmarkButton(menu(saved)) } }
+        compose.onNodeWithContentDescription("Bookmark").assertDoesNotExist()
         saved = false
-        compose.onNodeWithContentDescription("Bookmarked").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Bookmark").performClick()
+        saved = true
+        compose.onNodeWithContentDescription("Bookmark").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Remove bookmark").performClick()
+        assertEquals(listOf("bookmark", "bookmark"), taps)
     }
 
     @Test

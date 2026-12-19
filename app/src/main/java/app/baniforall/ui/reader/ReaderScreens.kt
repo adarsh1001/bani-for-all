@@ -318,7 +318,7 @@ internal fun ShabadTurnButtons(onPrevious: (() -> Unit)?, onNext: (() -> Unit)?)
  * @param footer shows after the last line (Previous/Next on Ang pages,
  *   shabads and Sukhmani Sahib).
  * @param shabadMenu for a shabad: Bookmark and Share, above the settings,
- *   and a small mark beside the Ang once it's saved.
+ *   and Bookmark in the top bar too.
  * @param progress if given (0-1), a thin progress line under the top bar.
  * @param snackbarHostState for short notices at the bottom.
  * @param onReachedEnd called once the last line has been fully on screen.
@@ -429,7 +429,7 @@ internal fun ReaderContentScreen(
                         content?.titleLatn != null -> Column {
                             Text(content.titleLatn)
                             content.subtitle?.let {
-                                ReaderSubtitle(it, saved = shabadMenu?.saved == true)
+                                Text(it, style = MaterialTheme.typography.labelMedium)
                             }
                         }
                         else -> Text("Shabad")
@@ -442,6 +442,7 @@ internal fun ReaderContentScreen(
                 },
                 actions = {
                     if (autoScroll) AutoScrollButton(playing) { playing = !playing }
+                    shabadMenu?.let { BookmarkButton(it) }
                     ReaderMenuButton(isShabad = shabadMenu != null) { showSettings = true }
                 },
                 // The title, back arrow and Aa icon follow the text color setting,

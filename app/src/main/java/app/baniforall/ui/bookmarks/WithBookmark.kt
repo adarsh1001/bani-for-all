@@ -16,8 +16,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
- * Shows [content] with a shabad's bookmark: whether it's saved, and what
- * tapping Bookmark does. Not saved: pick a folder (or make one) and save it
+ * Shows [content] with a shabad's bookmark: whether it's saved (null
+ * until read), and what tapping Bookmark does. Not saved: pick a folder (or make one) and save it
  * there. Saved: remove it, in one step, with a "Bookmark removed" toast. A
  * shabad is in at most one folder. The folder sheets are shown from here, so
  * the menu that was tapped can close first.
@@ -25,9 +25,9 @@ import kotlinx.coroutines.launch
  * @param lineId the line to save with it; null until the shabad has loaded.
  */
 @Composable
-fun WithBookmark(shabadId: String, lineId: String?, content: @Composable (saved: Boolean, onToggle: () -> Unit) -> Unit) {
+fun WithBookmark(shabadId: String, lineId: String?, content: @Composable (saved: Boolean?, onToggle: () -> Unit) -> Unit) {
     val bookmarks = bookmarksRepository()
-    // Null until read, so a tap before that can't do the wrong thing.
+    // Null until read, so the title bar's button never flashes outlined before filling in.
     val saved by remember(shabadId) { bookmarks.bookmark(shabadId).map { it != null } }
         .collectAsStateWithLifecycle(initialValue = null)
     val folders by bookmarks.folders.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -36,7 +36,7 @@ fun WithBookmark(shabadId: String, lineId: String?, content: @Composable (saved:
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
-    content(saved == true) {
+    content(saved) {
         when (saved) {
             null -> Unit
             true -> scope.launch {
