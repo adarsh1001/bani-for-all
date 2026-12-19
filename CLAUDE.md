@@ -50,7 +50,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 
 - **Feature tests** in `app/src/test` (since 0.1.33), one or more per main
   feature: search (first letters, ranking, filters, Angs, Recent), banis
-  (Nitnem, More banis, morning Next), readers (marker joining, vishraams, a shabad's Previous/Next,
+  (Nitnem, More banis, morning Next), readers (marker joining, vishraams, the top line on whole pixels, a shabad's Previous/Next,
   Sukhmani's 24 pages, reader defaults, auto-scroll speeds), bookmarks
   (and sharing a folder, and opening a shared file), Track (and its haptics), backup (export/import),
   translations (import only our exact files, delete, opening a file; the
@@ -807,14 +807,19 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   (owner saw it in the teeka, 1.8.1). Draw the text solid and fade it as a
   whole with `graphicsLayer { alpha = ... }` (an offscreen layer), as the
   teeka does; put the layer inside `evenLines` so tall marks aren't clipped.
-  What's left after that (1.8.2): at each join the top and bottom
-  antialiased edge pixels of the shirorekha are a touch brighter, because
-  both letters' soft edges land on the same pixels as they're drawn. Every
-  font with overlapping letters does this on every renderer (Noto's 7-unit
-  overlap hid it; Sant Lipi's is 20-50). The only cure is drawing each line
-  as one merged outline instead of Compose's text drawing (reimplementing
-  wrapping, vishraam colors, highlight): **owner, Dec 19, 2026: leave it**,
-  not apparent at reading distance.
+- **Sant Lipi's top line must start and end on whole pixels** (`sharpText`
+  in `ui/components/SharpText.kt`, after 1.8.2). Where an edge of the
+  shirorekha falls partway through a pixel row, overlapping letters paint
+  that soft row twice: a bump at every join, distracting in gurbani too
+  (owner). The font has no hinting to prevent it. shabados.com looks cleaner
+  because its text size happens to put the top edge on a whole pixel
+  (measured from screenshots). So `GurbaniLine` nudges the size (~1%) and
+  the font weight (up to half a pixel of thickness) so both edges land on
+  pixels, for gurbani, teeka, search results and Recent. Line height still
+  comes from the size picked. Side effect: the line's thickness moves in
+  whole pixels, so some neighbouring steps of the Thickness slider look the
+  same. The edge heights are measured from the font: measure again if it
+  changes. Titles and bani names (`GurmukhiSmallStyle`) aren't nudged.
 - Verse-number markers (॥੪॥੨॥ at any depth, and Dasam Granth's
   ॥੧॥੪੮॥ਅਫਜੂੰ॥) never wrap halfway: `keepMarkersTogether` in `GurbaniLine.kt`
   adds an invisible U+2060 word joiner after each ॥ followed by a digit, or

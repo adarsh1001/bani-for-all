@@ -19,6 +19,7 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -92,6 +93,8 @@ fun GurbaniLine(
         if (vishraamColors) withVishraamColors(display, heavy, light) else AnnotatedString(withoutVishraams(display))
     }
     val align = if (centered) TextAlign.Center else TextAlign.Start
+    val density = LocalDensity.current
+    val sharp = remember(size, fontWeight, density) { sharpText(with(density) { size.sp.toPx() }, fontWeight) }
 
     Column(
         modifier
@@ -106,9 +109,10 @@ fun GurbaniLine(
         Text(
             text = text,
             style = GurbaniTextStyle.copy(
-                fontFamily = gurmukhiFont(fontWeight),
-                fontWeight = FontWeight(fontWeight),
-                fontSize = size.sp,
+                // A hair off the size and thickness picked, see [sharpText].
+                fontFamily = gurmukhiFont(sharp.weight),
+                fontWeight = FontWeight(sharp.weight),
+                fontSize = with(density) { sharp.sizePx.toSp() },
                 // Line height is plain text layout: works the same for any font.
                 lineHeight = (size * lineSpacing).sp,
                 // Each line centered in its line height, none trimmed; the block's
@@ -118,7 +122,7 @@ fun GurbaniLine(
             ),
             color = textColor.color(),
             textAlign = align,
-            modifier = Modifier.evenLines(size, size * lineSpacing),
+            modifier = Modifier.evenLines(sharp.sizePx, size * lineSpacing),
         )
         if (!translit.isNullOrBlank()) {
             val translitSize = size * 0.6f
@@ -134,19 +138,22 @@ fun GurbaniLine(
         }
         if (!translation.isNullOrBlank()) {
             val translationSize = size * TRANSLATION_SIZE
+            val sharpTranslation = remember(translationSize, density) {
+                sharpText(with(density) { translationSize.sp.toPx() }, TRANSLATION_WEIGHT)
+            }
             Text(
                 text = remember(translation) { translationText(translation) },
                 style = TextStyle(
-                    fontFamily = gurmukhiFont(TRANSLATION_WEIGHT),
-                    fontWeight = FontWeight(TRANSLATION_WEIGHT),
-                    fontSize = translationSize.sp,
+                    fontFamily = gurmukhiFont(sharpTranslation.weight),
+                    fontWeight = FontWeight(sharpTranslation.weight),
+                    fontSize = with(density) { sharpTranslation.sizePx.toSp() },
                     lineHeight = (translationSize * TRANSLATION_LINE_HEIGHT).sp,
                     lineHeightStyle = EVEN_LINES,
                 ),
                 // Drawn solid, then faded as a whole (an offscreen layer): Sant
                 // Lipi's letters overlap where their top lines join, and a
                 // see-through color painted letter by letter doubles up there,
-                // showing a faint bright seam at every join (owner, 1.8.1).
+                // showing a faint bright seam at every join (seen in 1.8.1).
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = align,
                 // Close under its own line; the usual gap before the next one.
@@ -154,7 +161,7 @@ fun GurbaniLine(
                 // tall marks aren't clipped by it.
                 modifier = Modifier
                     .padding(top = 2.dp, bottom = 12.dp)
-                    .evenLines(translationSize, translationSize * TRANSLATION_LINE_HEIGHT)
+                    .evenLines(sharpTranslation.sizePx, translationSize * TRANSLATION_LINE_HEIGHT)
                     .graphicsLayer { alpha = TRANSLATION_ALPHA },
             )
         }
@@ -172,7 +179,7 @@ private const val FONT_DESCENT = 0.532f
 private val EVEN_LINES = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None)
 
 /**
- * Sizes a block of Gurmukhi text ([fontSize], [lineHeight] in sp) by its
+ * Sizes a block of Gurmukhi text ([fontSizePx], [lineHeight] in sp) by its
  * baselines: one line height per line, each baseline where Compose puts it
  * when it centers a line in its line height. So separate lines sit exactly as
  * far apart as the lines of a wrapped one (our rule since 0.1.x).
@@ -180,21 +187,20 @@ private val EVEN_LINES = LineHeightStyle(alignment = LineHeightStyle.Alignment.C
  * Needed because when a line height is shorter than the font asks for (Sant
  * Lipi wants 1.66x; the default spacing is 1.4x), Compose adds padding above
  * the first line and below the last one so tall marks aren't cut off, but not
- * between wrapped lines, which spread separate lines further apart (owner,
+ * between wrapped lines, which spread separate lines further apart (seen in
  * 1.8.0). Marks may reach a little into the next line's space, exactly as
  * they do inside a wrapped line. Display only.
  */
-private fun Modifier.evenLines(fontSize: Float, lineHeight: Float): Modifier = layout { measurable, constraints ->
+private fun Modifier.evenLines(fontSizePx: Float, lineHeight: Float): Modifier = layout { measurable, constraints ->
     val placeable = measurable.measure(constraints)
     val first = placeable[FirstBaseline]
     val last = placeable[LastBaseline]
     if (first == AlignmentLine.Unspecified || last == AlignmentLine.Unspecified) {
         return@layout layout(placeable.width, placeable.height) { placeable.place(0, 0) }
     }
-    val size = fontSize.sp.toPx()
     // Compose rounds a line height up to whole pixels.
     val line = ceil(lineHeight.sp.toPx())
-    val above = (line - (FONT_ASCENT + FONT_DESCENT) * size) / 2 + FONT_ASCENT * size
+    val above = (line - (FONT_ASCENT + FONT_DESCENT) * fontSizePx) / 2 + FONT_ASCENT * fontSizePx
     val top = (first - above).roundToInt()
     val height = constraints.constrainHeight((last - first + line).roundToInt())
     layout(placeable.width, height) { placeable.place(0, -top) }
