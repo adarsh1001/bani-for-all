@@ -807,6 +807,14 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   (owner saw it in the teeka, 1.8.1). Draw the text solid and fade it as a
   whole with `graphicsLayer { alpha = ... }` (an offscreen layer), as the
   teeka does; put the layer inside `evenLines` so tall marks aren't clipped.
+  What's left after that (1.8.2): at each join the top and bottom
+  antialiased edge pixels of the shirorekha are a touch brighter, because
+  both letters' soft edges land on the same pixels as they're drawn. Every
+  font with overlapping letters does this on every renderer (Noto's 7-unit
+  overlap hid it; Sant Lipi's is 20-50). The only cure is drawing each line
+  as one merged outline instead of Compose's text drawing (reimplementing
+  wrapping, vishraam colors, highlight): **owner, Dec 19, 2026: leave it**,
+  not apparent at reading distance.
 - Verse-number markers (॥੪॥੨॥ at any depth, and Dasam Granth's
   ॥੧॥੪੮॥ਅਫਜੂੰ॥) never wrap halfway: `keepMarkersTogether` in `GurbaniLine.kt`
   adds an invisible U+2060 word joiner after each ॥ followed by a digit, or
