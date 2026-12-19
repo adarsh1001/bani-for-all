@@ -199,7 +199,6 @@ fun SukhmaniScreen(onBack: () -> Unit, onOpenTranslations: () -> Unit = {}) {
             titleAction = { AshtpadiButton(page) { showJump = true } },
             translationScope = TranslationScope.BANIS,
             onOpenTranslations = onOpenTranslations,
-            progress = page / count.toFloat(),
             snackbarHostState = snackbar,
             // Stops at the end of the ashtpadi: never turns the page by itself.
             autoScroll = true,

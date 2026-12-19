@@ -66,8 +66,6 @@ import app.baniforall.ui.components.HideStatusBar
 import app.baniforall.ui.components.TopBarInsets
 import app.baniforall.ui.bookmarks.WithBookmark
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.height
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.rememberUpdatedState
@@ -320,7 +318,6 @@ internal fun ShabadTurnButtons(onPrevious: (() -> Unit)?, onNext: (() -> Unit)?)
  *   shabads and Sukhmani Sahib).
  * @param shabadMenu for a shabad: Bookmark and Share, above the settings,
  *   and Bookmark in the top bar too.
- * @param progress if given (0-1), a thin progress line under the top bar.
  * @param snackbarHostState for short notices at the bottom.
  * @param onReachedEnd called once the last line has been fully on screen.
  * @param autoScroll banis only: a Play button left of Aa that scrolls the page
@@ -340,7 +337,6 @@ internal fun ReaderContentScreen(
     onBack: () -> Unit,
     footer: (@Composable () -> Unit)? = null,
     shabadMenu: ShabadMenu? = null,
-    progress: Float? = null,
     snackbarHostState: SnackbarHostState? = null,
     onReachedEnd: (() -> Unit)? = null,
     autoScroll: Boolean = false,
@@ -411,7 +407,7 @@ internal fun ReaderContentScreen(
     Scaffold(
         modifier = Modifier.nestedScroll(barScroll),
         snackbarHost = { snackbarHostState?.let { SnackbarHost(it) } },
-        topBar = { Column {
+        topBar = {
             TopAppBar(
                 title = {
                     val content = (state as? ReaderState.Loaded)?.content
@@ -463,13 +459,7 @@ internal fun ReaderContentScreen(
                 windowInsets = TopBarInsets,
                 scrollBehavior = scrollBehavior,
             )
-            // How far through (Sukhmani Sahib's ashtpadis): a thin line under the bar.
-            if (progress != null) {
-                Box(Modifier.fillMaxWidth().height(3.dp).background(MaterialTheme.colorScheme.secondaryContainer)) {
-                    Box(Modifier.fillMaxWidth(progress).height(3.dp).background(MaterialTheme.colorScheme.primary))
-                }
-            }
-        } },
+        },
     ) { innerPadding ->
         // Settings are null for a moment while they load from disk.
         val current = settings
@@ -485,10 +475,8 @@ internal fun ReaderContentScreen(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
-                        // A little air below the title; with a progress line
-                        // (Sukhmani Sahib) its own gap instead, so the first line
-                        // doesn't touch it.
-                        top = innerPadding.calculateTopPadding() + if (progress != null) PROGRESS_GAP else TITLE_GAP,
+                        // A little air below the title.
+                        top = innerPadding.calculateTopPadding() + TITLE_GAP,
                         bottom = innerPadding.calculateBottomPadding(),
                     ),
                 ) {
@@ -568,11 +556,8 @@ internal fun ReaderContentScreen(
     }
 }
 
-/** Space between the top bar and the first line of gurbani, except Sukhmani Sahib's (0 looked tight, 0.1.25). */
+/** Space between the top bar and the first line of gurbani (0 looked tight, 0.1.25). */
 private val TITLE_GAP = 4.dp
-
-/** Space between the progress line (Sukhmani Sahib) and the first line of gurbani, in place of [TITLE_GAP]. */
-private val PROGRESS_GAP = 12.dp
 
 /** "Ang 37", or "Ang 37–38" for a shabad spanning pages; null if pages are unknown. */
 private fun angLabel(pages: List<Int>): String? {

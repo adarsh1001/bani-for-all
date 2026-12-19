@@ -514,9 +514,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   title, owner, 0.1.36): the pill alone is the tap target.
   It replaced a separate Go to icon: with Play and Aa, three icons pushed
   "Ashtpadi N" onto a second line. No "of 24" (owner: everyone knows).
-  Then a 3dp progress line with a 12dp gap before the first line
-  (`PROGRESS_GAP`; it replaces the other readers' 4dp `TITLE_GAP` below the
-  top bar, owner kept Sukhmani out of that, 0.1.25). Previous/Next
+  No progress line under the top bar (there was one until 1.9.4; owner: a
+  good idea, but distracting), so the first line sits 4dp below the bar as
+  in the other readers (`TITLE_GAP`). Previous/Next
   after the last line, like Ang pages. Owner's rule: it resets to 1 **only**
   when the last line of ashtpadi 24 has been fully on screen
   (`onReachedEnd`), never just for opening or passing through 24; finishing
