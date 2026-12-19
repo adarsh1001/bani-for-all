@@ -25,7 +25,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import app.baniforall.ui.components.sharpGurmukhi
@@ -65,9 +64,9 @@ import app.baniforall.ui.components.repository
 import app.baniforall.ui.theme.GurmukhiSmallStyle
 import app.baniforall.ui.components.HideStatusBar
 import app.baniforall.ui.components.TopBarInsets
-import app.baniforall.ui.bookmarks.BookmarkButton
+import app.baniforall.ui.bookmarks.WithBookmark
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -168,28 +167,31 @@ fun ShabadScreen(shabadId: String, highlightLineId: String?, onBack: () -> Unit,
     val highlight = if (turned) null else highlightLineId
     // Outside key(id), so turning to another shabad doesn't flash the status bar.
     HideStatusBar()
-    // Shabads (only shabads: not banis, not Angs) can be bookmarked, from the
-    // button beside Aa; it follows the shabad on screen. The line saved is the
-    // one searched for, else the first.
+    // Shabads (only shabads: not banis, not Angs) can be bookmarked and shared,
+    // from ⋮, which follows the shabad on screen. The line saved is the one
+    // searched for, else the first.
+    val context = LocalContext.current
     val savedLineId = highlight ?: (state as? ReaderState.Loaded)?.content?.lines?.firstOrNull()?.id
     // key(id): another shabad starts fresh, at its top with the title bar showing.
     key(id) {
-        ReaderContentScreen(
-            state,
-            highlight,
-            onBack,
-            actions = { if (savedLineId != null) BookmarkButton(id, savedLineId) },
-            onOpenTranslations = onOpenTranslations,
-            footer = {
-                // Each is hidden at the very first or last shabad, and until known.
-                val previous = previousId
-                val next = nextId
-                ShabadTurnButtons(
-                    onPrevious = previous?.let { { turned = true; current = it } },
-                    onNext = next?.let { { turned = true; current = it } },
-                )
-            },
-        )
+        WithBookmark(id, savedLineId) { saved, toggleBookmark ->
+            ReaderContentScreen(
+                state,
+                highlight,
+                onBack,
+                shabadMenu = ShabadMenu(saved, onBookmark = toggleBookmark, onShare = { shareShabad(context, id) }),
+                onOpenTranslations = onOpenTranslations,
+                footer = {
+                    // Each is hidden at the very first or last shabad, and until known.
+                    val previous = previousId
+                    val next = nextId
+                    ShabadTurnButtons(
+                        onPrevious = previous?.let { { turned = true; current = it } },
+                        onNext = next?.let { { turned = true; current = it } },
+                    )
+                },
+            )
+        }
     }
 }
 
@@ -241,7 +243,7 @@ fun AngScreen(sourceId: String, startAng: Int, onBack: () -> Unit, onOpenTransla
  * Previous and Next after the last line of a page (Ang pages, Sukhmani
  * Sahib's ashtpadis), each half of the row; a null label leaves its half
  * empty. With [nextArrow] false, Next is a plain button (Sukhmani Sahib's
- * "Start from 1" on its last page).
+ * "Ashtpadi 1" on its last page).
  */
 @Composable
 internal fun PageTurnButtons(
@@ -315,7 +317,8 @@ internal fun ShabadTurnButtons(onPrevious: (() -> Unit)?, onNext: (() -> Unit)?)
  *
  * @param footer shows after the last line (Previous/Next on Ang pages,
  *   shabads and Sukhmani Sahib).
- * @param actions extra top bar buttons, before Aa.
+ * @param shabadMenu for a shabad: Bookmark and Share, above the settings,
+ *   and a small mark beside the Ang once it's saved.
  * @param progress if given (0-1), a thin progress line under the top bar.
  * @param snackbarHostState for short notices at the bottom.
  * @param onReachedEnd called once the last line has been fully on screen.
@@ -335,7 +338,7 @@ internal fun ReaderContentScreen(
     highlightLineId: String?,
     onBack: () -> Unit,
     footer: (@Composable () -> Unit)? = null,
-    actions: @Composable RowScope.() -> Unit = {},
+    shabadMenu: ShabadMenu? = null,
     progress: Float? = null,
     snackbarHostState: SnackbarHostState? = null,
     onReachedEnd: (() -> Unit)? = null,
@@ -426,7 +429,7 @@ internal fun ReaderContentScreen(
                         content?.titleLatn != null -> Column {
                             Text(content.titleLatn)
                             content.subtitle?.let {
-                                Text(it, style = MaterialTheme.typography.labelMedium)
+                                ReaderSubtitle(it, saved = shabadMenu?.saved == true)
                             }
                         }
                         else -> Text("Shabad")
@@ -438,11 +441,8 @@ internal fun ReaderContentScreen(
                     }
                 },
                 actions = {
-                    actions()
                     if (autoScroll) AutoScrollButton(playing) { playing = !playing }
-                    IconButton(onClick = { showSettings = true }) {
-                        Icon(Icons.Outlined.Settings, contentDescription = "Reader settings")
-                    }
+                    ReaderMenuButton(isShabad = shabadMenu != null) { showSettings = true }
                 },
                 // The title, back arrow and Aa icon follow the text color setting,
                 // so the whole page reads in one color.
@@ -536,6 +536,18 @@ internal fun ReaderContentScreen(
             current,
             onDismiss = { showSettings = false },
             showScrollSpeed = autoScroll,
+            // Either one closes the sheet: what comes next has its own.
+            actions = shabadMenu?.let { menu ->
+                {
+                    ShabadActions(
+                        ShabadMenu(
+                            menu.saved,
+                            onBookmark = { showSettings = false; menu.onBookmark() },
+                            onShare = { showSettings = false; menu.onShare() },
+                        )
+                    )
+                }
+            },
             translation = TranslationMenu(
                 scope = translationScope,
                 choice = choice,

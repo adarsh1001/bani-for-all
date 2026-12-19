@@ -50,7 +50,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 
 - **Feature tests** in `app/src/test` (since 0.1.33), one or more per main
   feature: search (first letters, ranking, filters, Angs, Recent), banis
-  (Nitnem, More banis, morning Next), readers (marker joining, vishraams, the top line on whole pixels, a shabad's Previous/Next,
+  (Nitnem, More banis, morning Next), readers (a shabad's ⋮ and what Share sends, marker joining, vishraams, the top line on whole pixels, a shabad's Previous/Next,
   Sukhmani's 24 pages, reader defaults, auto-scroll speeds), bookmarks
   (and sharing a folder, and opening a shared file), Track (and its haptics), backup (export/import),
   translations (import only our exact files, delete, opening a file; the
@@ -213,8 +213,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     too strict: on a 384dp-wide Galaxy S25+ a long name missed by ~5dp and
     the whole grid went one per row.) Minimum heights, never fixed ones; a
     row's tiles share the tallest one's height.
-- **Reader settings** (the gear in the reader's top bar; it was an Aa icon
-  until 1.5.0, and "the Aa sheet" below means its Text page): owner's design
+- **Reader settings** (⋮ in the reader's top bar, see "Shabad
+  menu"; it was an Aa icon until 1.5.0, a gear until 1.8.4, and "the Aa sheet" below means its Text page): owner's design
   A, "Reader settings: one button for text and translation" on the keypad
   canvas (Dec 2026). A menu in the sheet: **Text** (everything that was the
   Aa sheet except Scroll speed), **Translation**, and in banis **Scroll
@@ -249,6 +249,19 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   next idea.
   The page background is `colorScheme.background` in both modes (light is a
   tinted near-white, not #FFFFFF).
+- **Shabad menu** (`ui/reader/ShabadMenu.kt`; owner's idea, design A of
+  "Shabad: one button for bookmark, share and settings" on the keypad
+  canvas, Dec 19, 2026): in shabads one ⋮ replaces the bookmark button and
+  the gear (the bookmark sat too close to the title; a third icon wouldn't
+  fit). It opens the reader settings sheet with Bookmark and Share side by
+  side on top, in place of its title; 52dp high, lower than the settings
+  rows (owner: 88dp was too big). A saved shabad shows a small filled
+  bookmark beside its Ang. Banis and Angs have neither, but show the same ⋮
+  (owner: consistent), opening only the settings, under their title; Play
+  stays beside it in banis. **Share sends only the link** (owner: no gurbani, no words of
+  ours): `https://shabados.com/g/<shabad ID>/`, Shabad OS's page for it
+  (checked for all ten scriptures), as plain text through Android's share
+  sheet; no internet permission.
 - App settings (`ui/settings/`): a menu of four pages, Appearance,
   Translations, Backup and About (owner-approved mockups on the keypad
   canvas linked below; Backup and Translations came later, without one).
@@ -299,7 +312,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     app"). A confirmation lists what's replaced and what stays. The page
     says the file is plain text, readable by anyone who has it.
   - **Translations** (`TranslationsScreen`, `data/TranslationsRepository.kt`;
-    owner's spec, Dec 19, 2026): teekas and translations as add-on files,
+    owner's spec, Dec 19, 2026; its icon is our own ੳ to A,
+    `GurmukhiToEnglish.kt`, not Material's Japanese one): teekas and translations as add-on files,
     never bundled. The page explains that the app has no internet, so each
     comes as a file: Download (opens our release in the browser), then
     come back and Import (file picker). Sections by script ("Gurmukhi"
@@ -487,8 +501,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   when the last line of ashtpadi 24 has been fully on screen
   (`onReachedEnd`), never just for opening or passing through 24; finishing
   isn't announced (a "complete" note was removed: **no sentences of ours in
-  the reader**, only controls). Last page: "‹ Ashtpadi 23" and "Start from
-  1". Previous/Next buttons (here and on Ang pages) use Material's
+  the reader**, only controls). Last page: "‹ Ashtpadi 23" and
+  "Ashtpadi 1", no arrow (owner, Dec 19, 2026; was "Start from 1", a
+  sentence of ours). Previous/Next buttons (here and on Ang pages) use Material's
   icon-button padding, 16dp on the icon side (`ICON_START_PADDING`,
   `ICON_END_PADDING`); with 24dp both sides "Ashtpadi 23" wrapped on the
   left button. No progress on the home card (owner: not now). All other
@@ -539,8 +554,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 - **Bookmarks** (`ui/bookmarks/`, `data/BookmarksRepository.kt`,
   `data/user/UserDatabase.kt`), owner's spec:
   - **Shabads only** (opened in `ShabadScreen`: from search, home's recent
-    searches or a folder), never banis or Angs. Button left of Aa in the
-    reader: outlined = not saved, tap opens "Save to folder" (folders, then
+    searches or a folder), never banis or Angs. Bookmark in the
+    reader's ⋮ (see "Shabad menu"): outlined = not saved, tap opens "Save to folder" (folders, then
     "New folder" last; only "New folder" when there are none); filled =
     saved, tap removes it in one step with a "Bookmark removed" toast.
   - One folder per shabad (the bookmarks table's key is the shabad ID);
@@ -719,7 +734,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 - Feature packages (`ui/home`, `ui/bookmarks`, `ui/track`, `ui/reader`,
   `ui/search`, `ui/settings`, `ui/maala`) depend on `ui/components` and
   `ui/theme`, not on each other (only navigation wires them together, and
-  the reader shows bookmarks' `BookmarkButton`). Anything two features
+  the reader uses bookmarks' `WithBookmark`). Anything two features
   share goes in `ui/components` (Dec 2026 tidy): `PageScaffold` (the
   frame most pages use), `Sheets.kt` (`ActionsSheet`, `SheetButtons`),
   `FileImport.kt` (`fileImporter`: file picker, reading, error dialog),
@@ -921,18 +936,6 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   keypad still fit. If a line of gurbani is ever shared as text (not just
   the link), convert its marks for other fonts (the old table is in git,
   `tools/build-db/build_db.py` before Dec 19, 2026).
-
-- **Next up: share a shabad as a Shabad OS link** (owner, Dec 19, 2026;
-  easy). Our shabad IDs are Shabad OS's line-group IDs, the ones in their
-  site's URLs: shabad 8K4 is `https://shabados.com/g/8K4/`. A share
-  button in the shabad reader (search, Recent, Bookmarks; not banis, and
-  not Ang pages unless their site has page links) opens Android's share
-  sheet with plain text (`ACTION_SEND`, as sharing a folder does): no
-  internet permission, the app never opens the link itself. Proposed, to
-  confirm with the owner: an icon in the top bar beside the bookmark, and
-  the text = the line (searched-for, else first, as the bookmark saves),
-  "Sri Guru Granth Sahib, Ang 212", then the link. Before building, check
-  a Dasam Granth shabad's link works the same way on their site.
 
 0. **Web version from the same codebase** (Compose Multiplatform, web target):
    follow the step-by-step plan in `docs/web-support.md`, one step at a time,

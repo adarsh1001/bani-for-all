@@ -1,0 +1,118 @@
+package app.baniforall.ui.reader
+
+import android.content.Context
+import android.content.Intent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+
+/**
+ * What a shabad's ⋮ offers above the reader settings (our design A, "Shabad:
+ * one button for bookmark, share and settings" on the keypad canvas). Shabads
+ * only: in banis and Angs ⋮ has just the settings.
+ */
+internal class ShabadMenu(val saved: Boolean, val onBookmark: () -> Unit, val onShare: () -> Unit)
+
+/**
+ * The last button of every reader's top bar: ⋮, the same in shabads, banis and
+ * Angs (a gear where there are only settings looked like a mistake beside it).
+ */
+@Composable
+internal fun ReaderMenuButton(isShabad: Boolean, onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(
+            Icons.Default.MoreVert,
+            contentDescription = if (isShabad) "Bookmark, share and reader settings" else "Reader settings",
+        )
+    }
+}
+
+/** "Ang 212" under the title, with a small bookmark beside it if the shabad is saved. */
+@Composable
+internal fun ReaderSubtitle(text: String, saved: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(text, style = MaterialTheme.typography.labelMedium)
+        if (saved) Icon(Icons.Filled.Bookmark, contentDescription = "Bookmarked", modifier = Modifier.size(14.dp))
+    }
+}
+
+/** Bookmark and Share side by side, lower than the settings rows under them. */
+@Composable
+internal fun ShabadActions(menu: ShabadMenu) {
+    Row(Modifier.fillMaxWidth().padding(bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ActionButton(
+            icon = if (menu.saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+            label = if (menu.saved) "Bookmarked" else "Bookmark",
+            onClick = menu.onBookmark,
+            active = menu.saved,
+            // For TalkBack: "Bookmarked" alone doesn't say what a tap does.
+            modifier = Modifier.weight(1f).semantics {
+                if (menu.saved) onClick(label = "Remove bookmark", action = null)
+            },
+        )
+        ActionButton(Icons.Outlined.Share, "Share", menu.onShare, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun ActionButton(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    active: Boolean = false,
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        color = if (active) colors.primaryContainer else colors.surfaceContainerHigh,
+        contentColor = if (active) colors.onPrimaryContainer else colors.onSurface,
+    ) {
+        Row(
+            Modifier.heightIn(min = 52.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+/** A shabad's page on Shabad OS's site: their URLs use the same shabad IDs as our data. */
+internal fun shabadLink(shabadId: String) = "https://shabados.com/g/$shabadId/"
+
+/**
+ * Opens Android's share sheet with the shabad's link and nothing else: no
+ * gurbani (other apps' fonts don't know Sant Lipi's marks) and no words of
+ * ours. We never open the link ourselves, so this needs no internet permission.
+ */
+internal fun shareShabad(context: Context, shabadId: String) {
+    val send = Intent(Intent.ACTION_SEND)
+        .setType("text/plain")
+        .putExtra(Intent.EXTRA_TEXT, shabadLink(shabadId))
+    context.startActivity(Intent.createChooser(send, null))
+}

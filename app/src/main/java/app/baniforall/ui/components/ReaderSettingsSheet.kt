@@ -74,13 +74,15 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
- * Reader settings (the gear in the reader's top bar; our design A, Dec 2026,
+ * Reader settings (⋮ in the reader's top bar; our design A, Dec 2026,
  * "Reader settings: one button for text and translation" on the keypad
  * canvas): a menu of Text, Translation and, in banis, Scroll speed, each
  * opening its own page inside the sheet. Changes are saved immediately, so
  * the text behind the sheet updates as you drag.
  *
  * @param translation what the Translation item offers here; null hides it.
+ * @param actions shown above the menu in place of its title (a shabad's
+ *   Bookmark and Share: with them it's more than settings).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -89,6 +91,7 @@ fun ReaderSettingsSheet(
     onDismiss: () -> Unit,
     showScrollSpeed: Boolean = false,
     translation: TranslationMenu? = null,
+    actions: (@Composable () -> Unit)? = null,
 ) {
     var page by rememberSaveable { mutableStateOf(SettingsPage.MENU) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -99,7 +102,7 @@ fun ReaderSettingsSheet(
                 .padding(bottom = 24.dp)
         ) {
             when (page) {
-                SettingsPage.MENU -> SettingsMenu(settings, showScrollSpeed, translation) { page = it }
+                SettingsPage.MENU -> SettingsMenu(settings, showScrollSpeed, translation, actions) { page = it }
                 SettingsPage.TEXT -> {
                     PageHeader("Text") { page = SettingsPage.MENU }
                     TextSettings(settings)
@@ -143,13 +146,18 @@ private fun SettingsMenu(
     settings: ReaderSettings,
     showScrollSpeed: Boolean,
     translation: TranslationMenu?,
+    actions: (@Composable () -> Unit)?,
     open: (SettingsPage) -> Unit,
 ) {
-    Text(
-        "Reader settings",
-        style = MaterialTheme.typography.titleLarge,
-        modifier = Modifier.padding(bottom = 16.dp),
-    )
+    if (actions != null) {
+        actions()
+    } else {
+        Text(
+            "Reader settings",
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(bottom = 16.dp),
+        )
+    }
     val rows = buildList<@Composable (RoundedCornerShape) -> Unit> {
         add { shape -> MenuRow(Icons.Default.TextFields, "Text", "Size, thickness, spacing, colors", shape) { open(SettingsPage.TEXT) } }
         if (translation != null) add { shape ->

@@ -1,11 +1,6 @@
 package app.baniforall.ui.bookmarks
 
 import app.baniforall.ui.components.toast
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,15 +16,18 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
- * The reader's bookmark button, beside Aa, for shabads only. Outlined: tap to
- * pick a folder (or make one) and save the shabad there. Filled: it's
- * bookmarked; tap to remove it, in one step, with a "Bookmark removed" toast.
- * A shabad is in at most one folder.
+ * Shows [content] with a shabad's bookmark: whether it's saved, and what
+ * tapping Bookmark does. Not saved: pick a folder (or make one) and save it
+ * there. Saved: remove it, in one step, with a "Bookmark removed" toast. A
+ * shabad is in at most one folder. The folder sheets are shown from here, so
+ * the menu that was tapped can close first.
+ *
+ * @param lineId the line to save with it; null until the shabad has loaded.
  */
 @Composable
-fun BookmarkButton(shabadId: String, lineId: String) {
+fun WithBookmark(shabadId: String, lineId: String?, content: @Composable (saved: Boolean, onToggle: () -> Unit) -> Unit) {
     val bookmarks = bookmarksRepository()
-    // Null until read, so the button never flashes outlined before filling in.
+    // Null until read, so a tap before that can't do the wrong thing.
     val saved by remember(shabadId) { bookmarks.bookmark(shabadId).map { it != null } }
         .collectAsStateWithLifecycle(initialValue = null)
     val folders by bookmarks.folders.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -38,23 +36,18 @@ fun BookmarkButton(shabadId: String, lineId: String) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
-    val isSaved = saved ?: return
-    IconButton(onClick = {
-        if (isSaved) {
-            scope.launch {
+    content(saved == true) {
+        when (saved) {
+            null -> Unit
+            true -> scope.launch {
                 bookmarks.remove(shabadId)
                 toast(context, "Bookmark removed")
             }
-        } else {
-            picking = true
+            false -> picking = true
         }
-    }) {
-        Icon(
-            if (isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-            contentDescription = if (isSaved) "Remove bookmark" else "Bookmark",
-        )
     }
 
+    if (lineId == null) return
     if (picking) {
         FolderPickerSheet(
             title = "Save to folder",
