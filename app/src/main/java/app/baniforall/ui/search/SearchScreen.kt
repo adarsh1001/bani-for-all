@@ -599,7 +599,7 @@ private fun RecentList(
 private val SEARCH_TEXT = ReaderSettings()
 
 // Recent's Gurmukhi text size, as a fraction of the reader's default size (36):
-// 18sp, smaller than results (RESULT_SIZE), a compact list of reminders.
+// 19sp, smaller than results (RESULT_SIZE), a compact list of reminders.
 private const val RECENT_SIZE = 0.5f
 
 // Space above and below the text in each Recent row (4dp, then 8dp, looked cramped).

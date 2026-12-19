@@ -43,7 +43,7 @@ import app.baniforall.ui.theme.gurmukhiFont
 
 /**
  * Gurmukhi text size of search results and a bookmark folder's shabads, as a
- * fraction of the reader's default size (36): 23.4sp. They are lists to scan,
+ * fraction of the reader's default size (38): 24.7sp. They are lists to scan,
  * so smaller than the reader.
  */
 const val RESULT_SIZE = 0.65f
@@ -186,7 +186,7 @@ private val EVEN_LINES = LineHeightStyle(alignment = LineHeightStyle.Alignment.C
  * far apart as the lines of a wrapped one (our rule since 0.1.x).
  *
  * Needed because when a line height is shorter than the font asks for (Sant
- * Lipi wants 1.66x; the default spacing is 1.4x), Compose adds padding above
+ * Lipi wants 1.66x; the default spacing is 1.3x), Compose adds padding above
  * the first line and below the last one so tall marks aren't cut off, but not
  * between wrapped lines, which spread separate lines further apart (seen in
  * 1.8.0). Marks may reach a little into the next line's space, exactly as
@@ -214,7 +214,8 @@ private fun Modifier.evenLines(fontSizePx: Float, lineHeight: Float): Modifier =
  * ends on average 0.15x the size from the top edge and the lowest one 0.25x
  * from the bottom. So a highlight filling it hugged the next line. Without
  * the difference, its edges are as far from its own text (0.15x) and from the
- * lines around it (0.25x) above as below. The top edge was right as it was.
+ * lines around it (0.25x) above as below. (At spacing 1.4; at any other both
+ * change alike, so the difference stays 0.1x.) The top edge was right as it was.
  */
 private const val HIGHLIGHT_TRIM = 0.1f
 

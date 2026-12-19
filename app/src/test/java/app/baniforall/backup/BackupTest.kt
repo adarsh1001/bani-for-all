@@ -136,7 +136,7 @@ class BackupTest {
 
         assertEquals(0, bookmarks.count.first())
         assertTrue(bookmarks.folders.first().isEmpty())
-        assertEquals(450, settings.reader.first().fontWeight) // back to the default
+        assertEquals(400, settings.reader.first().fontWeight) // back to the default
         assertEquals(6, track.counters.first().single().count) // trackers untouched
     }
 

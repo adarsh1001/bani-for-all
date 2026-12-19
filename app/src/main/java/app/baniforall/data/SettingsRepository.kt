@@ -40,14 +40,14 @@ data class ReaderSettings(
     }
 
     companion object {
-        const val DEFAULT_SIZE = 36f
+        const val DEFAULT_SIZE = 38f
         const val DEFAULT_VISHRAAM_COLORS = false
         const val MIN_SIZE = 18f
         const val MAX_SIZE = 48f
-        const val DEFAULT_WEIGHT = 450
+        const val DEFAULT_WEIGHT = 400
         const val MIN_WEIGHT = 300
         const val MAX_WEIGHT = 800
-        const val DEFAULT_LINE_SPACING = 1.4f
+        const val DEFAULT_LINE_SPACING = 1.3f
         const val MIN_LINE_SPACING = 1.2f
         const val MAX_LINE_SPACING = 2.4f
 

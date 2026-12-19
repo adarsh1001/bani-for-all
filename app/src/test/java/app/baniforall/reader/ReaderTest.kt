@@ -111,9 +111,9 @@ class ReaderTest {
     @Test
     fun `reader defaults are the ones we chose`() {
         val defaults = ReaderSettings()
-        assertEquals(36f, defaults.gurmukhiSize)
-        assertEquals(450, defaults.fontWeight)
-        assertEquals(1.4f, defaults.lineSpacing)
+        assertEquals(38f, defaults.gurmukhiSize)
+        assertEquals(400, defaults.fontWeight)
+        assertEquals(1.3f, defaults.lineSpacing)
         assertFalse(defaults.vishraamColors)
     }
 
