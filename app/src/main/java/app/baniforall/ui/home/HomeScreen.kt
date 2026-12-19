@@ -354,7 +354,7 @@ private fun BookmarksSection(bookmarks: List<HomeBookmark>, onOpen: (HomeBookmar
                         }
                         Text(
                             withoutVishraams(bookmark.hit.gurmukhi),
-                            style = sharpGurmukhi(GurmukhiSmallStyle.copy(fontSize = 18.sp, lineHeight = 28.sp)),
+                            style = sharpGurmukhi(GurmukhiSmallStyle.copy(fontSize = 20.sp, lineHeight = 31.sp)),
                             minLines = 2,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -401,7 +401,7 @@ private fun RecentSection(recent: List<SearchHit>, onOpen: (SearchHit) -> Unit, 
                         Column(Modifier.weight(1f)) {
                             Text(
                                 withoutVishraams(hit.gurmukhi),
-                                style = sharpGurmukhi(GurmukhiSmallStyle.copy(fontSize = 18.sp, lineHeight = 28.sp)),
+                                style = sharpGurmukhi(GurmukhiSmallStyle.copy(fontSize = 20.sp, lineHeight = 31.sp)),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )

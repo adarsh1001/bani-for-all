@@ -61,7 +61,7 @@ import app.baniforall.ui.components.ReaderSettingsSheet
 import app.baniforall.ui.components.color
 import app.baniforall.ui.components.readerSettings
 import app.baniforall.ui.components.repository
-import app.baniforall.ui.theme.GurmukhiSmallStyle
+import app.baniforall.ui.theme.BaniNameStyle
 import app.baniforall.ui.components.HideStatusBar
 import app.baniforall.ui.components.TopBarInsets
 import app.baniforall.ui.bookmarks.WithBookmark
@@ -418,7 +418,7 @@ internal fun ReaderContentScreen(
                     when {
                         // A bani: Gurmukhi name, English name underneath.
                         content?.titleGuru != null -> Column {
-                            Text(content.titleGuru, style = sharpGurmukhi(GurmukhiSmallStyle))
+                            Text(content.titleGuru, style = sharpGurmukhi(BaniNameStyle))
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 content.titleLatn?.let {
                                     Text(it, style = MaterialTheme.typography.labelMedium, maxLines = 1)

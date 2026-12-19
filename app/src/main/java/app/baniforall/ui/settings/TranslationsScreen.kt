@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.baniforall.ui.components.sharpGurmukhi
 import app.baniforall.data.Translation
@@ -181,7 +182,7 @@ private fun InstalledRow(t: Translation, bytes: Long, shape: Shape, onDelete: ()
         ) {
             IconBadge(Icons.Outlined.CheckCircle, 40.dp)
             Column(Modifier.weight(1f)) {
-                Text(t.namePa, style = sharpGurmukhi(MaterialTheme.typography.bodyLarge))
+                Text(t.namePa, style = sharpGurmukhi(MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp, lineHeight = 27.sp)))
                 Text(
                     "${t.nameEn} · ${fileSize(bytes)}",
                     style = MaterialTheme.typography.bodyMedium,
@@ -211,7 +212,7 @@ private fun TranslationCard(
                 Column {
                     Text(
                         translation.namePa,
-                        style = sharpGurmukhi(MaterialTheme.typography.titleMedium),
+                        style = sharpGurmukhi(MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 27.sp)),
                     )
                     Text(
                         translation.nameEn,

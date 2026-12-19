@@ -540,7 +540,7 @@ private fun AngRow(hit: AngHit, settings: ReaderSettings, onOpen: () -> Unit) {
             GurbaniLine(
                 gurmukhi = hit.firstLine,
                 translit = hit.firstLineTranslit,
-                size = settings.gurmukhiSize * RECENT_SIZE,
+                size = settings.gurmukhiSize * ANG_LINE_SIZE,
                 vishraamColors = settings.vishraamColors,
                 fontWeight = settings.fontWeight,
                 lineSpacing = settings.lineSpacing,
@@ -596,12 +596,15 @@ private fun RecentList(
 
 // Search never follows the reader's settings (size, thickness, spacing, vishraam
 // colors, text color): those belong to the reader alone. It always uses the
-// reader's defaults: size 36, weight 450, spacing 1.4, no vishraam colors.
+// reader's defaults.
 private val SEARCH_TEXT = ReaderSettings()
 
-// Recent's Gurmukhi text size, as a fraction of the reader's default size (36):
-// 19sp, smaller than results (RESULT_SIZE), a compact list of reminders.
-private const val RECENT_SIZE = 0.5f
+// Recent's Gurmukhi text size, as a fraction of the reader's default size: 21sp,
+// smaller than results (RESULT_SIZE), a compact list of reminders.
+private const val RECENT_SIZE = 21f / ReaderSettings.DEFAULT_SIZE
+
+// An Ang result's first line, under its heading: 19sp.
+private const val ANG_LINE_SIZE = 0.5f
 
 // Space above and below the text in each Recent row (4dp, then 8dp, looked cramped).
 private val RECENT_ROW_PADDING = 12.dp

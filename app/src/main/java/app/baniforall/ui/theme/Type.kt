@@ -49,7 +49,19 @@ val GurbaniTextStyle = TextStyle(
     lineHeight = 38.sp,
 )
 
-/** Smaller Gurmukhi, e.g. in titles and the search box. */
+/**
+ * A bani's name: on the Nitnem and More banis pages, and the reader's title.
+ * 2sp over [GurmukhiSmallStyle], as Sant Lipi's letters are smaller than
+ * Noto's were (1.8.0).
+ */
+val BaniNameStyle = TextStyle(
+    fontFamily = GurmukhiFont,
+    fontWeight = FontWeight(DEFAULT_GURMUKHI_WEIGHT),
+    fontSize = 21.sp,
+    lineHeight = 33.sp,
+)
+
+/** Smaller Gurmukhi, e.g. in the search box and sheet titles. */
 val GurmukhiSmallStyle = TextStyle(
     fontFamily = GurmukhiFont,
     fontWeight = FontWeight(DEFAULT_GURMUKHI_WEIGHT),

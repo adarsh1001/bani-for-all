@@ -142,6 +142,13 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   **no license**, so they can't be used without the holders' permission. Other OFL
   options (all on Google Fonts): Google Sans, Noto Serif Gurmukhi, Tiro, Mukta
   Mahee, Anek, Baloo Paaji 2.
+- **Sant Lipi looks smaller than Noto did**, so after 1.9.3 the owner raised
+  the Gurmukhi by 2sp in the places they named: Recent in search (21), Recent
+  searches and bookmark cards on home (20), bani names on the Nitnem and More
+  banis pages and in the reader's title (21, `BaniNameStyle`), Nitnem's
+  numbers (20), a translation's name in Settings > Translations (18). The
+  rest is unchanged unless the owner asks; the reader's text never was part
+  of this.
 - Bani display-name overrides are in `GurbaniRepository.display()`: "Rehras Sahib"
   (no "(S.)"), "Japji Sahib", "Tav Prasad Savaiye" (no "(Sravag Sudh)"), and BNCP
   as "Chaupai Sahib" / ਚੌਪਈ ਸਾਹਿਬ (owner: as in gutkas and other apps; was
@@ -537,7 +544,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   https://claude.ai/artifact/8dGF36Z1TD9qnDL8zDUfeK
 - Search text sizes (owner's choice), as fractions of the reader's
   **default** size 38: results 0.65× with source · Ang underneath; Recent
-  0.5×, line only (`RESULT_SIZE`, `RECENT_SIZE`).
+  21sp, line only (`RESULT_SIZE`, `RECENT_SIZE`; 19sp until 1.9.3); an Ang
+  result's first line 0.5× (`ANG_LINE_SIZE`).
   Search never follows the reader settings (owner: reader settings apply to
   the reader only); it uses the defaults (`SEARCH_TEXT`). Recent rows have 12dp
   above and below the text (`RECENT_ROW_PADDING`); result rows 8dp (`RESULT_ROW_PADDING`; 4dp until
@@ -946,7 +954,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 - **Sant Lipi: what's left of the retune** (the reader's defaults are done:
   38, 400, 1.3). Check ~10 marked lines on the S25+ against shabados.com
   (e.g. ਕਥ︁ਯੋ open yayya, line 00AA; ਸਗਲਂ‍ੀ, 0QM8; ਗਉੜੀ₂, J88V), then with the
-  owner if needed: teeka 0.7 and its line height, search and Recent sizes;
+  owner if needed: teeka 0.7 and its line height, search result size;
   check FitColumnsGrid, the one-line search bar and the keypad still fit.
 
 0. **Web version from the same codebase** (Compose Multiplatform, web target):

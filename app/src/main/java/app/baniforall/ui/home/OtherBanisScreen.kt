@@ -59,6 +59,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.baniforall.data.db.BaniEntity
 import app.baniforall.ui.components.repository
+import app.baniforall.ui.theme.BaniNameStyle
 import app.baniforall.ui.theme.GurmukhiSmallStyle
 
 /**
@@ -210,7 +211,7 @@ private fun BaniRow(entry: BaniEntry, onOpen: () -> Unit, onTogglePin: () -> Uni
             // The names take the width the pin leaves, so a long one wraps
             // beside the pin, never under it.
             Column(Modifier.weight(1f).padding(start = 16.dp, top = 12.dp, bottom = 12.dp)) {
-                Text(bani.nameGuru, style = sharpGurmukhi(GurmukhiSmallStyle))
+                Text(bani.nameGuru, style = sharpGurmukhi(BaniNameStyle))
                 Text(
                     bani.nameLatn,
                     style = MaterialTheme.typography.bodyMedium,
@@ -273,13 +274,13 @@ private fun NitnemContents(banis: List<BaniEntity>, onOpenBani: (String) -> Unit
             ) {
                 Text(
                     gurmukhiNumber(i + 1),
-                    style = GurmukhiSmallStyle.copy(fontSize = 18.sp, lineHeight = 24.sp),
+                    style = GurmukhiSmallStyle.copy(fontSize = 20.sp, lineHeight = 27.sp),
                     color = MaterialTheme.colorScheme.primary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.widthIn(min = 24.dp),
                 )
                 Column(Modifier.weight(1f)) {
-                    Text(bani.nameGuru, style = sharpGurmukhi(GurmukhiSmallStyle))
+                    Text(bani.nameGuru, style = sharpGurmukhi(BaniNameStyle))
                     Text(
                         bani.nameLatn,
                         style = MaterialTheme.typography.bodyMedium,
