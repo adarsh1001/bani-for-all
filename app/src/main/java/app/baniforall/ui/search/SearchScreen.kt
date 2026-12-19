@@ -381,9 +381,9 @@ private fun CyclingHint(mode: InputMode) {
         lineHeight = HINT_LINE_HEIGHT,
         lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
     )
-    // Gurmukhi at the size it's typed in. Relative to the English beside it
-    // (em), so both shrink together.
-    val gurmukhi = sharpGurmukhi(GurmukhiSmallStyle)
+    // Gurmukhi just under the size it's typed in (21sp). Relative to the
+    // English beside it (em), so both shrink together.
+    val gurmukhi = sharpGurmukhi(GurmukhiSmallStyle.copy(fontSize = 20.sp))
     val gurmukhiSpan = SpanStyle(
         fontFamily = gurmukhi.fontFamily,
         fontWeight = gurmukhi.fontWeight,
@@ -420,7 +420,7 @@ private fun CyclingHint(mode: InputMode) {
 private const val HINT_INTERVAL_MS = 2_000L
 private val HINT_MIN_SIZE = 12.sp
 
-// Room for Sant Lipi at 21sp (it asks for 1.66x its size).
+// Room for Sant Lipi at 20sp (it asks for 1.66x its size).
 private val HINT_LINE_HEIGHT = 36.sp
 
 /** ਗੁਰਮੁਖੀ / ABC, a small two-way switch at the end of the search pill. */

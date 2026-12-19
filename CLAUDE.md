@@ -145,11 +145,12 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 - **Sant Lipi looks smaller than Noto did**, so after 1.9.3 the owner set
   one size, **21sp** (`GurmukhiSmallStyle`), for all Gurmukhi outside the
   reader's text and search results: Recent, an Ang result's line, the search
-  box and the Gurmukhi in its hint, home's Recent searches,
+  box, home's Recent searches,
   Nitnem and More banis (names and numbers), the reader's bani title,
   Track's pankti and its wheel, the bookmark long-press menu, and the
   translation's name in Reader settings. Exceptions: home's
-  bookmark cards (19, owner, after 1.9.4), the translation's name
+  bookmark cards (19) and the Gurmukhi in the search hint (20; both
+  owner, after 1.9.4), the translation's name
   in Settings > Translations (18) and home's new-user tip (14, inside an
   English sentence). The reader's text was never part of this.
   Search's Recent is as thick as home's (500, not the reader's 400; owner).
