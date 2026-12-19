@@ -38,6 +38,26 @@ class ReaderTest {
     }
 
     @Test
+    fun `gurbani is stored exactly as Shabad OS writes it, Sant Lipi marks included`() = runBlocking {
+        val db = TestData.gurbaniDatabase().openHelper.readableDatabase
+        fun text(id: String) = db.query("SELECT gurmukhi FROM lines WHERE id = ?", arrayOf(id)).use { c -> c.moveToFirst(); c.getString(0) }
+        // The open yayya (VS2), bindi before bihari (a joiner), a mark after
+        // bindi (VS1) and a heading's subscript numeral: none converted.
+        assertEquals("ਕਬ ਸ\uFE01ਯਾਮ ਕਵਿੱਤਨ ਮੱਧ ਕਥ\uFE01ਯੋ ॥", text("00AA"))
+        assertEquals("ਸਗਲਂ\u200Dੀ ਸਉਦਂ\u200Dੀ; ਤੋਟਾ ਆਵੈ ॥", text("0QM8"))
+        assertEquals("ਕਬੀਰ. ਭਲੀ ਭਈ ਜੋ ਭਉ ਪਰਿਆ; ਦਿਸਾ ਗਈਂ\uFE00 ਸਭ ਭੂਲਿ ॥", text("0FJ0"))
+        assertEquals("ਗਉੜੀ₂ ਮਹਲਾ ੫ ॥", text("J88V"))
+    }
+
+    @Test
+    fun `display rules leave the Sant Lipi marks alone`() {
+        // Hiding vishraams drops only ; , . and keeps the marks for the font.
+        assertEquals("ਸਗਲਂ\u200Dੀ ਸਉਦਂ\u200Dੀ ਤੋਟਾ ਆਵੈ ॥", withoutVishraams("ਸਗਲਂ\u200Dੀ ਸਉਦਂ\u200Dੀ; ਤੋਟਾ ਆਵੈ ॥"))
+        assertEquals("ਕਬ ਸ\uFE01ਯਾਮ ਕਥ\uFE01ਯੋ ॥", keepMarkersTogether("ਕਬ ਸ\uFE01ਯਾਮ ਕਥ\uFE01ਯੋ ॥"))
+        assertEquals("ਗਉੜੀ₂ ਮਹਲਾ ੫ ॥", keepMarkersTogether("ਗਉੜੀ₂ ਮਹਲਾ ੫ ॥"))
+    }
+
+    @Test
     fun `a lone double danda and Rahau wrap as before`() {
         assertEquals("ਸਚੁ ॥", keepMarkersTogether("ਸਚੁ ॥"))
         assertEquals("ਸਚੁ ॥ ਰਹਾਉ ॥", keepMarkersTogether("ਸਚੁ ॥ ਰਹਾਉ ॥"))

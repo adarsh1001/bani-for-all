@@ -72,26 +72,12 @@ VOWEL_CARRIERS = {
 MARKUP = re.compile("[︀-️‌‍₀-₉]")
 VISHRAAMS = ";,."
 
-# The source text follows Sant Lipi conventions, which only the Sant Lipi font
-# renders. Convert them to standard Unicode so any Gurmukhi font works.
-# Table copied from Shabad OS's gurmukhi library (MIT):
-# packages/gurmukhi/src/unicode.rs, SANT_LIPI_TO_UNICODE_CONSORTIUM_REPLACEMENTS.
-SANT_LIPI_TO_UNICODE = [
-    ("︀︁ਯ", "੍ਯ"),  # half-yayya (pairin) variants
-    ("︀ਯ", "੍ਯ"),
-    ("︁ਯ", "ਯ"),
-    ("ਂ‍ੀ", "ੀਂ"),  # bindi written before bihari
-    # Not in upstream's table: a Sant Lipi presentation hint after bindi
-    # (e.g. ਜਾਈਂ︀). Standard fonts ignore it, so drop it.
-    ("ਂ︀", "ਂ"),
-]
-SANT_LIPI_LEFTOVER = re.compile("[︀-️‍]")
-
-
-def sant_lipi_to_unicode(text: str) -> str:
-    for old, new in SANT_LIPI_TO_UNICODE:
-        text = text.replace(old, new)
-    return text
+# The text is stored exactly as Shabad OS writes it, Sant Lipi marks included
+# (variation selectors on yayya, a joiner where bindi comes before bihari,
+# subscript numerals in some headings). The app draws it in Sant Lipi, the
+# font made for it, so nothing is converted (Shabad OS's terms: no changes).
+# Until Dec 2026 we converted the marks to standard Unicode for Noto Sans
+# Gurmukhi, which lost some forms (e.g. the open yayya).
 
 
 def is_gurmukhi_letter(c: str) -> bool:
@@ -225,14 +211,11 @@ def build(out: Path, commit: str, commit_date: str) -> dict[str, int]:
     line_order += unplaced
 
     print(f"Writing {len(line_order)} lines")
-    leftover_markup: list[tuple[str, str]] = []
     for ord_, line_id in enumerate(line_order):
         content = lines[line_id]["content"]
         # Lines can have several primary readings; the first is the preferred one.
         primary = next(c for c in content if c["type"] == "primary")
-        text = sant_lipi_to_unicode(primary["data"])
-        if SANT_LIPI_LEFTOVER.search(text):
-            leftover_markup.append((line_id, text))
+        text = primary["data"]
         translit = transliterate(text) if transliterate else None
         db.execute(
             "INSERT INTO lines VALUES (?,?,?,?,?,?,?,?,?)",
@@ -266,11 +249,7 @@ def build(out: Path, commit: str, commit_date: str) -> dict[str, int]:
     db.execute("VACUUM")
     db.close()
 
-    for line_id, text in leftover_markup[:10]:
-        print(f"  unconverted Sant Lipi markup in {line_id}: {text!r}", file=sys.stderr)
-
     return {
-        "unconverted_markup": len(leftover_markup),
         "sources": len(sources), "sections": section_ord, "shabads": shabad_ord,
         "lines": len(line_order), "unplaced_lines": len(unplaced),
         "banis": len(banis), "missing_bani_lines": missing_lines,

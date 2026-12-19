@@ -369,7 +369,10 @@ private fun CyclingHint(mode: InputMode) {
             index = (index + 1) % hints.size
         }
     }
+    // Gurmukhi in Sant Lipi like everywhere else; its English words fall back
+    // to the system font (Sant Lipi has no Latin letters).
     val style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+        .let { if (mode == InputMode.Gurmukhi) it.copy(fontFamily = GurmukhiFont) else it }
     AnimatedContent(
         targetState = index,
         transitionSpec = {

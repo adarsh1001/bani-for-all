@@ -260,14 +260,14 @@ private fun TextSettings(settings: ReaderSettings) {
     val scope = rememberCoroutineScope()
     Text("Text size", style = MaterialTheme.typography.titleMedium)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("ੳ", style = MaterialTheme.typography.bodyMedium)
+        Text("ੳ", style = MaterialTheme.typography.bodyMedium.copy(fontFamily = GurmukhiFont))
         Slider(
             value = settings.gurmukhiSize,
             onValueChange = { scope.launch { repo.setGurmukhiSize(it.roundToInt().toFloat()) } },
             valueRange = ReaderSettings.MIN_SIZE..ReaderSettings.MAX_SIZE,
             modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
         )
-        Text("ੳ", style = MaterialTheme.typography.headlineMedium)
+        Text("ੳ", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = GurmukhiFont))
     }
     // Only offered because the font is variable: every weight is a real
     // design, not a simulated bolding.

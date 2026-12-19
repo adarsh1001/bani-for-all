@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-Builds the app icon's three adaptive-icon layers from the app's own font.
+Builds the app icon's three adaptive-icon layers from Noto Sans Gurmukhi.
 
 The design is our pick "K" from the keypad canvas ("Sunrise B: ੴ as
 one unit"): a sun rising behind an open book on a dawn sky; ੴ printed across
 the book, ੧ on the left page and the onkar on the right, over faint lines of
-text. The letters are the real outlines of Noto Sans Gurmukhi (OFL), the font
-the app ships, so no other font or license is involved.
+text. The letters are the real outlines of Noto Sans Gurmukhi (OFL), kept
+here only for the icon (the app itself draws gurbani in Sant Lipi since Dec
+2026); the icon carries the outlines, not the font.
 
 Writes, in app/src/main/res/drawable/:
   ic_launcher_background.xml   the dawn sky
@@ -35,7 +36,7 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parents[2]
-FONT = ROOT / "app/src/main/res/font/noto_sans_gurmukhi.ttf"
+FONT = ROOT / "tools/icon/NotoSansGurmukhi.ttf"
 OUT = ROOT / "app/src/main/res/drawable"
 
 NAVY, PLUM, KESRI = "#1B2A55", "#6B3F6E", "#E8892B"

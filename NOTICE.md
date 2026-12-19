@@ -39,9 +39,21 @@ MIT License, Copyright (c) 2026 GitHub Inc.; full text in
 `licenses/MIT-Octicons.txt`. It is used only to link to GitHub, as GitHub's
 logo guidelines allow.
 
-## Noto Sans Gurmukhi font
+## Sant Lipi font
 
-Source: https://github.com/google/fonts/tree/main/ofl/notosansgurmukhi
+The app draws all Gurmukhi in Sant Lipi (`res/font/sant_lipi.ttf`), Shabad
+OS's typeface, made for their gurbani text. Source:
+https://github.com/shabados/shabados (`packages/sant-lipi`; the file is
+`apps/android/app/src/main/assets/SantLipi-VF.ttf` at the Shabad OS commit
+our data is pinned to). Copyright (c) 2022 - Present, Shabad OS. Licensed
+under the SIL Open Font License 1.1; full text in `licenses/OFL-SantLipi.txt`.
+
+## Noto Sans Gurmukhi font (app icon only)
+
+The app icon's letters are outlines taken from Noto Sans Gurmukhi
+(`tools/icon/NotoSansGurmukhi.ttf`, used only by `tools/icon/build_icon.py`;
+the font itself is not in the app). Source:
+https://github.com/google/fonts/tree/main/ofl/notosansgurmukhi
 Copyright 2022 The Noto Project Authors. Licensed under the SIL Open Font
 License 1.1; full text in `licenses/OFL-NotoSansGurmukhi.txt`.
 

@@ -141,7 +141,8 @@ the data.
 Bani For All is released under the [MIT License](LICENSE).
 
 Third-party components keep their own licenses, all compatible with MIT:
-gurbani text from Shabad OS (public domain, with Shabad OS code under MIT), the
-Noto Sans Gurmukhi font (SIL Open Font License 1.1) and AndroidX/Kotlin libraries
+gurbani text from Shabad OS (public domain, with Shabad OS code under MIT), Shabad
+OS's Sant Lipi font (SIL Open Font License 1.1; the app icon's letters come
+from Noto Sans Gurmukhi, also OFL) and AndroidX/Kotlin libraries
 (Apache 2.0, plus one BSD-3-Clause component). Details and full license texts:
 [`NOTICE.md`](NOTICE.md) and [`licenses/`](licenses/).
