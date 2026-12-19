@@ -43,7 +43,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
-import androidx.compose.ui.unit.sp
 import app.baniforall.data.GurbaniRepository
 import app.baniforall.data.TrackRepository
 import app.baniforall.data.TrackRepository.Companion.SEHAJ_SOURCE
@@ -122,7 +121,7 @@ fun SehajPaathSheet(
     val lines = loaded?.takeIf { it.first == ang }?.second
 
     // Rows tall enough for a line of Gurmukhi at the app's text size.
-    val gurmukhiStyle = sharpGurmukhi(GurmukhiSmallStyle.copy(fontSize = 18.sp, lineHeight = 28.sp))
+    val gurmukhiStyle = sharpGurmukhi(GurmukhiSmallStyle)
     val rowHeight = max(44.dp, with(LocalDensity.current) { gurmukhiStyle.lineHeight.toDp() } + 16.dp)
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {

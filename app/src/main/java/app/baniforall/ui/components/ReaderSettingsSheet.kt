@@ -229,7 +229,7 @@ private fun MenuRow(
                 Text(title, style = MaterialTheme.typography.bodyLarge, color = if (enabled) Color.Unspecified else dim)
                 Text(
                     summary,
-                    style = MaterialTheme.typography.bodyMedium.let { if (gurmukhiSummary) sharpGurmukhi(it) else it },
+                    style = if (gurmukhiSummary) sharpGurmukhi(GurmukhiSmallStyle) else MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -472,7 +472,7 @@ private fun TranslationOption(
                 Text("Off", style = MaterialTheme.typography.bodyLarge)
             } else {
                 Column(Modifier.weight(1f)) {
-                    Text(translation.namePa, style = sharpGurmukhi(MaterialTheme.typography.bodyLarge))
+                    Text(translation.namePa, style = sharpGurmukhi(GurmukhiSmallStyle))
                     Text(
                         "${translation.nameEn} · ${menu.names(translation.sources)}",
                         style = MaterialTheme.typography.bodyMedium,
@@ -487,7 +487,7 @@ private fun TranslationOption(
 /** The letter ਕ at a given weight, as a label for the ends of the thickness slider. */
 @Composable
 private fun WeightSample(weight: Int) {
-    Text("ਕ", style = GurmukhiSmallStyle.copy(fontFamily = gurmukhiFont(weight), fontWeight = FontWeight(weight)))
+    Text("ਕ", style = GurmukhiSmallStyle.copy(fontSize = 19.sp, fontFamily = gurmukhiFont(weight), fontWeight = FontWeight(weight)))
 }
 
 /**

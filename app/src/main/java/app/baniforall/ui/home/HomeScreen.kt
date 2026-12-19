@@ -56,7 +56,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.baniforall.data.db.BaniEntity
@@ -354,7 +353,7 @@ private fun BookmarksSection(bookmarks: List<HomeBookmark>, onOpen: (HomeBookmar
                         }
                         Text(
                             withoutVishraams(bookmark.hit.gurmukhi),
-                            style = sharpGurmukhi(GurmukhiSmallStyle.copy(fontSize = 20.sp, lineHeight = 31.sp)),
+                            style = sharpGurmukhi(GurmukhiSmallStyle),
                             minLines = 2,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -401,7 +400,7 @@ private fun RecentSection(recent: List<SearchHit>, onOpen: (SearchHit) -> Unit, 
                         Column(Modifier.weight(1f)) {
                             Text(
                                 withoutVishraams(hit.gurmukhi),
-                                style = sharpGurmukhi(GurmukhiSmallStyle.copy(fontSize = 20.sp, lineHeight = 31.sp)),
+                                style = sharpGurmukhi(GurmukhiSmallStyle),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )

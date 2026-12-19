@@ -739,7 +739,7 @@ private fun SehajCard(row: SehajRow, onUpdate: () -> Unit, onMenu: () -> Unit) {
                 if (row.line != null) {
                     Text(
                         withoutVishraams(row.line),
-                        style = sharpGurmukhi(GurmukhiSmallStyle.copy(fontSize = 17.sp, lineHeight = 26.sp)),
+                        style = sharpGurmukhi(GurmukhiSmallStyle),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),

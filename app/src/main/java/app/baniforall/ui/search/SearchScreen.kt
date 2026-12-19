@@ -23,6 +23,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.baniforall.ui.components.sharpGurmukhi
 import kotlinx.coroutines.delay
@@ -369,10 +373,21 @@ private fun CyclingHint(mode: InputMode) {
             index = (index + 1) % hints.size
         }
     }
-    // Gurmukhi in Sant Lipi like everywhere else; its English words fall back
-    // to the system font (Sant Lipi has no Latin letters).
-    val style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
-        .let { if (mode == InputMode.Gurmukhi) sharpGurmukhi(it) else it }
+    // Every hint gets the same height, so the text doesn't shift up or down
+    // between the ones with Gurmukhi and the ones without.
+    val style = MaterialTheme.typography.bodyLarge.copy(
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        lineHeight = HINT_LINE_HEIGHT,
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+    )
+    // Gurmukhi at the size it's typed in. Relative to the English beside it
+    // (em), so both shrink together.
+    val gurmukhi = sharpGurmukhi(GurmukhiSmallStyle)
+    val gurmukhiSpan = SpanStyle(
+        fontFamily = gurmukhi.fontFamily,
+        fontWeight = gurmukhi.fontWeight,
+        fontSize = (gurmukhi.fontSize.value / style.fontSize.value).em,
+    )
     AnimatedContent(
         targetState = index,
         transitionSpec = {
@@ -382,7 +397,11 @@ private fun CyclingHint(mode: InputMode) {
         label = "search hint",
     ) { i ->
         BasicText(
-            hints[i],
+            buildAnnotatedString {
+                append(hints[i])
+                val start = hints[i].indexOfFirst { it in '\u0A00'..'\u0A7F' }
+                if (start >= 0) addStyle(gurmukhiSpan, start, hints[i].length)
+            },
             style = style,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -390,7 +409,7 @@ private fun CyclingHint(mode: InputMode) {
                 minFontSize = HINT_MIN_SIZE,
                 maxFontSize = style.fontSize,
                 // Steps (about 0.25sp) that end at the full size itself, not just
-                // below it, so it's drawn at the size [sharpGurmukhi] gave it.
+                // below it, so Gurmukhi is drawn at the size [sharpGurmukhi] gave it.
                 stepSize = ((style.fontSize.value - HINT_MIN_SIZE.value) / 16.001f).sp,
             ),
         )
@@ -399,6 +418,9 @@ private fun CyclingHint(mode: InputMode) {
 
 private const val HINT_INTERVAL_MS = 2_000L
 private val HINT_MIN_SIZE = 12.sp
+
+// Room for Sant Lipi at 21sp (it asks for 1.66x its size).
+private val HINT_LINE_HEIGHT = 36.sp
 
 /** ਗੁਰਮੁਖੀ / ABC, a small two-way switch at the end of the search pill. */
 @Composable
@@ -540,7 +562,7 @@ private fun AngRow(hit: AngHit, settings: ReaderSettings, onOpen: () -> Unit) {
             GurbaniLine(
                 gurmukhi = hit.firstLine,
                 translit = hit.firstLineTranslit,
-                size = settings.gurmukhiSize * ANG_LINE_SIZE,
+                size = settings.gurmukhiSize * RECENT_SIZE,
                 vishraamColors = settings.vishraamColors,
                 fontWeight = settings.fontWeight,
                 lineSpacing = settings.lineSpacing,
@@ -599,12 +621,10 @@ private fun RecentList(
 // reader's defaults.
 private val SEARCH_TEXT = ReaderSettings()
 
-// Recent's Gurmukhi text size, as a fraction of the reader's default size: 21sp,
-// smaller than results (RESULT_SIZE), a compact list of reminders.
+// The Gurmukhi text size of Recent and of an Ang result's first line, as a
+// fraction of the reader's default size: 21sp, as in the app's other lists
+// (GurmukhiSmallStyle), smaller than results (RESULT_SIZE).
 private const val RECENT_SIZE = 21f / ReaderSettings.DEFAULT_SIZE
-
-// An Ang result's first line, under its heading: 19sp.
-private const val ANG_LINE_SIZE = 0.5f
 
 // Space above and below the text in each Recent row (4dp, then 8dp, looked cramped).
 private val RECENT_ROW_PADDING = 12.dp
