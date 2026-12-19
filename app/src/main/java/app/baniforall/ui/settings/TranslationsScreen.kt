@@ -41,13 +41,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.baniforall.ui.components.sharpGurmukhi
 import app.baniforall.data.Translation
 import app.baniforall.data.TranslationException
 import app.baniforall.data.fileSize
 import app.baniforall.ui.components.PageScaffold
 import app.baniforall.ui.components.toast
 import app.baniforall.ui.components.translationsRepository
-import app.baniforall.ui.theme.GurmukhiFont
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -187,7 +187,7 @@ private fun InstalledRow(t: Translation, bytes: Long, shape: RoundedCornerShape,
         ) {
             IconBadge(Icons.Outlined.CheckCircle, 40.dp)
             Column(Modifier.weight(1f)) {
-                Text(t.namePa, style = MaterialTheme.typography.bodyLarge.copy(fontFamily = GurmukhiFont))
+                Text(t.namePa, style = sharpGurmukhi(MaterialTheme.typography.bodyLarge))
                 Text(
                     "${t.nameEn} · ${fileSize(bytes)}",
                     style = MaterialTheme.typography.bodyMedium,
@@ -217,7 +217,7 @@ private fun TranslationCard(
                 Column {
                     Text(
                         translation.namePa,
-                        style = MaterialTheme.typography.titleMedium.copy(fontFamily = GurmukhiFont),
+                        style = sharpGurmukhi(MaterialTheme.typography.titleMedium),
                     )
                     Text(
                         translation.nameEn,

@@ -227,7 +227,7 @@ private fun MenuRow(
                 Text(title, style = MaterialTheme.typography.bodyLarge, color = if (enabled) Color.Unspecified else dim)
                 Text(
                     summary,
-                    style = MaterialTheme.typography.bodyMedium.let { if (gurmukhiSummary) it.copy(fontFamily = GurmukhiFont) else it },
+                    style = MaterialTheme.typography.bodyMedium.let { if (gurmukhiSummary) sharpGurmukhi(it) else it },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -470,7 +470,7 @@ private fun TranslationOption(
                 Text("Off", style = MaterialTheme.typography.bodyLarge)
             } else {
                 Column(Modifier.weight(1f)) {
-                    Text(translation.namePa, style = MaterialTheme.typography.bodyLarge.copy(fontFamily = GurmukhiFont))
+                    Text(translation.namePa, style = sharpGurmukhi(MaterialTheme.typography.bodyLarge))
                     Text(
                         "${translation.nameEn} · ${menu.names(translation.sources)}",
                         style = MaterialTheme.typography.bodyMedium,
@@ -528,12 +528,7 @@ private fun TextColorOption(
         ) {
             Text(
                 "ੳਅੲ",
-                style = GurbaniTextStyle.copy(
-                    fontFamily = gurmukhiFont(fontWeight),
-                    fontWeight = FontWeight(fontWeight),
-                    fontSize = 26.sp,
-                    lineHeight = 34.sp,
-                ),
+                style = sharpGurmukhi(GurbaniTextStyle.copy(fontSize = 26.sp, lineHeight = 34.sp), fontWeight),
                 color = option.color(),
             )
         }

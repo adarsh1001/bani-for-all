@@ -1,6 +1,33 @@
 package app.baniforall.ui.components
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import app.baniforall.ui.theme.DEFAULT_GURMUKHI_WEIGHT
+import app.baniforall.ui.theme.gurmukhiFont
 import kotlin.math.roundToInt
+
+/**
+ * [style] in Sant Lipi, with its size and [weight] nudged by [sharpText] so
+ * the letters join cleanly. Use it for every Gurmukhi text of more than one
+ * letter (names, titles, lists); [GurbaniLine] does the same for gurbani.
+ */
+@Composable
+fun sharpGurmukhi(style: TextStyle, weight: Int = DEFAULT_GURMUKHI_WEIGHT): TextStyle {
+    val density = LocalDensity.current
+    return remember(style, weight, density) {
+        with(density) {
+            val sharp = sharpText(style.fontSize.toPx(), weight)
+            style.copy(
+                fontFamily = gurmukhiFont(sharp.weight),
+                fontWeight = FontWeight(sharp.weight),
+                fontSize = sharp.sizePx.toSp(),
+            )
+        }
+    }
+}
 
 /** A text size in pixels and a font weight, as [sharpText] adjusts them. */
 internal data class SharpText(val sizePx: Float, val weight: Int)

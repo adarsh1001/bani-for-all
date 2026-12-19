@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
-import app.baniforall.ui.theme.GurmukhiFont
+import app.baniforall.ui.components.sharpGurmukhi
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -304,7 +304,7 @@ internal fun QueryField(
             }
         }
     }
-    val textStyle = if (mode == InputMode.Gurmukhi) GurmukhiSmallStyle else MaterialTheme.typography.bodyLarge
+    val textStyle = if (mode == InputMode.Gurmukhi) sharpGurmukhi(GurmukhiSmallStyle) else MaterialTheme.typography.bodyLarge
     // The field keeps its own text and cursor, so the cursor starts after
     // the last letter (coming back from a shabad it used to sit at the
     // start). Changes from outside (Clear, the Gurmukhi keypad) also put it
@@ -372,7 +372,7 @@ private fun CyclingHint(mode: InputMode) {
     // Gurmukhi in Sant Lipi like everywhere else; its English words fall back
     // to the system font (Sant Lipi has no Latin letters).
     val style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
-        .let { if (mode == InputMode.Gurmukhi) it.copy(fontFamily = GurmukhiFont) else it }
+        .let { if (mode == InputMode.Gurmukhi) sharpGurmukhi(it) else it }
     AnimatedContent(
         targetState = index,
         transitionSpec = {
@@ -386,7 +386,13 @@ private fun CyclingHint(mode: InputMode) {
             style = style,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            autoSize = TextAutoSize.StepBased(minFontSize = HINT_MIN_SIZE, maxFontSize = style.fontSize),
+            autoSize = TextAutoSize.StepBased(
+                minFontSize = HINT_MIN_SIZE,
+                maxFontSize = style.fontSize,
+                // Steps (about 0.25sp) that end at the full size itself, not just
+                // below it, so it's drawn at the size [sharpGurmukhi] gave it.
+                stepSize = ((style.fontSize.value - HINT_MIN_SIZE.value) / 16.001f).sp,
+            ),
         )
     }
 }
@@ -428,7 +434,7 @@ internal fun ModeSwitch(mode: InputMode, onSelect: (InputMode) -> Unit) {
                 Text(
                     if (m == InputMode.Gurmukhi) "ਗੁਰਮੁਖੀ" else "ABC",
                     style = if (m == InputMode.Gurmukhi) {
-                        MaterialTheme.typography.labelLarge.copy(fontFamily = GurmukhiFont)
+                        sharpGurmukhi(MaterialTheme.typography.labelLarge)
                     } else {
                         MaterialTheme.typography.labelLarge
                     },

@@ -1,5 +1,6 @@
 package app.baniforall.ui.home
 
+import app.baniforall.ui.components.sharpGurmukhi
 import app.baniforall.ui.theme.isLightTheme
 import app.baniforall.ui.components.TintedIcon
 import app.baniforall.ui.components.groupShape
@@ -73,7 +74,6 @@ import app.baniforall.ui.components.repository
 import app.baniforall.ui.components.settingsRepository
 import app.baniforall.ui.components.withoutVishraams
 import app.baniforall.ui.theme.BaniTheme
-import app.baniforall.ui.theme.GurmukhiFont
 import app.baniforall.ui.theme.GurmukhiSmallStyle
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -352,7 +352,7 @@ private fun BookmarksSection(bookmarks: List<HomeBookmark>, onOpen: (HomeBookmar
                         }
                         Text(
                             withoutVishraams(bookmark.hit.gurmukhi),
-                            style = GurmukhiSmallStyle.copy(fontSize = 18.sp, lineHeight = 28.sp),
+                            style = sharpGurmukhi(GurmukhiSmallStyle.copy(fontSize = 18.sp, lineHeight = 28.sp)),
                             minLines = 2,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -399,7 +399,7 @@ private fun RecentSection(recent: List<SearchHit>, onOpen: (SearchHit) -> Unit, 
                         Column(Modifier.weight(1f)) {
                             Text(
                                 withoutVishraams(hit.gurmukhi),
-                                style = GurmukhiSmallStyle.copy(fontSize = 18.sp, lineHeight = 28.sp),
+                                style = sharpGurmukhi(GurmukhiSmallStyle.copy(fontSize = 18.sp, lineHeight = 28.sp)),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -448,12 +448,20 @@ private fun SearchTip(onOpenSearch: () -> Unit) {
                 Text("Find any shabad", style = MaterialTheme.typography.titleMedium)
             }
             val strong = MaterialTheme.colorScheme.onSurface
+            val gurmukhi = sharpGurmukhi(MaterialTheme.typography.bodyMedium)
             Text(
                 buildAnnotatedString {
                     append("Type the first letter of each word, in Gurmukhi or English, like ")
                     withStyle(SpanStyle(color = strong, fontWeight = FontWeight.Medium)) { append("ncr") }
                     append(" for ")
-                    withStyle(SpanStyle(color = strong, fontFamily = GurmukhiFont)) { append("ਨਹੀ ਛੋਡਉ ਰੇ ਬਾਬਾ") }
+                    withStyle(
+                        SpanStyle(
+                            color = strong,
+                            fontFamily = gurmukhi.fontFamily,
+                            fontWeight = gurmukhi.fontWeight,
+                            fontSize = gurmukhi.fontSize,
+                        )
+                    ) { append("ਨਹੀ ਛੋਡਉ ਰੇ ਬਾਬਾ") }
                     append(". Or type an Ang number. Shabads you open will show up here.")
                 },
                 style = MaterialTheme.typography.bodyMedium,

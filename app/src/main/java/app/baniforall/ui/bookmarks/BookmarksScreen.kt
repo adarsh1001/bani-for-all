@@ -1,6 +1,7 @@
 package app.baniforall.ui.bookmarks
 
 import android.net.Uri
+import app.baniforall.ui.components.sharpGurmukhi
 import app.baniforall.ui.components.toast
 import app.baniforall.ui.components.ActionsSheet
 import app.baniforall.ui.components.PageScaffold
@@ -365,7 +366,7 @@ fun FolderScreen(
     menuFor?.let { row ->
         ActionsSheet(
             title = withoutVishraams(row.hit.gurmukhi),
-            titleStyle = GurmukhiSmallStyle,
+            titleStyle = sharpGurmukhi(GurmukhiSmallStyle),
             actions = listOf(
                 SheetAction(Icons.AutoMirrored.Outlined.DriveFileMove, "Move to another folder") { menuFor = null; moving = row },
                 SheetAction(Icons.Outlined.BookmarkRemove, "Remove bookmark", destructive = true) {

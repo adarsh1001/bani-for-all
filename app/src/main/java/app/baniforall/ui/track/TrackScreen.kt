@@ -1,5 +1,6 @@
 package app.baniforall.ui.track
 
+import app.baniforall.ui.components.sharpGurmukhi
 import app.baniforall.ui.theme.isLightTheme
 import app.baniforall.ui.components.ActionsSheet
 import app.baniforall.ui.components.PageScaffold
@@ -738,7 +739,7 @@ private fun SehajCard(row: SehajRow, onUpdate: () -> Unit, onMenu: () -> Unit) {
                 if (row.line != null) {
                     Text(
                         withoutVishraams(row.line),
-                        style = GurmukhiSmallStyle.copy(fontSize = 17.sp, lineHeight = 26.sp),
+                        style = sharpGurmukhi(GurmukhiSmallStyle.copy(fontSize = 17.sp, lineHeight = 26.sp)),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),

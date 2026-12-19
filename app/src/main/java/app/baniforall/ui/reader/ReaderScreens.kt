@@ -28,6 +28,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import app.baniforall.ui.components.sharpGurmukhi
 import app.baniforall.data.TranslationChoice
 import app.baniforall.data.TranslationScope
 import app.baniforall.data.translationChoice
@@ -412,7 +413,7 @@ internal fun ReaderContentScreen(
                     when {
                         // A bani: Gurmukhi name, English name underneath.
                         content?.titleGuru != null -> Column {
-                            Text(content.titleGuru, style = GurmukhiSmallStyle)
+                            Text(content.titleGuru, style = sharpGurmukhi(GurmukhiSmallStyle))
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 content.titleLatn?.let {
                                     Text(it, style = MaterialTheme.typography.labelMedium, maxLines = 1)

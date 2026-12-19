@@ -1,5 +1,6 @@
 package app.baniforall.ui.track
 
+import app.baniforall.ui.components.sharpGurmukhi
 import app.baniforall.ui.components.ColorChoice
 import app.baniforall.ui.components.SheetButtons
 import app.baniforall.ui.components.TextBoxSheet
@@ -121,7 +122,7 @@ fun SehajPaathSheet(
     val lines = loaded?.takeIf { it.first == ang }?.second
 
     // Rows tall enough for a line of Gurmukhi at the app's text size.
-    val gurmukhiStyle = GurmukhiSmallStyle.copy(fontSize = 18.sp, lineHeight = 28.sp)
+    val gurmukhiStyle = sharpGurmukhi(GurmukhiSmallStyle.copy(fontSize = 18.sp, lineHeight = 28.sp))
     val rowHeight = max(44.dp, with(LocalDensity.current) { gurmukhiStyle.lineHeight.toDp() } + 16.dp)
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {

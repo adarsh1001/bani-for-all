@@ -24,6 +24,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.baniforall.ui.components.sharpGurmukhi
 import app.baniforall.ui.components.SquircleShape
 import app.baniforall.ui.components.settingsRepository
 import kotlinx.coroutines.launch
@@ -209,7 +210,7 @@ private fun BaniRow(entry: BaniEntry, onOpen: () -> Unit, onTogglePin: () -> Uni
             // The names take the width the pin leaves, so a long one wraps
             // beside the pin, never under it.
             Column(Modifier.weight(1f).padding(start = 16.dp, top = 12.dp, bottom = 12.dp)) {
-                Text(bani.nameGuru, style = GurmukhiSmallStyle)
+                Text(bani.nameGuru, style = sharpGurmukhi(GurmukhiSmallStyle))
                 Text(
                     bani.nameLatn,
                     style = MaterialTheme.typography.bodyMedium,
@@ -278,7 +279,7 @@ private fun NitnemContents(banis: List<BaniEntity>, onOpenBani: (String) -> Unit
                     modifier = Modifier.widthIn(min = 24.dp),
                 )
                 Column(Modifier.weight(1f)) {
-                    Text(bani.nameGuru, style = GurmukhiSmallStyle)
+                    Text(bani.nameGuru, style = sharpGurmukhi(GurmukhiSmallStyle))
                     Text(
                         bani.nameLatn,
                         style = MaterialTheme.typography.bodyMedium,

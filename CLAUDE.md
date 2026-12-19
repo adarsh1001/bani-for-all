@@ -819,7 +819,12 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   comes from the size picked. Side effect: the line's thickness moves in
   whole pixels, so some neighbouring steps of the Thickness slider look the
   same. The edge heights are measured from the font: measure again if it
-  changes. Titles and bani names (`GurmukhiSmallStyle`) aren't nudged.
+  changes. **Everywhere, not just gurbani** (owner: once you notice it,
+  it's hard to unnotice): any Gurmukhi text of more than one letter (bani
+  names, reader titles, home, Track, bookmarks, search box and hint,
+  Translations) takes its style through `sharpGurmukhi(style)`; use it for
+  new ones too. Single letters (keypad keys, slider labels) and Nitnem's
+  numbers have no joins, so they don't.
 - Verse-number markers (॥੪॥੨॥ at any depth, and Dasam Granth's
   ॥੧॥੪੮॥ਅਫਜੂੰ॥) never wrap halfway: `keepMarkersTogether` in `GurbaniLine.kt`
   adds an invisible U+2060 word joiner after each ॥ followed by a digit, or
