@@ -68,7 +68,7 @@ Sohila Sahib and more) in one tap.
 - **Bookmarks:** save shabads into folders, each in a color you pick; the
   latest ones show on the home page. Share a folder as a file; tap one
   that someone sent you and open it with the app to import it.
-- **Share a shabad:** sends a link to its page on Shabad OS's site.
+- **Share a shabad:** sends where it's from and a link to its page on Shabad OS's site.
 - **Paath tracker:** tick your daily paaths over the last 7 days, keep your
   place in a sehaj paath (Ang and pankti), and count extra paaths.
 - **Comfortable reading:** text size, thickness, line spacing and color;

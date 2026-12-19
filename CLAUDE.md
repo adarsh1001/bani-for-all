@@ -263,10 +263,13 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   looked odd). 1.9.0's small mark beside the Ang is gone: scriptures
   without Angs had nowhere to show it. Banis and Angs have neither, but show the same ⋮
   (owner: consistent), opening only the settings, under their title; Play
-  stays beside it in banis. **Share sends only the link** (owner: no gurbani, no words of
-  ours): `https://shabados.com/g/<shabad ID>/`, Shabad OS's page for it
-  (checked for all ten scriptures), as plain text through Android's share
-  sheet; no internet permission.
+  stays beside it in banis. **Share sends two lines** (owner's copy,
+  after 1.9.2): "View shabad from Sri Guru Granth Sahib, Ang 212–213:",
+  then `https://shabados.com/g/<shabad ID>/`, Shabad OS's page for it
+  (checked for all ten scriptures). The Ang is left out for sources without
+  Angs. 1.9.0-1.9.2 sent only the link, but their site gives chat apps no
+  preview. No gurbani in it. Plain text through Android's share sheet; no
+  internet permission.
 - App settings (`ui/settings/`): a menu of four pages, Appearance,
   Translations, Backup and About (owner-approved mockups on the keypad
   canvas linked below; Backup and Translations came later, without one).
@@ -549,7 +552,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   0.1.22's two longer hints ("First letters, e.g. ncr") barely fit
   beside the switch at the default text size. Each step shrinks to fit
   (min 12sp) before it ellipsizes (`CyclingHint`).
-  The ਗੁਰਮੁਖੀ / ABC switch ticks (`SegmentTick` haptic) when the mode
+  The ਗੁਰਮੁਖੀ / ABC switch clicks (`VirtualKey` haptic, the same as
+  ticking a daily paath, owner; `SegmentTick` until 1.9.2) when the mode
   changes, not when the side already on is tapped (owner).
 - English search example is `ncr` (ਨਹੀ ਛੋਡਉ ਰੇ ਬਾਬਾ; shows c = ਛ), in the
   search hint (Gurmukhi mode: ਨਛਰ), the home page's new-user tip and `README.md`; keep them

@@ -171,7 +171,8 @@ fun ShabadScreen(shabadId: String, highlightLineId: String?, onBack: () -> Unit,
     // from ⋮, which follows the shabad on screen. The line saved is the one
     // searched for, else the first.
     val context = LocalContext.current
-    val savedLineId = highlight ?: (state as? ReaderState.Loaded)?.content?.lines?.firstOrNull()?.id
+    val content = (state as? ReaderState.Loaded)?.content
+    val savedLineId = highlight ?: content?.lines?.firstOrNull()?.id
     // key(id): another shabad starts fresh, at its top with the title bar showing.
     key(id) {
         WithBookmark(id, savedLineId) { saved, toggleBookmark ->
@@ -179,7 +180,7 @@ fun ShabadScreen(shabadId: String, highlightLineId: String?, onBack: () -> Unit,
                 state,
                 highlight,
                 onBack,
-                shabadMenu = ShabadMenu(saved, onBookmark = toggleBookmark, onShare = { shareShabad(context, id) }),
+                shabadMenu = ShabadMenu(saved, onBookmark = toggleBookmark, onShare = { shareShabad(context, id, content?.titleLatn, content?.subtitle) }),
                 onOpenTranslations = onOpenTranslations,
                 footer = {
                     // Each is hidden at the very first or last shabad, and until known.

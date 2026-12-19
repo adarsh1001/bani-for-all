@@ -17,6 +17,7 @@ import app.baniforall.ui.reader.BookmarkButton
 import app.baniforall.ui.reader.ReaderMenuButton
 import app.baniforall.ui.reader.ShabadActions
 import app.baniforall.ui.reader.ShabadMenu
+import app.baniforall.ui.reader.shabadShareText
 import app.baniforall.ui.reader.shareShabad
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -89,15 +90,20 @@ class ShabadMenuTest {
     }
 
     @Test
-    fun `sharing sends the link and nothing else`() {
+    fun `sharing sends where the shabad is from, then its link`() {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
-        shareShabad(activity, "8K4")
+        shareShabad(activity, "8K4", "Sri Guru Granth Sahib", "Ang 212–213")
         val chooser = shadowOf(activity).nextStartedActivity
         @Suppress("DEPRECATION")
         val send = chooser.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
         assertEquals(Intent.ACTION_SEND, send.action)
         assertEquals("text/plain", send.type)
-        assertEquals("https://shabados.com/g/8K4/", send.getStringExtra(Intent.EXTRA_TEXT))
+        assertEquals("View shabad from Sri Guru Granth Sahib, Ang 212–213:\nhttps://shabados.com/g/8K4/", send.getStringExtra(Intent.EXTRA_TEXT))
         assertNull(send.getStringExtra(Intent.EXTRA_SUBJECT))
+    }
+
+    @Test
+    fun `a source without Angs is shared by its name alone`() {
+        assertEquals("View shabad from Ardaas:\nhttps://shabados.com/g/CSQ/", shabadShareText("CSQ", "Ardaas", null))
     }
 }

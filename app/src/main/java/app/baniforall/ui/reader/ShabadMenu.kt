@@ -114,13 +114,24 @@ private fun ActionButton(
 internal fun shabadLink(shabadId: String) = "https://shabados.com/g/$shabadId/"
 
 /**
- * Opens Android's share sheet with the shabad's link and nothing else: no
- * gurbani (other apps' fonts don't know Sant Lipi's marks) and no words of
- * ours. We never open the link ourselves, so this needs no internet permission.
+ * What Share sends: where the shabad is from, then its link on the next line
+ * (our spec, after 1.9.2: their site gives chat apps no preview, so a bare
+ * link said nothing). No gurbani: other apps' fonts don't know Sant Lipi's
+ * marks. [ang] is as in the title bar, null for a source without Angs.
  */
-internal fun shareShabad(context: Context, shabadId: String) {
+internal fun shabadShareText(shabadId: String, source: String?, ang: String?): String {
+    if (source == null) return shabadLink(shabadId)
+    val from = listOfNotNull(source, ang).joinToString(", ")
+    return "View shabad from $from:\n${shabadLink(shabadId)}"
+}
+
+/**
+ * Opens Android's share sheet with [shabadShareText]. We never open the link
+ * ourselves, so this needs no internet permission.
+ */
+internal fun shareShabad(context: Context, shabadId: String, source: String?, ang: String?) {
     val send = Intent(Intent.ACTION_SEND)
         .setType("text/plain")
-        .putExtra(Intent.EXTRA_TEXT, shabadLink(shabadId))
+        .putExtra(Intent.EXTRA_TEXT, shabadShareText(shabadId, source, ang))
     context.startActivity(Intent.createChooser(send, null))
 }
