@@ -43,8 +43,8 @@ fun BaniNames(
     }
 }
 
-/** Our choice, after 1.9.4: vowel signs below the letters still fit (ਤ੍ਵ, the deepest name, needs 7dp). */
-internal val NAMES_GAP = 12.dp
+/** Our choice (12dp in 1.9.5 was a little tight): vowel signs below the letters still fit (ਤ੍ਵ, the deepest name, needs 7dp). */
+internal val NAMES_GAP = 14.dp
 
 /** Height of Roboto's capitals, as a fraction of the text size. */
 internal const val CAP_HEIGHT = 0.711f

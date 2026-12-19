@@ -25,7 +25,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** A bani's two names: 12dp from the Gurmukhi letters to the English capitals, everywhere. */
+/** A bani's two names: 14dp from the Gurmukhi letters to the English capitals, everywhere. */
 @RunWith(RobolectricTestRunner::class)
 class BaniNamesTest {
     @get:Rule
@@ -37,11 +37,11 @@ class BaniNamesTest {
         val letters = top.getUnclippedBoundsInRoot().top + top.getAlignmentLinePosition(LastBaseline)
         val capitals = under.getUnclippedBoundsInRoot().top + under.getAlignmentLinePosition(FirstBaseline) -
             (englishSize.value * CAP_HEIGHT).dp
-        assertEquals(12f, (capitals - letters).value, 1f)
+        assertEquals(14f, (capitals - letters).value, 1f)
     }
 
     @Test
-    fun `12dp apart in lists and titles`() {
+    fun `14dp apart in lists and titles`() {
         compose.setContent {
             MaterialTheme {
                 BaniNames(

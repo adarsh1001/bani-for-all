@@ -154,9 +154,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   in Settings > Translations and in the Reader settings menu (18) and home's new-user tip (14, inside an
   English sentence). The reader's text was never part of this.
   Search's Recent is as thick as home's (500, not the reader's 400; owner).
-- **A bani's English name sits 12dp under its Gurmukhi one** on the Nitnem
+- **A bani's English name sits 14dp under its Gurmukhi one** on the Nitnem
   and More banis pages and in the reader's title, Sukhmani Sahib's included
-  (`BaniNames`; owner, after 1.9.4; was ~16dp, ~20 in Sukhmani): from the
+  (`BaniNames`; owner, after 1.9.5; 12dp in 1.9.5, before that ~16, ~20 in Sukhmani): from the
   bottom of the Gurmukhi letters to the top of the English capitals, placed
   by baselines, not line boxes.
 - Bani display-name overrides are in `GurbaniRepository.display()`: "Rehras Sahib"
