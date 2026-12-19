@@ -56,6 +56,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.baniforall.data.db.BaniEntity
@@ -353,7 +354,8 @@ private fun BookmarksSection(bookmarks: List<HomeBookmark>, onOpen: (HomeBookmar
                         }
                         Text(
                             withoutVishraams(bookmark.hit.gurmukhi),
-                            style = sharpGurmukhi(GurmukhiSmallStyle),
+                            // Smaller than the lists: the cards are narrow.
+                            style = sharpGurmukhi(GurmukhiSmallStyle.copy(fontSize = 19.sp, lineHeight = 30.sp)),
                             minLines = 2,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,

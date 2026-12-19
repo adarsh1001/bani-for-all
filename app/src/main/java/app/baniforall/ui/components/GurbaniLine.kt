@@ -238,15 +238,23 @@ private const val TRANSLATION_ALPHA = 0.78f
  * source and Ang. Search results and bookmark folders share it, so they
  * always look the same. Never follows the reader's settings: those belong to
  * the reader alone, so this is always [GurbaniLine]'s defaults, at [sizeFactor]
- * of the default size. Has 16dp on each side.
+ * of the default size and, for search's Recent, its own [fontWeight]. Has
+ * 16dp on each side.
  */
 @Composable
-fun HitText(hit: SearchHit, modifier: Modifier = Modifier, sizeFactor: Float = RESULT_SIZE, showSource: Boolean = true) {
+fun HitText(
+    hit: SearchHit,
+    modifier: Modifier = Modifier,
+    sizeFactor: Float = RESULT_SIZE,
+    showSource: Boolean = true,
+    fontWeight: Int = ReaderSettings.DEFAULT_WEIGHT,
+) {
     Column(modifier) {
         GurbaniLine(
             gurmukhi = hit.gurmukhi,
             translit = hit.translit,
             size = ReaderSettings.DEFAULT_SIZE * sizeFactor,
+            fontWeight = fontWeight,
             centered = false,
         )
         if (showSource) {

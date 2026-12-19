@@ -100,6 +100,7 @@ import app.baniforall.ui.components.HitText
 import app.baniforall.ui.components.RESULT_SIZE
 import app.baniforall.ui.components.repository
 import app.baniforall.data.ReaderSettings
+import app.baniforall.ui.theme.DEFAULT_GURMUKHI_WEIGHT
 import app.baniforall.ui.theme.GurmukhiSmallStyle
 import app.baniforall.ui.components.WithoutAppTextScale
 import app.baniforall.ui.components.appTextGrowth
@@ -610,6 +611,8 @@ private fun RecentList(
                 showSource = false,
                 leadingIcon = Icons.Outlined.History,
                 verticalPadding = RECENT_ROW_PADDING,
+                // As thick as home's Recent searches.
+                fontWeight = DEFAULT_GURMUKHI_WEIGHT,
             )
             HorizontalDivider()
         }
@@ -645,6 +648,7 @@ private fun HitRow(
     showSource: Boolean = true,
     leadingIcon: ImageVector? = null,
     verticalPadding: Dp = 4.dp,
+    fontWeight: Int = ReaderSettings.DEFAULT_WEIGHT,
 ) {
     Row(
         Modifier
@@ -661,6 +665,6 @@ private fun HitRow(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        HitText(hit, Modifier.weight(1f), sizeFactor, showSource)
+        HitText(hit, Modifier.weight(1f), sizeFactor, showSource, fontWeight)
     }
 }
