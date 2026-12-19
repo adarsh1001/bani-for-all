@@ -229,7 +229,12 @@ private fun MenuRow(
                 Text(title, style = MaterialTheme.typography.bodyLarge, color = if (enabled) Color.Unspecified else dim)
                 Text(
                     summary,
-                    style = if (gurmukhiSummary) sharpGurmukhi(GurmukhiSmallStyle) else MaterialTheme.typography.bodyMedium,
+                    // Smaller than other Gurmukhi (21sp): it sits under a 16sp title.
+                    style = if (gurmukhiSummary) {
+                        sharpGurmukhi(GurmukhiSmallStyle.copy(fontSize = 18.sp, lineHeight = 27.sp))
+                    } else {
+                        MaterialTheme.typography.bodyMedium
+                    },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
