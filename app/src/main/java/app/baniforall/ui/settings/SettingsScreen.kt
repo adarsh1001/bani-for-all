@@ -1,6 +1,7 @@
 package app.baniforall.ui.settings
 
 import app.baniforall.ui.components.PageScaffold
+import app.baniforall.ui.components.groupShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Info
@@ -47,28 +47,28 @@ fun SettingsScreen(
                 icon = Icons.Outlined.Palette,
                 title = "Appearance",
                 summary = "Theme, AMOLED black",
-                shape = RoundedCornerShape(16.dp, 16.dp, 4.dp, 4.dp),
+                shape = groupShape(0, 4),
                 onClick = onOpenAppearance,
             )
             SettingsLink(
                 icon = GurmukhiToEnglish,
                 title = "Translations",
                 summary = "Add a teeka or translation",
-                shape = RoundedCornerShape(4.dp),
+                shape = groupShape(1, 4),
                 onClick = onOpenTranslations,
             )
             SettingsLink(
                 icon = Icons.Outlined.SettingsBackupRestore,
                 title = "Backup",
                 summary = "Export or import bookmarks, trackers, settings",
-                shape = RoundedCornerShape(4.dp),
+                shape = groupShape(2, 4),
                 onClick = onOpenBackup,
             )
             SettingsLink(
                 icon = Icons.Outlined.Info,
                 title = "About",
                 summary = "Version, source code, credits",
-                shape = RoundedCornerShape(4.dp, 4.dp, 16.dp, 16.dp),
+                shape = groupShape(3, 4),
                 onClick = onOpenAbout,
             )
         }

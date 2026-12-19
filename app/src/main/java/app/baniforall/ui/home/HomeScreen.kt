@@ -166,6 +166,8 @@ fun HomeContent(
             val light = isLightTheme()
             FloatingActionButton(
                 onClick = actions.openSearch,
+                // Material's 16dp roundness, with our smooth corners (28 is half its height).
+                shape = SquircleShape(28.dp),
                 containerColor = if (light) scheme.primary else scheme.primaryContainer,
                 contentColor = if (light) scheme.onPrimary else scheme.onPrimaryContainer,
             ) {

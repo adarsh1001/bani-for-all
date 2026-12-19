@@ -64,6 +64,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import app.baniforall.data.Translation
@@ -158,7 +159,7 @@ private fun SettingsMenu(
             modifier = Modifier.padding(bottom = 16.dp),
         )
     }
-    val rows = buildList<@Composable (RoundedCornerShape) -> Unit> {
+    val rows = buildList<@Composable (Shape) -> Unit> {
         add { shape -> MenuRow(Icons.Default.TextFields, "Text", "Size, thickness, spacing, colors", shape) { open(SettingsPage.TEXT) } }
         if (translation != null) add { shape ->
             when (val choice = translation.choice) {
@@ -183,15 +184,8 @@ private fun SettingsMenu(
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        rows.forEachIndexed { i, row -> row(groupCorners(i, rows.size)) }
+        rows.forEachIndexed { i, row -> row(groupShape(i, rows.size)) }
     }
-}
-
-/** A settings group's corners: round outside, tight where rows meet. */
-private fun groupCorners(index: Int, size: Int): RoundedCornerShape {
-    val top = if (index == 0) 16.dp else 4.dp
-    val bottom = if (index == size - 1) 16.dp else 4.dp
-    return RoundedCornerShape(top, top, bottom, bottom)
 }
 
 /** A row of the menu; [onClick] null draws it grayed out and not tappable. */
@@ -200,7 +194,7 @@ private fun MenuRow(
     icon: ImageVector,
     title: String,
     summary: String,
-    shape: RoundedCornerShape,
+    shape: Shape,
     gurmukhiSummary: Boolean = false,
     onClick: (() -> Unit)?,
 ) {
@@ -398,7 +392,7 @@ private fun TranslationSettings(menu: TranslationMenu) {
             val options = listOf<Translation?>(null) + choice.options
             Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 options.forEachIndexed { i, t ->
-                    TranslationOption(t, selected = menu.active?.id == t?.id, menu, groupCorners(i, options.size)) {
+                    TranslationOption(t, selected = menu.active?.id == t?.id, menu, groupShape(i, options.size)) {
                         menu.onSelect(t?.id)
                     }
                 }
@@ -421,7 +415,7 @@ private fun TranslationSettings(menu: TranslationMenu) {
                 Text("Add more translations", Modifier.padding(start = 8.dp))
             }
         }
-        TranslationChoice.Download -> Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        TranslationChoice.Download -> Surface(shape = SquircleShape(38.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -461,7 +455,7 @@ private fun TranslationOption(
     translation: Translation?,
     selected: Boolean,
     menu: TranslationMenu,
-    shape: RoundedCornerShape,
+    shape: Shape,
     onClick: () -> Unit,
 ) {
     Surface(shape = shape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
@@ -514,7 +508,8 @@ private fun TextColorOption(
         TextColor.SOFT -> "Soft"
         TextColor.TINTED -> "Tinted"
     }
-    val shape = RoundedCornerShape(16.dp)
+    // As round as the 16dp plain corner it was, without the seam.
+    val shape = SquircleShape(28.dp)
     Column(
         modifier
             .clip(shape)

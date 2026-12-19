@@ -195,7 +195,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     user (no history) gets a "Find any shabad" tip with a Search button
     instead; nothing shows until history has loaded. Latest bookmarks (cards
     to swipe sideways, with their folder) come with the bookmarks feature.
-  - Search FAB: light mode `primary` / `onPrimary` (the title's color); dark
+  - Search FAB: smooth corners too (`SquircleShape(28.dp)`); light mode `primary` / `onPrimary` (the title's color); dark
     mode the default `primaryContainer`, as before the redesign (`primary`
     is a pale lavender there, too light for the owner). Dark/light is read
     from the theme's background luminance.
@@ -222,7 +222,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   Transliteration item until it exists.
 - Text page: size, thickness (real font weight 300-800), line
   spacing (lineHeight multiplier), vishraam colors. Defaults, chosen by the owner:
-  size 36, weight 450, line spacing 1.4, vishraam colors off. Color
+  size 38, weight 400, line spacing 1.3, Standard color, vishraam colors
+  off (tuned for Sant Lipi on the S25+, after 1.9.1; with Noto they were
+  36, 450, 1.4). Color
   vishraams' explanation is behind a (?) beside its title, a tooltip on tap
   (`HelpTip`; owner, 0.1.40: as a caption it took 3 lines).
   **Vishraam colors** (`vishraamColor` in `GurbaniLine.kt`; owner, Dec
@@ -253,7 +255,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   "Shabad: one button for bookmark, share and settings" on the keypad
   canvas, Dec 19, 2026): ⋮ replaces the gear (a third icon for Share wouldn't fit). It opens the reader settings sheet with Bookmark and Share side by
   side on top, in place of its title; 52dp high, lower than the settings
-  rows (owner: 88dp was too big). **Bookmark is in the title bar too**, left
+  rows (owner: 88dp was too big). The sheet's rows, cards and these
+  buttons have home's smooth corners (`groupShape`, `SquircleShape`; owner:
+  plain arcs looked sharp beside home), and so do the Settings pages. **Bookmark is in the title bar too**, left
   of ⋮ (owner, after 1.9.0): a shortcut, and filled it shows at a glance
   that the shabad is saved. It stays in the sheet as well (Share alone
   looked odd). 1.9.0's small mark beside the Ang is gone: scriptures
@@ -529,7 +533,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   Mockups of the 3 options vs the old keypad (private canvas):
   https://claude.ai/artifact/8dGF36Z1TD9qnDL8zDUfeK
 - Search text sizes (owner's choice), as fractions of the reader's
-  **default** size 36: results 0.65× with source · Ang underneath; Recent
+  **default** size 38: results 0.65× with source · Ang underneath; Recent
   0.5×, line only (`RESULT_SIZE`, `RECENT_SIZE`).
   Search never follows the reader settings (owner: reader settings apply to
   the reader only); it uses the defaults (`SEARCH_TEXT`). Recent rows have 12dp
@@ -807,7 +811,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   above the first and below the last line of a text block by default, so
   `GurbaniLine` uses `Trim.None` (centered), and has no vertical padding.
   Since Sant Lipi (1.8.0) that isn't enough: the font asks for 1.66x its
-  size per line (hhea 1130/-532) and the default spacing is 1.4x, and when
+  size per line (hhea 1130/-532) and the default spacing is 1.3x, and when
   a line height is shorter than the font, Compose adds padding above the
   first line and below the last one of each text (so tall marks aren't
   clipped), never between wrapped lines: separate lines drifted apart
@@ -863,7 +867,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   Gauri they count 1-6 and restart at "ਰਾਗੁ" headings, elsewhere they jump.
   The owner is asking Shabad OS and elders. First-letter search ignores them.
   They reach 0.42-0.47x the text size below the baseline, past a line's own
-  space (0.40x at spacing 1.4), so a highlighted line right under one is
+  space (0.35x at spacing 1.3), so a highlighted line right under one is
   drawn behind its neighbours (`zIndex(-1f)` in `ReaderScreens.kt`), or its
   background cuts the numeral (owner, 1.8.3; chosen over extra spacing,
   which would break the equal gaps).
@@ -871,7 +875,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   own space (`HIGHLIGHT_TRIM` in `GurbaniLine.kt`; owner, after 1.9.0: its
   bottom edge hugged the next line; the top was right, so it never moves).
   Sant Lipi's letters sit high in their line: on average 0.15x the size
-  above the tallest mark, 0.25x below the lowest (all of SGGS). Only the
+  above the tallest mark, 0.25x below the lowest (all of SGGS, at
+  spacing 1.4; the 0.1x difference is the same at any spacing). Only the
   color is trimmed, never the text. Measure again if the font changes.
 - English search maps each English letter to a set of Gurmukhi letters
   (`FirstLetters.LATIN_TO_GURMUKHI`, documented in `docs/english-search-mapping.txt`;
@@ -934,15 +939,11 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 
 ## Roadmap (not implemented yet)
 
-- **Sant Lipi: retune the defaults on the phone** (switched Dec 19, 2026,
-  see Display decisions and Data pipeline). Check ~10 marked lines on the
-  S25+ against shabados.com (e.g. ਕਥ︁ਯੋ open yayya, line 00AA; ਸਗਲਂ‍ੀ,
-  0QM8; ਗਉੜੀ₂, J88V), then retune with the owner if needed: size 36,
-  thickness 450, spacing 1.4, teeka 0.7 and its line height, search and
-  Recent sizes; check FitColumnsGrid, the one-line search bar and the
-  keypad still fit. If a line of gurbani is ever shared as text (not just
-  the link), convert its marks for other fonts (the old table is in git,
-  `tools/build-db/build_db.py` before Dec 19, 2026).
+- **Sant Lipi: what's left of the retune** (the reader's defaults are done:
+  38, 400, 1.3). Check ~10 marked lines on the S25+ against shabados.com
+  (e.g. ਕਥ︁ਯੋ open yayya, line 00AA; ਸਗਲਂ‍ੀ, 0QM8; ਗਉੜੀ₂, J88V), then with the
+  owner if needed: teeka 0.7 and its line height, search and Recent sizes;
+  check FitColumnsGrid, the one-line search bar and the keypad still fit.
 
 0. **Web version from the same codebase** (Compose Multiplatform, web target):
    follow the step-by-step plan in `docs/web-support.md`, one step at a time,

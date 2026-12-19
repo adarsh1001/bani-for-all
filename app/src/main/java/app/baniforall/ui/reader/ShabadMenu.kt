@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.MoreVert
@@ -26,6 +25,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.baniforall.ui.components.SquircleShape
 
 /**
  * What a shabad's ⋮ offers above the reader settings (our design A, "Shabad:
@@ -94,7 +94,8 @@ private fun ActionButton(
     Surface(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
+        // As home's tiles; on a button this low the corners meet halfway up.
+        shape = SquircleShape(38.dp),
         color = if (active) colors.primaryContainer else colors.surfaceContainerHigh,
         contentColor = if (active) colors.onPrimaryContainer else colors.onSurface,
     ) {

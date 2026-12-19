@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
@@ -45,7 +44,10 @@ import app.baniforall.ui.components.sharpGurmukhi
 import app.baniforall.data.Translation
 import app.baniforall.data.TranslationException
 import app.baniforall.data.fileSize
+import androidx.compose.ui.graphics.Shape
 import app.baniforall.ui.components.PageScaffold
+import app.baniforall.ui.components.SquircleShape
+import app.baniforall.ui.components.groupShape
 import app.baniforall.ui.components.toast
 import app.baniforall.ui.components.translationsRepository
 import kotlinx.coroutines.CancellationException
@@ -117,7 +119,7 @@ fun TranslationsScreen(onBack: () -> Unit, openedFile: Uri? = null, onOpenedFile
             SectionLabel("On this phone")
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 added.forEachIndexed { i, t ->
-                    InstalledRow(t, installed.getValue(t.id), rowShape(i, added.size)) { deleting = t }
+                    InstalledRow(t, installed.getValue(t.id), groupShape(i, added.size)) { deleting = t }
                 }
             }
         }
@@ -168,17 +170,9 @@ fun TranslationsScreen(onBack: () -> Unit, openedFile: Uri? = null, onOpenedFile
     }
 }
 
-/** One group's corners: round outside, tight where rows meet (as the settings menu). */
-private fun rowShape(index: Int, size: Int) = RoundedCornerShape(
-    topStart = if (index == 0) 16.dp else 4.dp,
-    topEnd = if (index == 0) 16.dp else 4.dp,
-    bottomStart = if (index == size - 1) 16.dp else 4.dp,
-    bottomEnd = if (index == size - 1) 16.dp else 4.dp,
-)
-
 /** A translation on this phone: its names, file size and Delete. */
 @Composable
-private fun InstalledRow(t: Translation, bytes: Long, shape: RoundedCornerShape, onDelete: () -> Unit) {
+private fun InstalledRow(t: Translation, bytes: Long, shape: Shape, onDelete: () -> Unit) {
     Surface(shape = shape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Row(
             Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
@@ -210,7 +204,7 @@ private fun TranslationCard(
     onDownload: () -> Unit,
     onImport: () -> Unit,
 ) {
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    Surface(shape = SquircleShape(38.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 IconBadge(Icons.AutoMirrored.Outlined.MenuBook, 36.dp)

@@ -7,7 +7,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
@@ -27,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import app.baniforall.data.Backup
 import app.baniforall.data.BackupRepository
 import app.baniforall.ui.components.PageScaffold
+import app.baniforall.ui.components.groupShape
 import app.baniforall.ui.components.backupRepository
 import app.baniforall.ui.components.fileImporter
 import app.baniforall.ui.components.toast
@@ -74,14 +74,14 @@ fun BackupScreen(onBack: () -> Unit) {
                 icon = Icons.Outlined.FileUpload,
                 title = "Export",
                 summary = "Save everything to a file",
-                shape = RoundedCornerShape(16.dp, 16.dp, 4.dp, 4.dp),
+                shape = groupShape(0, 2),
                 onClick = { exporter.launch(BackupRepository.fileName()) },
             )
             SettingsLink(
                 icon = Icons.Outlined.FileDownload,
                 title = "Import",
                 summary = "Replace with a saved backup",
-                shape = RoundedCornerShape(4.dp, 4.dp, 16.dp, 16.dp),
+                shape = groupShape(1, 2),
                 onClick = import,
             )
         }

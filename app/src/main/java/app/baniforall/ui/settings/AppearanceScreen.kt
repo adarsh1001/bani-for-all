@@ -1,6 +1,7 @@
 package app.baniforall.ui.settings
 
 import app.baniforall.ui.components.PageScaffold
+import app.baniforall.ui.components.SquircleShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -81,7 +82,7 @@ fun AppearanceScreen(onBack: () -> Unit) {
         val amoledEnabled = themeMode != ThemeMode.LIGHT
         val textColor = MaterialTheme.colorScheme.onSurface.copy(alpha = if (amoledEnabled) 1f else 0.38f)
         val supportColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (amoledEnabled) 1f else 0.38f)
-        Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Surface(shape = SquircleShape(38.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             // The whole row is tappable, not just the switch: easier to hit, and
             // screen readers announce it as one switch with its label.
             ListItem(
@@ -163,7 +164,7 @@ private fun ThemeOption(mode: ThemeMode, selected: Boolean, onSelect: () -> Unit
                 .border(
                     width = 3.dp,
                     color = if (selected) colors.primary else Color.Transparent,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = SquircleShape(28.dp),
                 )
                 .padding(5.dp),
         ) {
@@ -182,7 +183,8 @@ private fun ThemePreview(mode: ThemeMode) {
     val context = LocalContext.current
     val light = remember(context) { dynamicLightColorScheme(context) }
     val dark = remember(context) { dynamicDarkColorScheme(context) }
-    val shape = RoundedCornerShape(12.dp)
+    // Inside the selection border: 28 less 1.75 x its 5dp padding (see SquircleShape).
+    val shape = SquircleShape(19.dp)
     Box(
         Modifier
             .fillMaxSize()
