@@ -116,7 +116,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 ## Display decisions
 
 - Font: Noto Sans Gurmukhi (variable, OFL), chosen "for now". Rejected: Sant Lipi
-  (too fancy), Lohit (worse). Open Gurbani Akhar and Satluj (as used by STTM) have
+  (too fancy), Lohit (worse). **Being replaced by Sant Lipi** (owner, Dec 19,
+  2026, after seeing them side by side: see Roadmap, "First thing next session"). Open Gurbani Akhar and Satluj (as used by STTM) have
   **no license**, so they can't be used without the holders' permission. Other OFL
   options (all on Google Fonts): Google Sans, Noto Serif Gurmukhi, Tiro, Mukta
   Mahee, Anek, Baloo Paaji 2.
@@ -875,6 +876,45 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   (contrast ~1.4:1), so it needs a different light-mode treatment.
 
 ## Roadmap (not implemented yet)
+
+- **First thing next session (owner, Dec 19, 2026): switch to Sant Lipi,
+  with Shabad OS's text unconverted, so gurbani looks exactly as Shabad
+  OS draws it.** Owner: everything the same as theirs (no font choice,
+  the whole app switches). Mockup: "Gurbani font: Noto Sans Gurmukhi vs
+  Sant Lipi" on the keypad canvas. Why: our `build_db.py`
+  (`SANT_LIPI_TO_UNICODE`) rewrites Shabad OS's Sant Lipi marks into
+  standard Unicode for Noto, losing forms: of 141,945 source lines, 3,892
+  carry marks: ︀ਯ half yayya 3,737 (-> ੍ਯ), ︁ਯ open yayya 60 (-> plain
+  ਯ, form lost, e.g. ਕਥ︁ਯੋ), ︀︁ਯ 2 (merged), bindi before bihari 67
+  (ਸਗਲਂ‍ੀ, reordered), mark after bindi 27 (ਗਈਂ︀, dropped), subscript
+  digits 36 (Noto can't draw). Mostly Dasam Granth (yayyas). Steps:
+  1. `build_db.py`: store the text exactly as in their TOML (no
+     conversion; `unconverted_markup` reporting goes); rebuild gurbani.db
+     (owner approved this DB change; ask before running the build as usual).
+     User data is by ID, unaffected.
+  2. Font: Sant Lipi from their repo (`apps/android/app/src/main/assets/
+     SantLipi-VF.ttf`, 56 KB; also `packages/sant-lipi`; OFL, no Reserved
+     Font Name) into `res/font/`; `gurmukhiFont()` in `ui/theme/Type.kt`
+     points at it, so every Gurmukhi text switches (readers, teeka,
+     search, Recent, bookmarks, home, keypad, settings): raw text must
+     never be drawn in Noto. Variable, wght 100-900, so Thickness works.
+     Its FE00/FE01/200D are real glyphs acted on by its GSUB (no cmap
+     14); Shabad OS's own Android app (Compose, `BaniReaderView.kt`) loads
+     it the same way, so Android's text stack handles the marks.
+  3. Search unchanged (`MARKUP` already strips marks for first letters);
+     `withoutVishraams`/`keepMarkersTogether` only touch ; , . ॥: add
+     tests on marked lines (e.g. ਕਥ︁ਯੋ, ਸਗਲਂ‍ੀ, ਗਉੜੀ₂) that they pass through.
+  4. Text leaving the app (future share of a line's text, not just the
+     link): convert it with the old function, since other fonts don't
+     know the marks.
+  5. Check ~10 marked lines on the S25+ against shabados.com, then retune
+     defaults with the owner (size 36, thickness 450, spacing 1.4, teeka
+     0.7 and its line height, search/Recent sizes; FitColumnsGrid, search
+     bar, keypad still fit). App icon stays generated from Noto.
+  6. Records: Display decisions' font line, About and README credits
+     (Sant Lipi, OFL, Shabad OS); the subscript note's Noto-glyph plan
+     becomes moot (Sant Lipi draws ₂ as a small ੨ under the word). One
+     pre-release.
 
 - **Next up: share a shabad as a Shabad OS link** (owner, Dec 19, 2026;
   easy). Our shabad IDs are Shabad OS's line-group IDs, the ones in their
