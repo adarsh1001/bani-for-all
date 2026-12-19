@@ -16,7 +16,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -52,7 +51,7 @@ fun SettingsScreen(
                 onClick = onOpenAppearance,
             )
             SettingsLink(
-                icon = Icons.Outlined.Translate,
+                icon = GurmukhiToEnglish,
                 title = "Translations",
                 summary = "Add a teeka or translation",
                 shape = RoundedCornerShape(4.dp),

@@ -47,6 +47,7 @@ https://github.com/shabados/shabados (`packages/sant-lipi`; the file is
 `apps/android/app/src/main/assets/SantLipi-VF.ttf` at the Shabad OS commit
 our data is pinned to). Copyright (c) 2022 - Present, Shabad OS. Licensed
 under the SIL Open Font License 1.1; full text in `licenses/OFL-SantLipi.txt`.
+The ੳ in the Translations icon (`GurmukhiToEnglish.kt`) is an outline from it.
 
 ## Noto Sans Gurmukhi font (app icon only)
 
