@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.sp
 import app.baniforall.ui.components.sharpGurmukhi
 import app.baniforall.ui.theme.GurmukhiSmallStyle
 import org.junit.Rule
+import app.baniforall.ui.components.highlightTrimPx
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -92,5 +93,12 @@ class SharpTextTest {
         assertEquals(0.597f, lineTop(900), 0.0001f)
         assertEquals(0.539f, lineBottom(100), 0.0001f)
         assertEquals(0.494f, lineBottom(900), 0.0001f)
+    }
+
+    @Test
+    fun `the highlight's bottom comes up with the text size, by whole pixels`() {
+        // Size 36 at the S25+'s 2.8125 pixels per dp: 10 pixels, under 4dp.
+        assertEquals(10, highlightTrimPx(36 * 2.8125f))
+        assertEquals(20, highlightTrimPx(72 * 2.8125f))
     }
 }

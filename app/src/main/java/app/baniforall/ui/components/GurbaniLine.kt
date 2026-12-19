@@ -1,6 +1,5 @@
 package app.baniforall.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -10,6 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.LastBaseline
@@ -99,7 +100,7 @@ fun GurbaniLine(
     Column(
         modifier
             .fillMaxWidth()
-            .then(if (highlighted) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier)
+            .then(if (highlighted) Modifier.highlight(MaterialTheme.colorScheme.secondaryContainer, sharp.sizePx) else Modifier)
             // No vertical padding: the space between lines comes only from line
             // height (see below), so the gap after a line ending in ॥ is exactly
             // the same as the gap inside a wrapped line.
@@ -204,6 +205,25 @@ private fun Modifier.evenLines(fontSizePx: Float, lineHeight: Float): Modifier =
     val top = (first - above).roundToInt()
     val height = constraints.constrainHeight((last - first + line).roundToInt())
     layout(placeable.width, height) { placeable.place(0, -top) }
+}
+
+/**
+ * How much of a line's own space its highlight leaves out at the bottom, as a
+ * fraction of the font size. Centering goes by the font's metrics, but the
+ * letters sit a little high in that space: over SGGS's lines, the tallest mark
+ * ends on average 0.15x the size from the top edge and the lowest one 0.25x
+ * from the bottom. So a highlight filling it hugged the next line. Without
+ * the difference, its edges are as far from its own text (0.15x) and from the
+ * lines around it (0.25x) above as below. The top edge was right as it was.
+ */
+private const val HIGHLIGHT_TRIM = 0.1f
+
+/** [HIGHLIGHT_TRIM] in whole pixels, so the highlight's edge stays sharp. */
+internal fun highlightTrimPx(fontSizePx: Float): Int = (fontSizePx * HIGHLIGHT_TRIM).roundToInt()
+
+/** The highlight behind a line. Only the color ends early: the text and the gaps between lines stay put. */
+private fun Modifier.highlight(color: Color, fontSizePx: Float): Modifier = drawBehind {
+    drawRect(color, size = Size(size.width, size.height - highlightTrimPx(fontSizePx)))
 }
 
 /** A translation's font weight: regular, whatever the gurbani's thickness. */
