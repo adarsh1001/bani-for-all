@@ -345,9 +345,10 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     gurbani size (`TRANSLATION_SIZE`, follows the size slider; owner: 0.5
     in 1.6.0 was too small), fixed line height
     1.35 (1.5 until 1.6.1), `onSurfaceVariant` at 78%. **It must read as
-    belonging to the line above** (owner): with a translation, the
-    gurbani's space below its last line is trimmed
-    (`Trim.LastLineBottom`) and the translation sits 2dp under it; the
+    belonging to the line above** (owner): the translation sits 2dp
+    under its gurbani line's box (until 1.8.0 that box's bottom was trimmed
+    with `Trim.LastLineBottom`; since Sant Lipi both are sized by
+    `evenLines`, see Gotchas); the
     gap after it (12dp plus the next line's spacing) is unchanged; not affected by thickness, spacing or
     text color. `☬` (Shabad OS's mark where the teeka moves on) shows as a
     line break, display only, and verse numbers are kept whole as in
@@ -785,11 +786,21 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 - `FirstLetters.normalizeGurmukhi`/`normalizeLatin` silently drop digits, so
   `SearchViewModel` must classify the query (letters / digits / mixed) BEFORE
   normalizing, or "snk1" would search "snk".
-- Compose trims line-height space above the first and below the last line of a
-  text block by default. `GurbaniLine` uses `LineHeightStyle.Trim.None` so the
-  line-spacing setting also spaces out separate gurbani lines. `GurbaniLine` has
-  no vertical padding, so every gap (wrapped or between lines) is equal and set
-  only by line spacing.
+- **Every gap between gurbani lines, wrapped or separate, is equal and set
+  only by line spacing** (owner's rule). Compose trims line-height space
+  above the first and below the last line of a text block by default, so
+  `GurbaniLine` uses `Trim.None` (centered), and has no vertical padding.
+  Since Sant Lipi (1.8.0) that isn't enough: the font asks for 1.66x its
+  size per line (hhea 1130/-532) and the default spacing is 1.4x, and when
+  a line height is shorter than the font, Compose adds padding above the
+  first line and below the last one of each text (so tall marks aren't
+  clipped), never between wrapped lines: separate lines drifted apart
+  (owner noticed). So `evenLines` in `GurbaniLine.kt` sizes each gurbani
+  and teeka block by its baselines: one (rounded-up) line height per line,
+  baselines where Compose centers them (`FONT_ASCENT`/`FONT_DESCENT`, Sant
+  Lipi's metrics: update them if the font changes). Robolectric doesn't
+  lay out text with real font metrics, so no unit test can see this: check
+  on the phone.
 - Verse-number markers (॥੪॥੨॥ at any depth, and Dasam Granth's
   ॥੧॥੪੮॥ਅਫਜੂੰ॥) never wrap halfway: `keepMarkersTogether` in `GurbaniLine.kt`
   adds an invisible U+2060 word joiner after each ॥ followed by a digit, or

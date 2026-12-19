@@ -10,6 +10,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.LastBaseline
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.constrainHeight
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.AnnotatedString
@@ -103,21 +110,14 @@ fun GurbaniLine(
                 fontSize = size.sp,
                 // Line height is plain text layout: works the same for any font.
                 lineHeight = (size * lineSpacing).sp,
-                // By default Compose trims the extra line-height space above the
-                // first line and below the last line of a text block, so spacing
-                // would only change *inside* wrapped lines. Keeping it (Trim.None)
-                // and centering each line in its line height means the gap between
-                // separate gurbani lines grows just as much.
-                // With a translation under it, the space below the last line is
-                // trimmed instead, so the translation sits close to its own line
-                // and clearly apart from the next one (our spec, Dec 2026).
-                lineHeightStyle = LineHeightStyle(
-                    alignment = LineHeightStyle.Alignment.Center,
-                    trim = if (translation.isNullOrBlank()) LineHeightStyle.Trim.None else LineHeightStyle.Trim.LastLineBottom,
-                ),
+                // Each line centered in its line height, none trimmed; the block's
+                // own edges are set by [evenLines], so the gap between separate
+                // gurbani lines is exactly the gap inside a wrapped one.
+                lineHeightStyle = EVEN_LINES,
             ),
             color = textColor.color(),
             textAlign = align,
+            modifier = Modifier.evenLines(size, size * lineSpacing),
         )
         if (!translit.isNullOrBlank()) {
             val translitSize = size * 0.6f
@@ -140,14 +140,56 @@ fun GurbaniLine(
                     fontWeight = FontWeight(TRANSLATION_WEIGHT),
                     fontSize = translationSize.sp,
                     lineHeight = (translationSize * TRANSLATION_LINE_HEIGHT).sp,
+                    lineHeightStyle = EVEN_LINES,
                 ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = TRANSLATION_ALPHA),
                 textAlign = align,
                 // Close under its own line; the usual gap before the next one.
-                modifier = Modifier.padding(top = 2.dp, bottom = 12.dp),
+                modifier = Modifier
+                    .padding(top = 2.dp, bottom = 12.dp)
+                    .evenLines(translationSize, translationSize * TRANSLATION_LINE_HEIGHT),
             )
         }
     }
+}
+
+/**
+ * Sant Lipi's ascent and descent (its hhea table), as fractions of the font
+ * size: 1.13 + 0.532, so the font asks for 1.66x its size per line. Taller
+ * than Noto's 1.30x, because its marks reach above and below the letters.
+ */
+private const val FONT_ASCENT = 1.130f
+private const val FONT_DESCENT = 0.532f
+
+private val EVEN_LINES = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None)
+
+/**
+ * Sizes a block of Gurmukhi text ([fontSize], [lineHeight] in sp) by its
+ * baselines: one line height per line, each baseline where Compose puts it
+ * when it centers a line in its line height. So separate lines sit exactly as
+ * far apart as the lines of a wrapped one (our rule since 0.1.x).
+ *
+ * Needed because when a line height is shorter than the font asks for (Sant
+ * Lipi wants 1.66x; the default spacing is 1.4x), Compose adds padding above
+ * the first line and below the last one so tall marks aren't cut off, but not
+ * between wrapped lines, which spread separate lines further apart (owner,
+ * 1.8.0). Marks may reach a little into the next line's space, exactly as
+ * they do inside a wrapped line. Display only.
+ */
+private fun Modifier.evenLines(fontSize: Float, lineHeight: Float): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val first = placeable[FirstBaseline]
+    val last = placeable[LastBaseline]
+    if (first == AlignmentLine.Unspecified || last == AlignmentLine.Unspecified) {
+        return@layout layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
+    val size = fontSize.sp.toPx()
+    // Compose rounds a line height up to whole pixels.
+    val line = ceil(lineHeight.sp.toPx())
+    val above = (line - (FONT_ASCENT + FONT_DESCENT) * size) / 2 + FONT_ASCENT * size
+    val top = (first - above).roundToInt()
+    val height = constraints.constrainHeight((last - first + line).roundToInt())
+    layout(placeable.width, height) { placeable.place(0, -top) }
 }
 
 /** A translation's font weight: regular, whatever the gurbani's thickness. */
