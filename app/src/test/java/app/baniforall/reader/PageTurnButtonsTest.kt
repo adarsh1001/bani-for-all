@@ -62,15 +62,15 @@ class PageTurnButtonsTest {
     }
 
     @Test
-    fun `Sukhmani Sahib's last page offers Start from 1`() {
+    fun `Sukhmani Sahib's last page offers Ashtpadi 1`() {
         var started = false
         compose.setContent {
             MaterialTheme {
-                PageTurnButtons(previous = "Ashtpadi 23", onPrevious = {}, next = "Start from 1", onNext = { started = true }, nextArrow = false)
+                PageTurnButtons(previous = "Ashtpadi 23", onPrevious = {}, next = "Ashtpadi 1", onNext = { started = true }, nextArrow = false)
             }
         }
         compose.onNodeWithText("Ashtpadi 23").assertExists()
-        compose.onNodeWithText("Start from 1").performClick()
+        compose.onNodeWithText("Ashtpadi 1").performClick()
         assertEquals(true, started)
     }
 

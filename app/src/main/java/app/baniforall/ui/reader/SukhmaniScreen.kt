@@ -180,14 +180,14 @@ fun SukhmaniScreen(onBack: () -> Unit, onOpenTranslations: () -> Unit = {}) {
             highlightLineId = null,
             onBack = onBack,
             // After the last line: Previous and Next ashtpadi; on the last one,
-            // Start from 1 instead of Next. Only buttons: no sentences of ours in
+            // "Ashtpadi 1", without an arrow, as it goes back. Only buttons: no sentences of ours in
             // the reader, so finishing (which resets to 1 for next time) isn't
             // announced.
             footer = {
                 PageTurnButtons(
                     previous = if (page > 1) "Ashtpadi ${page - 1}" else null,
                     onPrevious = { goTo(page - 1) },
-                    next = if (page < count) "Ashtpadi ${page + 1}" else "Start from 1",
+                    next = if (page < count) "Ashtpadi ${page + 1}" else "Ashtpadi 1",
                     onNext = { goTo(if (page < count) page + 1 else 1) },
                     nextArrow = page < count,
                 )
