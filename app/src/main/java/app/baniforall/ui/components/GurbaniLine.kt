@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.constrainHeight
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -142,12 +143,19 @@ fun GurbaniLine(
                     lineHeight = (translationSize * TRANSLATION_LINE_HEIGHT).sp,
                     lineHeightStyle = EVEN_LINES,
                 ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = TRANSLATION_ALPHA),
+                // Drawn solid, then faded as a whole (an offscreen layer): Sant
+                // Lipi's letters overlap where their top lines join, and a
+                // see-through color painted letter by letter doubles up there,
+                // showing a faint bright seam at every join (owner, 1.8.1).
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = align,
                 // Close under its own line; the usual gap before the next one.
+                // The layer is inside evenLines, on the text's full height, so
+                // tall marks aren't clipped by it.
                 modifier = Modifier
                     .padding(top = 2.dp, bottom = 12.dp)
-                    .evenLines(translationSize, translationSize * TRANSLATION_LINE_HEIGHT),
+                    .evenLines(translationSize, translationSize * TRANSLATION_LINE_HEIGHT)
+                    .graphicsLayer { alpha = TRANSLATION_ALPHA },
             )
         }
     }
