@@ -19,7 +19,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The search bar's ਗੁਰਮੁਖੀ / ABC switch ticks when the mode changes. */
+/** The search bar's ਗੁਰਮੁਖੀ / ABC switch clicks when the mode changes. */
 @RunWith(RobolectricTestRunner::class)
 class SearchHapticsTest {
     @get:Rule
@@ -33,7 +33,7 @@ class SearchHapticsTest {
     }
 
     @Test
-    fun `switching between Gurmukhi and ABC ticks, tapping the one already on doesn't`() {
+    fun `switching between Gurmukhi and ABC clicks, tapping the one already on doesn't`() {
         var mode by mutableStateOf(InputMode.Gurmukhi)
         compose.setContent {
             CompositionLocalProvider(LocalHapticFeedback provides recorder) {
@@ -45,6 +45,6 @@ class SearchHapticsTest {
         compose.onNodeWithText("ABC").performClick() // already on
         compose.onNodeWithText("ਗੁਰਮੁਖੀ").performClick()
         assertEquals(InputMode.Gurmukhi, mode)
-        assertEquals(List(2) { HapticFeedbackType.SegmentTick }, performed)
+        assertEquals(List(2) { HapticFeedbackType.VirtualKey }, performed)
     }
 }

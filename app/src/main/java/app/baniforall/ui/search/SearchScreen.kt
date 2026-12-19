@@ -423,7 +423,8 @@ internal fun ModeSwitch(mode: InputMode, onSelect: (InputMode) -> Unit) {
                     .selectable(
                         selected = selected,
                         onClick = {
-                            if (!selected) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                            // The same click as ticking a daily paath (VirtualKey).
+                            if (!selected) haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)
                             onSelect(m)
                         },
                         role = Role.RadioButton,
