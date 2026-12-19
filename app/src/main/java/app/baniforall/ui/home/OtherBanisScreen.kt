@@ -24,6 +24,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.baniforall.ui.components.BaniNames
 import app.baniforall.ui.components.sharpGurmukhi
 import app.baniforall.ui.components.SquircleShape
 import app.baniforall.ui.components.settingsRepository
@@ -208,14 +209,18 @@ private fun BaniRow(entry: BaniEntry, onOpen: () -> Unit, onTogglePin: () -> Uni
         Row(Modifier.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             // The names take the width the pin leaves, so a long one wraps
             // beside the pin, never under it.
-            Column(Modifier.weight(1f).padding(start = 16.dp, top = 12.dp, bottom = 12.dp)) {
-                Text(bani.nameGuru, style = sharpGurmukhi(GurmukhiSmallStyle))
-                Text(
-                    bani.nameLatn,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            BaniNames(
+                englishSize = MaterialTheme.typography.bodyMedium.fontSize,
+                modifier = Modifier.weight(1f).padding(start = 16.dp, top = 12.dp, bottom = 12.dp),
+                gurmukhi = { Text(bani.nameGuru, style = sharpGurmukhi(GurmukhiSmallStyle)) },
+                english = {
+                    Text(
+                        bani.nameLatn,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+            )
             IconButton(onClick = onTogglePin) {
                 Icon(
                     if (entry.pinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
@@ -277,14 +282,18 @@ private fun NitnemContents(banis: List<BaniEntity>, onOpenBani: (String) -> Unit
                     textAlign = TextAlign.Center,
                     modifier = Modifier.widthIn(min = 24.dp),
                 )
-                Column(Modifier.weight(1f)) {
-                    Text(bani.nameGuru, style = sharpGurmukhi(GurmukhiSmallStyle))
-                    Text(
-                        bani.nameLatn,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                BaniNames(
+                    englishSize = MaterialTheme.typography.bodyMedium.fontSize,
+                    modifier = Modifier.weight(1f),
+                    gurmukhi = { Text(bani.nameGuru, style = sharpGurmukhi(GurmukhiSmallStyle)) },
+                    english = {
+                        Text(
+                            bani.nameLatn,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
+                )
                 Icon(
                     nitnemIcon(bani.id),
                     contentDescription = null,

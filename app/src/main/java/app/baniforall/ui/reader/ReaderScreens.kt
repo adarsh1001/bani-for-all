@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import app.baniforall.ui.components.BaniNames
 import app.baniforall.ui.components.sharpGurmukhi
 import app.baniforall.data.TranslationChoice
 import app.baniforall.data.TranslationScope
@@ -413,15 +414,18 @@ internal fun ReaderContentScreen(
                     val content = (state as? ReaderState.Loaded)?.content
                     when {
                         // A bani: Gurmukhi name, English name underneath.
-                        content?.titleGuru != null -> Column {
-                            Text(content.titleGuru, style = sharpGurmukhi(GurmukhiSmallStyle))
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                content.titleLatn?.let {
-                                    Text(it, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                        content?.titleGuru != null -> BaniNames(
+                            englishSize = MaterialTheme.typography.labelMedium.fontSize,
+                            gurmukhi = { Text(content.titleGuru, style = sharpGurmukhi(GurmukhiSmallStyle)) },
+                            english = {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    content.titleLatn?.let {
+                                        Text(it, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                                    }
+                                    titleAction?.invoke()
                                 }
-                                titleAction?.invoke()
-                            }
-                        }
+                            },
+                        )
                         // A shabad or an Ang: its source, with the Ang underneath.
                         content?.titleLatn != null -> Column {
                             Text(content.titleLatn)
