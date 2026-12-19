@@ -846,6 +846,11 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   unknown: not the number of shabads under the heading; in Mahala 5's
   Gauri they count 1-6 and restart at "ਰਾਗੁ" headings, elsewhere they jump.
   The owner is asking Shabad OS and elders. First-letter search ignores them.
+  They reach 0.42-0.47x the text size below the baseline, past a line's own
+  space (0.40x at spacing 1.4), so a highlighted line right under one is
+  drawn behind its neighbours (`zIndex(-1f)` in `ReaderScreens.kt`), or its
+  background cuts the numeral (owner, 1.8.3; chosen over extra spacing,
+  which would break the equal gaps).
 - English search maps each English letter to a set of Gurmukhi letters
   (`FirstLetters.LATIN_TO_GURMUKHI`, documented in `docs/english-search-mapping.txt`;
   keep them in sync) and runs ONE SQLite `GLOB` query over the Gurmukhi

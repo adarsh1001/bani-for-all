@@ -51,6 +51,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -493,15 +494,20 @@ internal fun ReaderContentScreen(
                     // Sahib (2,000+ lines) scrolls smoothly.
                     // The key includes the position because a bani can repeat a line.
                     itemsIndexed(state.content.lines, key = { index, line -> "$index-${line.id}" }) { _, line ->
+                        val highlighted = line.id == highlightLineId
                         GurbaniLine(
                             gurmukhi = line.gurmukhi,
                             translit = line.translit,
+                            // The highlight goes behind its neighbours: a heading's
+                            // small numeral (ਪੂਰਬੀ₄) reaches a little into the next
+                            // line's space, and the highlight used to cut it off.
+                            modifier = if (highlighted) Modifier.zIndex(-1f) else Modifier,
                             size = current.gurmukhiSize,
                             vishraamColors = current.vishraamColors,
                             fontWeight = current.fontWeight,
                             lineSpacing = current.lineSpacing,
                             textColor = current.textColor,
-                            highlighted = line.id == highlightLineId,
+                            highlighted = highlighted,
                             translation = translated[line.id],
                         )
                     }
