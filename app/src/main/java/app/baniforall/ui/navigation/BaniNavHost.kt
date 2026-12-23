@@ -15,8 +15,15 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import app.baniforall.data.TranslationsRepository
+import app.baniforall.ui.bookmarks.BookmarksScreen
+import app.baniforall.ui.bookmarks.FolderScreen
 import app.baniforall.ui.components.AppTextScale
+import app.baniforall.ui.home.HomeActions
 import app.baniforall.ui.home.HomeScreen
+import app.baniforall.ui.home.NitnemScreen
+import app.baniforall.ui.home.OtherBanisScreen
+import app.baniforall.ui.maala.MaalaScreen
 import app.baniforall.ui.reader.AngScreen
 import app.baniforall.ui.reader.BaniReaderScreen
 import app.baniforall.ui.reader.ShabadScreen
@@ -26,16 +33,9 @@ import app.baniforall.ui.settings.AppearanceScreen
 import app.baniforall.ui.settings.BackupScreen
 import app.baniforall.ui.settings.SettingsScreen
 import app.baniforall.ui.settings.TranslationsScreen
-import app.baniforall.data.TranslationsRepository
+import app.baniforall.ui.track.TrackScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import app.baniforall.ui.home.HomeActions
-import app.baniforall.ui.home.OtherBanisScreen
-import app.baniforall.ui.home.NitnemScreen
-import app.baniforall.ui.bookmarks.BookmarksScreen
-import app.baniforall.ui.bookmarks.FolderScreen
-import app.baniforall.ui.track.TrackScreen
-import app.baniforall.ui.maala.MaalaScreen
 
 /**
  * The app's screens and how to move between them. The back stack is just a list

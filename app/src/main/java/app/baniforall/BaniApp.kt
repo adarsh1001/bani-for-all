@@ -1,8 +1,7 @@
 package app.baniforall
 
-import app.baniforall.data.BackupRepository
 import android.app.Application
-import java.io.File
+import app.baniforall.data.BackupRepository
 import app.baniforall.data.BookmarksRepository
 import app.baniforall.data.GurbaniRepository
 import app.baniforall.data.HistoryRepository
@@ -10,6 +9,7 @@ import app.baniforall.data.SettingsRepository
 import app.baniforall.data.TrackRepository
 import app.baniforall.data.TranslationsRepository
 import app.baniforall.data.user.UserDatabase
+import java.io.File
 
 /**
  * Created once when the app process starts, before any screen. It holds

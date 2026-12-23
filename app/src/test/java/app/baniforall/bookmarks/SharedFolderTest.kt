@@ -5,13 +5,13 @@ import android.content.Intent
 import android.net.Uri
 import app.baniforall.MainActivity
 import app.baniforall.TestData
-import app.baniforall.fileToOpen
 import app.baniforall.data.BackupException
 import app.baniforall.data.BackupRepository
 import app.baniforall.data.BookmarksRepository
 import app.baniforall.data.HistoryRepository
 import app.baniforall.data.SettingsRepository
 import app.baniforall.data.user.UserDatabase
+import app.baniforall.fileToOpen
 import app.baniforall.ui.bookmarks.shareFolder
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking

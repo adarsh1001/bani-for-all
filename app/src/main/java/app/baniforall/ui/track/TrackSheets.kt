@@ -1,10 +1,5 @@
 package app.baniforall.ui.track
 
-import app.baniforall.ui.components.sharpGurmukhi
-import app.baniforall.ui.components.ColorChoice
-import app.baniforall.ui.components.SheetButtons
-import app.baniforall.ui.components.TextBoxSheet
-import app.baniforall.ui.components.rainbowColor
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,6 +44,11 @@ import app.baniforall.data.TrackRepository.Companion.SEHAJ_SOURCE
 import app.baniforall.data.TrackRepository.Companion.SGGS_ANGS
 import app.baniforall.data.db.LineEntity
 import app.baniforall.data.user.SehajPaathEntity
+import app.baniforall.ui.components.ColorChoice
+import app.baniforall.ui.components.SheetButtons
+import app.baniforall.ui.components.TextBoxSheet
+import app.baniforall.ui.components.rainbowColor
+import app.baniforall.ui.components.sharpGurmukhi
 import app.baniforall.ui.components.withoutVishraams
 import app.baniforall.ui.theme.GurmukhiSmallStyle
 

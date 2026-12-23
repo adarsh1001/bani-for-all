@@ -1,10 +1,10 @@
 package app.baniforall.reader
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.performClick
 import app.baniforall.ui.components.HelpTip
 import app.baniforall.ui.components.VISHRAAM_HELP

@@ -1,6 +1,5 @@
 package app.baniforall.ui.bookmarks
 
-import app.baniforall.ui.components.toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,6 +11,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.baniforall.data.BookmarksRepository
 import app.baniforall.ui.components.bookmarksRepository
+import app.baniforall.ui.components.toast
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 

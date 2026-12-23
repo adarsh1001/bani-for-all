@@ -1,7 +1,5 @@
 package app.baniforall.ui.settings
 
-import app.baniforall.ui.components.PageScaffold
-import app.baniforall.ui.components.SquircleShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -10,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
@@ -37,10 +36,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.baniforall.BuildConfig
 import app.baniforall.R
+import app.baniforall.ui.components.PageScaffold
+import app.baniforall.ui.components.SquircleShape
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import androidx.compose.foundation.layout.heightIn
 
 private const val REPO_URL = "https://github.com/adarsh1001/bani-for-all"
 private const val SHABAD_OS_URL = "https://github.com/shabados/shabados"

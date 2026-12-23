@@ -11,18 +11,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.constrainHeight
-import androidx.compose.ui.unit.constrainWidth
-import kotlin.math.ceil
-import kotlin.math.roundToInt
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -33,16 +28,21 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.baniforall.data.ReaderSettings
-import app.baniforall.data.db.SearchHit
 import app.baniforall.data.TextColor
+import app.baniforall.data.db.SearchHit
 import app.baniforall.ui.theme.BaniTheme
 import app.baniforall.ui.theme.GurbaniTextStyle
 import app.baniforall.ui.theme.GurmukhiSmallStyle
-import app.baniforall.ui.theme.isLightTheme
 import app.baniforall.ui.theme.gurmukhiFont
+import app.baniforall.ui.theme.isLightTheme
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 /**
  * Gurmukhi text size of search results and a bookmark folder's shabads, as a

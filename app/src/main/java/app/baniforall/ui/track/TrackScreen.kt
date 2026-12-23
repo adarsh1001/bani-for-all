@@ -1,15 +1,8 @@
 package app.baniforall.ui.track
 
-import app.baniforall.ui.components.sharpGurmukhi
-import app.baniforall.ui.theme.isLightTheme
-import app.baniforall.ui.components.ActionsSheet
-import app.baniforall.ui.components.PageScaffold
-import app.baniforall.ui.components.SheetAction
-import app.baniforall.ui.components.TintedIcon
-import app.baniforall.ui.components.groupShape
-import app.baniforall.ui.components.rainbowColor
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -29,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -69,11 +61,11 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
@@ -86,10 +78,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.baniforall.data.GurbaniRepository
@@ -99,11 +91,19 @@ import app.baniforall.data.TrackRepository.Companion.SGGS_ANGS
 import app.baniforall.data.user.DailyPaathEntity
 import app.baniforall.data.user.PaathCounterEntity
 import app.baniforall.data.user.SehajPaathEntity
+import app.baniforall.ui.components.ActionsSheet
+import app.baniforall.ui.components.PageScaffold
+import app.baniforall.ui.components.SheetAction
 import app.baniforall.ui.components.SquircleShape
+import app.baniforall.ui.components.TintedIcon
+import app.baniforall.ui.components.groupShape
+import app.baniforall.ui.components.rainbowColor
 import app.baniforall.ui.components.repository
+import app.baniforall.ui.components.sharpGurmukhi
 import app.baniforall.ui.components.trackRepository
 import app.baniforall.ui.components.withoutVishraams
 import app.baniforall.ui.theme.GurmukhiSmallStyle
+import app.baniforall.ui.theme.isLightTheme
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -115,12 +115,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 import java.time.Duration
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import java.time.format.TextStyle as DateTextStyle
 import java.util.Locale
+import java.time.format.TextStyle as DateTextStyle
 
 /*
  * The Track page (home page's Track tile; our spec and mockups "Track

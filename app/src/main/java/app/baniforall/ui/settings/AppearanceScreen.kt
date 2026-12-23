@@ -1,7 +1,5 @@
 package app.baniforall.ui.settings
 
-import app.baniforall.ui.components.PageScaffold
-import app.baniforall.ui.components.SquircleShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -45,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.baniforall.data.AppTextSize
 import app.baniforall.data.ThemeMode
+import app.baniforall.ui.components.PageScaffold
+import app.baniforall.ui.components.SquircleShape
 import app.baniforall.ui.components.settingsRepository
 import kotlinx.coroutines.launch
 

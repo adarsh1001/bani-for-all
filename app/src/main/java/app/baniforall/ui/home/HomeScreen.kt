@@ -1,32 +1,30 @@
 package app.baniforall.ui.home
 
-import app.baniforall.ui.components.sharpGurmukhi
-import app.baniforall.ui.theme.isLightTheme
-import app.baniforall.ui.components.TintedIcon
-import app.baniforall.ui.components.groupShape
-import app.baniforall.ui.components.rainbowColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Settings
-import app.baniforall.ui.maala.MaalaIcon
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -47,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -55,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -66,22 +66,22 @@ import app.baniforall.ui.components.CellText
 import app.baniforall.ui.components.FitColumnsGrid
 import app.baniforall.ui.components.SmallTitle
 import app.baniforall.ui.components.SquircleShape
+import app.baniforall.ui.components.TintedIcon
 import app.baniforall.ui.components.TopBarInsets
 import app.baniforall.ui.components.appTextGrowth
+import app.baniforall.ui.components.bookmarksRepository
+import app.baniforall.ui.components.groupShape
 import app.baniforall.ui.components.historyRepository
+import app.baniforall.ui.components.rainbowColors
 import app.baniforall.ui.components.rememberBigTitleState
 import app.baniforall.ui.components.repository
 import app.baniforall.ui.components.settingsRepository
+import app.baniforall.ui.components.sharpGurmukhi
 import app.baniforall.ui.components.withoutVishraams
+import app.baniforall.ui.maala.MaalaIcon
 import app.baniforall.ui.theme.BaniTheme
 import app.baniforall.ui.theme.GurmukhiSmallStyle
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.unit.Dp
-import app.baniforall.ui.components.bookmarksRepository
+import app.baniforall.ui.theme.isLightTheme
 
 /*
  * The home page (design "A"): four tiles, Nitnem, More banis,
