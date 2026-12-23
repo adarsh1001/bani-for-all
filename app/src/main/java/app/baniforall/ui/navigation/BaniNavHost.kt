@@ -4,9 +4,11 @@ import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -62,6 +64,9 @@ fun BaniNavHost(
     // Which motion is playing, for the pages' own slide (Transitions.kt).
     val motion = remember { NavMotion() }
 
+    // As state, so pages already open follow a change at once (see page below).
+    val textScale = rememberUpdatedState(appTextScale)
+
     val context = LocalContext.current
     var fileForBookmarks by remember { mutableStateOf<Uri?>(null) }
     var fileForTranslations by remember { mutableStateOf<Uri?>(null) }
@@ -116,7 +121,7 @@ fun BaniNavHost(
         },
         entryProvider = entryProvider {
             // Every screen but the readers (and the maala) follows the app text size.
-            page<HomeRoute>(appTextScale) {
+            page<HomeRoute>(textScale) {
                 HomeScreen(
                     HomeActions(
                         openBani = openBani,
@@ -131,19 +136,19 @@ fun BaniNavHost(
                     )
                 )
             }
-            page<NitnemRoute>(appTextScale) {
+            page<NitnemRoute>(textScale) {
                 NitnemScreen(
                     onOpenBani = openBani,
                     onBack = back,
                 )
             }
-            page<OtherBanisRoute>(appTextScale) {
+            page<OtherBanisRoute>(textScale) {
                 OtherBanisScreen(
                     onOpenBani = openBani,
                     onBack = back,
                 )
             }
-            page<BookmarksRoute>(appTextScale) {
+            page<BookmarksRoute>(textScale) {
                 BookmarksScreen(
                     onOpenFolder = { backStack.add(FolderRoute(it.id, it.name)) },
                     onOpenSearch = openSearch,
@@ -152,7 +157,7 @@ fun BaniNavHost(
                     onOpenedFileDone = openedFileDone,
                 )
             }
-            page<FolderRoute>(appTextScale) { route ->
+            page<FolderRoute>(textScale) { route ->
                 FolderScreen(
                     folderId = route.folderId,
                     initialName = route.name,
@@ -160,14 +165,14 @@ fun BaniNavHost(
                     onBack = back,
                 )
             }
-            page<ProgressRoute>(appTextScale) {
+            page<ProgressRoute>(textScale) {
                 TrackScreen(onBack = back)
             }
             // Its own fixed sizes, like the readers: not scaled by the app text size.
             entry<MaalaRoute> {
                 MaalaScreen(onBack = back)
             }
-            page<SettingsRoute>(appTextScale) {
+            page<SettingsRoute>(textScale) {
                 SettingsScreen(
                     onBack = back,
                     onOpenAppearance = { backStack.add(AppearanceRoute) },
@@ -176,23 +181,23 @@ fun BaniNavHost(
                     onOpenAbout = { backStack.add(AboutRoute) },
                 )
             }
-            page<AppearanceRoute>(appTextScale) {
+            page<AppearanceRoute>(textScale) {
                 AppearanceScreen(onBack = back)
             }
-            page<BackupRoute>(appTextScale) {
+            page<BackupRoute>(textScale) {
                 BackupScreen(onBack = back)
             }
-            page<TranslationsRoute>(appTextScale) {
+            page<TranslationsRoute>(textScale) {
                 TranslationsScreen(
                     onBack = back,
                     openedFile = fileForTranslations,
                     onOpenedFileDone = openedFileDone,
                 )
             }
-            page<AboutRoute>(appTextScale) {
+            page<AboutRoute>(textScale) {
                 AboutScreen(onBack = back)
             }
-            page<SearchRoute>(appTextScale) {
+            page<SearchRoute>(textScale) {
                 SearchScreen(
                     onBack = back,
                     onOpenShabad = openShabad,
@@ -228,11 +233,15 @@ fun BaniNavHost(
     )
 }
 
-/** A screen whose text follows the app text size ([scale]). */
-private inline fun <reified T : NavKey> EntryProviderScope<NavKey>.page(
-    scale: Float,
+/**
+ * A screen whose text follows the app text size ([scale]). The size comes as
+ * state, read as the page draws: NavDisplay keeps an open page's content as it
+ * was first made, so a plain number would change only on reopening the page.
+ */
+internal inline fun <reified T : NavKey> EntryProviderScope<NavKey>.page(
+    scale: State<Float>,
     noinline content: @Composable (T) -> Unit,
-) = entry<T> { route -> AppTextScale(scale) { content(route) } }
+) = entry<T> { route -> AppTextScale(scale.value) { content(route) } }
 
 /**
  * Back to [route] if it's open already (a page can't be in the stack twice),

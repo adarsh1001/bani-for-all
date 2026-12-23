@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -45,6 +44,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.baniforall.data.TranslationScope
 import app.baniforall.data.db.LineEntity
 import app.baniforall.ui.components.HideStatusBar
+import app.baniforall.ui.components.PillShape
 import app.baniforall.ui.components.repository
 import app.baniforall.ui.components.settingsRepository
 import app.baniforall.ui.components.withoutVishraams
@@ -260,7 +260,7 @@ internal fun AshtpadiButton(page: Int, onClick: () -> Unit) = CompositionLocalPr
 ) {
     Surface(
         onClick = onClick,
-        shape = CircleShape,
+        shape = PillShape,
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         modifier = Modifier.semantics { contentDescription = "Ashtpadi $page. Go to another ashtpadi" },

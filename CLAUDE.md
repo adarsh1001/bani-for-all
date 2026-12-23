@@ -149,8 +149,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   the reader's bani title,
   Track's pankti and its wheel, the bookmark long-press menu, and the
   translation's name on Reader settings' Translation page. Exceptions: the
-  Nitnem and More banis pages (names and numbers), **25sp**
-  (`GurmukhiNameStyle`; owner, after 1.9.6: the English under them is only
+  Nitnem and More banis pages (names and numbers), **23sp**
+  (`GurmukhiNameStyle`; owner: 25 in 1.9.7 was a bit much, 21 until 1.9.6: the English under them is only
   helper text and must look clearly smaller, also at Large app text), home's
   bookmark cards (19) and the Gurmukhi in the search hint (20; both
   owner, after 1.9.4), the translation's name
@@ -327,8 +327,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     `BuildConfig.SHABAD_OS_*`). Links open in the browser (no network
     permission needed). GitHub mark from Octicons (MIT); no Shabad OS logo (its
     license is unknown: ask them before using it).
-  - Settings rows' lines: Appearance "Theme, text size" (AMOLED black is part
-    of theme); Backup says **"progress"**, never "trackers", on its page and in
+  - Settings rows' lines: Appearance "Theme, AMOLED black, text size"
+    (owner, after 1.9.7: without AMOLED black it looked empty); Backup says **"progress"**, never "trackers", on its page and in
     its messages too (owner, after 1.9.6; the file's section is still `tracker`).
   - **Backup** (`BackupScreen`, `data/BackupRepository.kt`; owner's spec,
     Dec 2026): Export writes one JSON file, Import reads one, both through
@@ -586,7 +586,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   The bar, the switch and the filter pills are `PillShape`, not
   `CircleShape` (owner, after 1.9.6): round tips, but the straight edges
   ease into them, so no corner shows where the roundness ends (as home's
-  squircles; that curve itself would make pills boxy).
+  squircles; that curve itself would make pills boxy). The reader's pills
+  too (owner, after 1.9.7): Sukhmani's "Ashtpadi N" and every
+  Previous/Next button (`PageTurnButtons.kt`).
   The switch said ਗੁਰਮੁਖੀ until 1.9.6; ੳਅੲ is Gurmukhi's "ABC", drawn at
   17sp so its letters are as tall as ABC's at 14sp (owner: they must look
   the same size).
@@ -795,6 +797,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   their parts beside them (`TrackViewModel`, `DailyGrid`, `TrackSheets`; the
   reader's `PageTurnButtons`). In `BaniNavHost`, `page<Route>` is a screen
   that follows the app text size, plain `entry<Route>` one that doesn't.
+  `page` takes the size as `State`, never a plain number: NavDisplay keeps an
+  open page's content, so in 1.9.7 Appearance didn't change live.
 - `SettingsRepository` keeps the reader's numbers in range when reading them
   (an edited backup file can hold anything): do the same for new ones.
 - Imports are sorted as Android Studio does it; keep them so.

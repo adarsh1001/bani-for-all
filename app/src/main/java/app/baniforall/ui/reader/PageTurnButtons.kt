@@ -18,11 +18,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
+import app.baniforall.ui.components.PillShape
 import kotlinx.coroutines.flow.first
 
 /*
  * The buttons after the last line of a page: to the next bani (morning
- * Nitnem), Ang, ashtpadi or shabad.
+ * Nitnem), Ang, ashtpadi or shabad. All are PillShape, as the search bar is.
  */
 
 /**
@@ -44,7 +45,7 @@ internal fun PageTurnButtons(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (previous != null) {
-            FilledTonalButton(onClick = onPrevious, contentPadding = ICON_START_PADDING, modifier = Modifier.weight(1f)) {
+            FilledTonalButton(onClick = onPrevious, shape = PillShape, contentPadding = ICON_START_PADDING, modifier = Modifier.weight(1f)) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null)
                 Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                 Text(previous)
@@ -55,6 +56,7 @@ internal fun PageTurnButtons(
         if (next != null) {
             FilledTonalButton(
                 onClick = onNext,
+                shape = PillShape,
                 contentPadding = if (nextArrow) ICON_END_PADDING else ButtonDefaults.ContentPadding,
                 modifier = Modifier.weight(1f),
             ) {
@@ -83,14 +85,14 @@ internal fun ShabadTurnButtons(onPrevious: (() -> Unit)?, onNext: (() -> Unit)?)
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         if (onPrevious != null) {
-            FilledTonalButton(onClick = onPrevious) {
+            FilledTonalButton(onClick = onPrevious, shape = PillShape) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Previous shabad")
             }
         } else {
             Spacer(Modifier) // keeps Next at its own end
         }
         if (onNext != null) {
-            FilledTonalButton(onClick = onNext) {
+            FilledTonalButton(onClick = onNext, shape = PillShape) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Next shabad")
             }
         }
@@ -104,7 +106,7 @@ internal fun NextBaniButton(name: String, onClick: () -> Unit) {
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
         horizontalArrangement = Arrangement.End,
     ) {
-        FilledTonalButton(onClick = onClick, contentPadding = ICON_END_PADDING) {
+        FilledTonalButton(onClick = onClick, shape = PillShape, contentPadding = ICON_END_PADDING) {
             Text(name)
             Spacer(Modifier.size(ButtonDefaults.IconSpacing))
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)

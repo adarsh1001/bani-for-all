@@ -67,9 +67,9 @@ val GurmukhiSmallStyle = TextStyle(
 )
 
 /**
- * The names (and Nitnem's numbers) on the Nitnem and More banis pages: 25sp,
+ * The names (and Nitnem's numbers) on the Nitnem and More banis pages: 23sp,
  * so the English under them (14sp) clearly reads as the helper text. At Large
  * app text Android enlarges the English more than the Gurmukhi, and at 21sp
  * the two looked the same size.
  */
-val GurmukhiNameStyle = GurmukhiSmallStyle.copy(fontSize = 25.sp, lineHeight = 39.sp)
+val GurmukhiNameStyle = GurmukhiSmallStyle.copy(fontSize = 23.sp, lineHeight = 36.sp)

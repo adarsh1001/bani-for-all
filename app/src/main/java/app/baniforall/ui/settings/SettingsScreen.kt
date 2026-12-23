@@ -35,7 +35,7 @@ fun SettingsScreen(
             MenuRow(
                 icon = Icons.Outlined.Palette,
                 title = "Appearance",
-                summary = "Theme, text size",
+                summary = "Theme, AMOLED black, text size",
                 shape = groupShape(0, 4),
                 onClick = onOpenAppearance,
             )
