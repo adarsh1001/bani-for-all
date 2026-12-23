@@ -580,6 +580,10 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   0.1.22's two longer hints ("First letters, e.g. ncr") barely fit
   beside the switch at the default text size. Each step shrinks to fit
   (min 12sp) before it ellipsizes (`CyclingHint`).
+  The bar, the switch and the filter pills are `PillShape`, not
+  `CircleShape` (owner, after 1.9.6): round tips, but the straight edges
+  ease into them, so no corner shows where the roundness ends (as home's
+  squircles; that curve itself would make pills boxy).
   The switch said ਗੁਰਮੁਖੀ until 1.9.6; ੳਅੲ is Gurmukhi's "ABC", drawn at
   17sp so its letters are as tall as ABC's at 14sp (owner: they must look
   the same size).

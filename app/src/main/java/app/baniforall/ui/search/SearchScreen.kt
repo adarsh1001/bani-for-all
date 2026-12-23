@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.TextAutoSize
@@ -101,6 +100,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.baniforall.data.db.SearchHit
 import app.baniforall.ui.components.GurbaniLine
 import app.baniforall.ui.components.HitText
+import app.baniforall.ui.components.PillShape
 import app.baniforall.ui.components.RESULT_SIZE
 import app.baniforall.ui.components.repository
 import app.baniforall.data.ReaderSettings
@@ -240,7 +240,7 @@ private fun SearchBar(
             .windowInsetsPadding(TopBarInsets)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Surface(shape = PillShape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -443,7 +443,7 @@ internal fun ModeSwitch(mode: InputMode, onSelect: (InputMode) -> Unit) {
     val haptics = LocalHapticFeedback.current
     Row(
         Modifier
-            .clip(CircleShape)
+            .clip(PillShape)
             .background(MaterialTheme.colorScheme.surfaceContainerLowest)
             .padding(4.dp)
             .selectableGroup(),
@@ -454,7 +454,7 @@ internal fun ModeSwitch(mode: InputMode, onSelect: (InputMode) -> Unit) {
             Box(
                 Modifier
                     .heightIn(min = 32.dp)
-                    .clip(CircleShape)
+                    .clip(PillShape)
                     .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                     .selectable(
                         selected = selected,
@@ -497,14 +497,14 @@ private fun SourceFilter(sources: List<SourceEntity>, selected: String?, onSelec
         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
     ) {
         item(key = "all") {
-            FilterChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text("All") }, shape = CircleShape)
+            FilterChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text("All") }, shape = PillShape)
         }
         items(sources, key = { it.id }) { src ->
             FilterChip(
                 selected = selected == src.id,
                 onClick = { onSelect(src.id) },
                 label = { Text(src.nameLatn) },
-                shape = CircleShape,
+                shape = PillShape,
             )
         }
     }
