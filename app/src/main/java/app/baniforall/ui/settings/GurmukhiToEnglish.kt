@@ -10,12 +10,17 @@ import androidx.compose.ui.unit.dp
 /**
  * Translations' icon: ੳ to A, the first letters of both alphabets, laid out
  * like Material's Translate icon (whose first letter is 文). The ੳ is Sant
- * Lipi's own outline at weight 650, to match the A; the A is Material's.
+ * Lipi's own outline at weight 650, to match the A, and 1.2x bigger (as tall
+ * as the A it looked smaller, its loop taking part of the height); the A is
+ * Material's.
  * 24dp; `Icon` tints it.
  */
 val GurmukhiToEnglish: ImageVector by lazy {
     ImageVector.Builder("GurmukhiToEnglish", 24.dp, 24.dp, 24f, 24f)
+        // Bigger, moved up and left so it stays inside the icon and off the A.
+        .addGroup(scaleX = 1.2f, scaleY = 1.2f, translationX = -1f, translationY = -1.7f)
         .addPath(addPathNodes(OORA), fill = SolidColor(Color.Black))
+        .clearGroup()
         .addPath(addPathNodes(LATIN_A), pathFillType = PathFillType.EvenOdd, fill = SolidColor(Color.Black))
         .build()
 }

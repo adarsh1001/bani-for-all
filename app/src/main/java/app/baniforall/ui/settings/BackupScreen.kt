@@ -65,7 +65,7 @@ fun BackupScreen(onBack: () -> Unit) {
 
     PageScaffold("Backup", onBack) {
         Text(
-            "Keep a copy of your bookmarks, trackers, recent searches and settings, or move them to another phone.",
+            "Keep a copy of your bookmarks, progress, recent searches and settings, or move them to another phone.",
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
@@ -86,7 +86,7 @@ fun BackupScreen(onBack: () -> Unit) {
             )
         }
         Text(
-            "The file is plain text: anyone who has it can read your bookmarks and trackers. It holds no gurbani, only " +
+            "The file is plain text: anyone who has it can read your bookmarks and progress. It holds no gurbani, only " +
                 "references to it, so it works with any version of the app’s gurbani data.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

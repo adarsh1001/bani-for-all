@@ -61,9 +61,9 @@ data class Backup(
             replaced += "Bookmarks: ${count(shabads, "shabad")} in ${count(b.folders.size, "folder")}"
         } ?: run { kept += "bookmarks" }
         tracker?.let { t ->
-            replaced += "Trackers: ${count(t.daily.size, "daily paath")}, ${count(t.sehaj.size, "sehaj paath")}, " +
+            replaced += "Progress: ${count(t.daily.size, "daily paath")}, ${count(t.sehaj.size, "sehaj paath")}, " +
                 count(t.counters.size, "counter")
-        } ?: run { kept += "trackers" }
+        } ?: run { kept += "progress" }
         settings?.let { replaced += "Settings (app and reader)" } ?: run { kept += "settings" }
         history?.let { replaced += "Search history: ${count(it.size, "shabad")}" } ?: run { kept += "search history" }
         return replaced to kept
@@ -295,7 +295,7 @@ class BackupRepository(
     }
 
     private fun parseTracker(json: JSONObject, today: Long): RestoredTracker {
-        val daily = objects(json.optJSONArray("daily") ?: JSONArray(), "trackers").map { d ->
+        val daily = objects(json.optJSONArray("daily") ?: JSONArray(), "progress").map { d ->
             val days = (d.optJSONArray("done") ?: JSONArray()).let { done ->
                 (0 until done.length()).map {
                     try {
@@ -306,20 +306,20 @@ class BackupRepository(
                 }
                 // Only the last 7 days are kept, as in the app (TrackRepository.pruneTicks).
             }.filter { it in (today - (TrackRepository.DAYS_KEPT - 1))..today }.distinct()
-            RestoredDaily(DailyPaathEntity(title = title(d), color = color(d, "trackers"), createdAt = time(d, "createdAt")), days)
+            RestoredDaily(DailyPaathEntity(title = title(d), color = color(d, "progress"), createdAt = time(d, "createdAt")), days)
         }
-        val sehaj = objects(json.optJSONArray("sehaj") ?: JSONArray(), "trackers").map { s ->
+        val sehaj = objects(json.optJSONArray("sehaj") ?: JSONArray(), "progress").map { s ->
             val ang = s.optInt("ang", 0)
             if (ang !in 1..TrackRepository.SGGS_ANGS) throw BackupException(damaged("a sehaj paath's Ang"))
-            val line = if (s.isNull("line")) null else id(s, "line", "trackers")
+            val line = if (s.isNull("line")) null else id(s, "line", "progress")
             SehajPaathEntity(title = title(s), ang = ang, lineId = line, createdAt = time(s, "createdAt"))
         }
-        val counters = objects(json.optJSONArray("counters") ?: JSONArray(), "trackers").map { c ->
+        val counters = objects(json.optJSONArray("counters") ?: JSONArray(), "progress").map { c ->
             val count = c.optInt("count", -1)
             if (count < 0) throw BackupException(damaged("a counter's count"))
             PaathCounterEntity(title = title(c), count = count, createdAt = time(c, "createdAt"))
         }
-        return RestoredTracker(daily, sehaj, counters, colorOf(json, "nextDailyColor", "trackers"))
+        return RestoredTracker(daily, sehaj, counters, colorOf(json, "nextDailyColor", "progress"))
     }
 
     private fun objects(array: JSONArray, section: String): List<JSONObject> =
@@ -330,7 +330,7 @@ class BackupRepository(
         json.optString(key).takeIf { ID.matches(it) } ?: throw BackupException(damaged(section))
 
     private fun title(json: JSONObject): String =
-        TrackRepository.cleanTitle(json.optString("title")).ifEmpty { throw BackupException(damaged("a tracker (no title)")) }
+        TrackRepository.cleanTitle(json.optString("title")).ifEmpty { throw BackupException(damaged("a paath (no title)")) }
 
     private fun color(json: JSONObject, section: String): Int =
         json.optInt("color", -1).takeIf { it in 0 until FOLDER_COLOR_COUNT } ?: throw BackupException(damaged(section))

@@ -327,6 +327,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     `BuildConfig.SHABAD_OS_*`). Links open in the browser (no network
     permission needed). GitHub mark from Octicons (MIT); no Shabad OS logo (its
     license is unknown: ask them before using it).
+  - Settings rows' lines: Appearance "Theme, text size" (AMOLED black is part
+    of theme); Backup says **"progress"**, never "trackers", on its page and in
+    its messages too (owner, after 1.9.6; the file's section is still `tracker`).
   - **Backup** (`BackupScreen`, `data/BackupRepository.kt`; owner's spec,
     Dec 2026): Export writes one JSON file, Import reads one, both through
     Android's own file picker (`CreateDocument` / `OpenDocument`: no
@@ -348,7 +351,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
     says the file is plain text, readable by anyone who has it.
   - **Translations** (`TranslationsScreen`, `data/TranslationsRepository.kt`;
     owner's spec, Dec 19, 2026; its icon is our own ੳ to A,
-    `GurmukhiToEnglish.kt`, not Material's Japanese one): teekas and translations as add-on files,
+    `GurmukhiToEnglish.kt`, the ੳ a bit bigger than the A, not Material's Japanese one): teekas and translations as add-on files,
     never bundled. The page explains that the app has no internet, so each
     comes as a file: Download (opens our release in the browser), then
     come back and Import (file picker). Sections by script ("Gurmukhi"

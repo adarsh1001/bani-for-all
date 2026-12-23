@@ -116,6 +116,7 @@ class BackupTest {
         val (replaced, kept) = parsed.summary()
         assertEquals(1, replaced.size)
         assertEquals(listOf("bookmarks", "settings", "search history"), kept)
+        assertTrue("$replaced", replaced.single().startsWith("Progress: "))
         backup.import(parsed)
 
         assertEquals(99, track.counters.first().single().count)

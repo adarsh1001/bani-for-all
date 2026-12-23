@@ -78,7 +78,7 @@ Sohila Sahib and more) in one tap.
 - **Private by design:** no accounts, no ads, no tracking, nothing collected.
   Your bookmarks and tracker stay on your phone (included in Android's own
   backup, if you use it).
-- **Backup:** export your bookmarks, trackers, recent searches and settings
+- **Backup:** export your bookmarks, progress, recent searches and settings
   to one file, and import it on another phone.
 - Up-to-date gurbani text from the [Shabad OS](https://github.com/shabados/shabados)
   database, displayed exactly as published.

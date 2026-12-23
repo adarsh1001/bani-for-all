@@ -46,7 +46,7 @@ fun SettingsScreen(
             SettingsLink(
                 icon = Icons.Outlined.Palette,
                 title = "Appearance",
-                summary = "Theme, AMOLED black",
+                summary = "Theme, text size",
                 shape = groupShape(0, 4),
                 onClick = onOpenAppearance,
             )
@@ -60,7 +60,7 @@ fun SettingsScreen(
             SettingsLink(
                 icon = Icons.Outlined.SettingsBackupRestore,
                 title = "Backup",
-                summary = "Export or import bookmarks, trackers, settings",
+                summary = "Export or import bookmarks, progress, settings",
                 shape = groupShape(2, 4),
                 onClick = onOpenBackup,
             )
