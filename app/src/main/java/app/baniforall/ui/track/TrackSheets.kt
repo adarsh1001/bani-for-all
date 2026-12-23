@@ -121,8 +121,7 @@ fun SehajPaathSheet(
     val lines = loaded?.takeIf { it.first == ang }?.second
 
     // Rows tall enough for a line of Gurmukhi at the app's text size.
-    val gurmukhiStyle = sharpGurmukhi(GurmukhiSmallStyle)
-    val rowHeight = max(44.dp, with(LocalDensity.current) { gurmukhiStyle.lineHeight.toDp() } + 16.dp)
+    val rowHeight = max(44.dp, with(LocalDensity.current) { GurmukhiSmallStyle.lineHeight.toDp() } + 16.dp)
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
@@ -175,7 +174,7 @@ fun SehajPaathSheet(
                             ) { i ->
                                 Text(
                                     withoutVishraams(lines[i].gurmukhi),
-                                    style = gurmukhiStyle,
+                                    style = sharpGurmukhi(GurmukhiSmallStyle),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(horizontal = 14.dp),

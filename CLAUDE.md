@@ -874,6 +874,12 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   Translations) takes its style through `sharpGurmukhi(style)`; use it for
   new ones too. Single letters (keypad keys, slider labels) and Nitnem's
   numbers have no joins, so they don't.
+  **Whole pixels must be those of the size really drawn** (`drawnDensity`,
+  after 1.9.6): `Text` doesn't use `AppTextScale`'s own conversion, only
+  its density and font scale, so at Medium and Large the nudge was worked
+  out for a size never drawn. A text field does use `LocalDensity` itself
+  (the search box passes it). A sheet has its own density: call
+  `sharpGurmukhi` inside it, never pass in a style made outside.
 - Verse-number markers (॥੪॥੨॥ at any depth, and Dasam Granth's
   ॥੧॥੪੮॥ਅਫਜੂੰ॥) never wrap halfway: `keepMarkersTogether` in `GurbaniLine.kt`
   adds an invisible U+2060 word joiner after each ॥ followed by a digit, or

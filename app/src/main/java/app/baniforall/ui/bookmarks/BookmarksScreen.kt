@@ -366,7 +366,7 @@ fun FolderScreen(
     menuFor?.let { row ->
         ActionsSheet(
             title = withoutVishraams(row.hit.gurmukhi),
-            titleStyle = sharpGurmukhi(GurmukhiSmallStyle),
+            titleStyle = { sharpGurmukhi(GurmukhiSmallStyle) },
             actions = listOf(
                 SheetAction(Icons.AutoMirrored.Outlined.DriveFileMove, "Move to another folder") { menuFor = null; moving = row },
                 SheetAction(Icons.Outlined.BookmarkRemove, "Remove bookmark", destructive = true) {

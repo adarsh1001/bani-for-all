@@ -16,6 +16,24 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.sp
 import app.baniforall.ui.components.sharpGurmukhi
 import app.baniforall.ui.theme.GurmukhiSmallStyle
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
+import app.baniforall.ui.components.ActionsSheet
+import app.baniforall.ui.components.AppTextScale
+import app.baniforall.ui.components.GurbaniLine
+import app.baniforall.ui.search.InputMode
+import app.baniforall.ui.search.QueryField
 import org.junit.Rule
 import app.baniforall.ui.components.highlightTrimPx
 import org.junit.Test
@@ -50,6 +68,72 @@ class SharpTextTest {
             assertTrue("$px at $weight", offPixel(px * lineTop(weight)) < 0.02f)
             assertTrue("$px at $weight", offPixel(px * lineBottom(weight)) < 0.03f)
             assertEquals(GurmukhiSmallStyle.lineHeight, style.lineHeight)
+        }
+    }
+
+    /** The size and weight a text on screen is really drawn at; its Gurmukhi span's, if it has one. */
+    private fun assertDrawnSharp(text: String, at: String) {
+        val results = mutableListOf<TextLayoutResult>()
+        compose.onNodeWithText(text, useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+        val input = results.first().layoutInput
+        val span = input.text.spanStyles.lastOrNull()?.item
+        with(input.density) {
+            val base = input.style.fontSize.toPx()
+            val px = span?.fontSize?.let { if (it.isEm) it.value * base else it.toPx() } ?: base
+            val weight = (span?.fontWeight ?: input.style.fontWeight)!!.weight
+            assertTrue("$at, $text: $px at $weight", offPixel(px * lineTop(weight)) < 0.03f)
+            assertTrue("$at, $text: $px at $weight", offPixel(px * lineBottom(weight)) < 0.04f)
+        }
+    }
+
+    @Test
+    fun `text is sharp as it's really drawn, at every app text and phone font size`() {
+        var phone by mutableFloatStateOf(1f)
+        var app by mutableFloatStateOf(1f)
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(2.8125f, phone)) {
+                AppTextScale(app) {
+                    MaterialTheme {
+                        Column(Modifier.verticalScroll(rememberScrollState())) {
+                            Text("ਜਪੁ", style = sharpGurmukhi(GurmukhiSmallStyle))
+                            GurbaniLine("ਸਤਿ ਨਾਮੁ", translit = null, size = 24.7f, translation = "ਅਰਥ")
+                            // The search box: typed letters, and the empty box's hint.
+                            for (query in listOf("ਨਛਰ", "")) {
+                                QueryField(query, InputMode.Gurmukhi, readOnly = true, showKeyboard = false, pageSettled = true, onTap = {}, onChange = {})
+                            }
+                        }
+                        ActionsSheet("ਸਿਰਲੇਖ", emptyList(), onDismiss = {}, titleStyle = { sharpGurmukhi(GurmukhiSmallStyle) })
+                    }
+                }
+            }
+        }
+        for (p in listOf(1f, 1.15f, 1.3f)) for (a in listOf(1f, 1.15f, 1.3f)) {
+            phone = p
+            app = a
+            compose.waitForIdle()
+            for (text in listOf("ਜਪੁ", "ਸਤਿ ਨਾਮੁ", "ਅਰਥ", "ਨਛਰ", "ਸਿਰਲੇਖ")) assertDrawnSharp(text, "phone $p, app $a")
+        }
+    }
+
+    @Test
+    fun `the search hint's Gurmukhi is sharp at every app text size`() {
+        var app by mutableFloatStateOf(1f)
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(2.8125f, 1f)) {
+                AppTextScale(app) {
+                    MaterialTheme {
+                        QueryField("", InputMode.Gurmukhi, readOnly = true, showKeyboard = false, pageSettled = true, onTap = {}, onChange = {})
+                    }
+                }
+            }
+        }
+        compose.mainClock.autoAdvance = false
+        compose.mainClock.advanceTimeBy(2_500) // on to the second hint
+        for (a in listOf(1f, 1.15f, 1.3f)) {
+            app = a
+            compose.mainClock.advanceTimeBy(100)
+            assertDrawnSharp("E.g. ਨਛਰ", "app $a")
         }
     }
 

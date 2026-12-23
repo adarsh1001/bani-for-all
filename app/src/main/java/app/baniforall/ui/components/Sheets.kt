@@ -41,20 +41,24 @@ import kotlinx.coroutines.flow.first
 /** One action in a long-press menu. */
 class SheetAction(val icon: ImageVector, val label: String, val destructive: Boolean = false, val onClick: () -> Unit)
 
-/** A long-press menu: what you pressed as the title, then its actions. */
+/**
+ * A long-press menu: what you pressed as the title, then its actions.
+ * [titleStyle] is worked out inside the sheet, which has its own density (see
+ * [sharpGurmukhi]).
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ActionsSheet(
     title: String,
     actions: List<SheetAction>,
     onDismiss: () -> Unit,
-    titleStyle: TextStyle = MaterialTheme.typography.titleMedium,
+    titleStyle: @Composable () -> TextStyle = { MaterialTheme.typography.titleMedium },
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.padding(bottom = 16.dp)) {
             Text(
                 title,
-                style = titleStyle,
+                style = titleStyle(),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),

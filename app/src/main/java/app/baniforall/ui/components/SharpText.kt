@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import app.baniforall.ui.theme.DEFAULT_GURMUKHI_WEIGHT
 import app.baniforall.ui.theme.gurmukhiFont
 import kotlin.math.roundToInt
@@ -13,10 +14,17 @@ import kotlin.math.roundToInt
  * [style] in Sant Lipi, with its size and [weight] nudged by [sharpText] so
  * the letters join cleanly. Use it for every Gurmukhi text of more than one
  * letter (names, titles, lists); [GurbaniLine] does the same for gurbani.
+ *
+ * Call it where the text is drawn: a sheet has its own density, so a style
+ * made outside one isn't sharp inside it. [density] is the one the text will
+ * be drawn with; only a text field needs another than [drawnDensity].
  */
 @Composable
-fun sharpGurmukhi(style: TextStyle, weight: Int = DEFAULT_GURMUKHI_WEIGHT): TextStyle {
-    val density = LocalDensity.current
+fun sharpGurmukhi(
+    style: TextStyle,
+    weight: Int = DEFAULT_GURMUKHI_WEIGHT,
+    density: Density = drawnDensity(),
+): TextStyle {
     return remember(style, weight, density) {
         with(density) {
             val sharp = sharpText(style.fontSize.toPx(), weight)
@@ -27,6 +35,19 @@ fun sharpGurmukhi(style: TextStyle, weight: Int = DEFAULT_GURMUKHI_WEIGHT): Text
             )
         }
     }
+}
+
+/**
+ * The density Text really turns sp into pixels with. Layout keeps only the
+ * two numbers of [LocalDensity], not [AppTextScale]'s own conversion, and
+ * converts with Android's font scaling, which enlarges big text less. Whole
+ * pixels must be worked out with this one, or at Medium and Large they're
+ * right for a size that's never drawn. (Text fields do use [LocalDensity].)
+ */
+@Composable
+internal fun drawnDensity(): Density {
+    val current = LocalDensity.current
+    return remember(current) { Density(current.density, current.fontScale) }
 }
 
 /** A text size in pixels and a font weight, as [sharpText] adjusts them. */

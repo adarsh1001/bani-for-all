@@ -28,7 +28,9 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import app.baniforall.ui.components.drawnDensity
 import app.baniforall.ui.components.sharpGurmukhi
+import androidx.compose.ui.platform.LocalDensity
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -309,7 +311,11 @@ internal fun QueryField(
             }
         }
     }
-    val textStyle = if (mode == InputMode.Gurmukhi) sharpGurmukhi(GurmukhiSmallStyle) else MaterialTheme.typography.bodyLarge
+    val textStyle = when (mode) {
+        // A text field, unlike Text, is drawn with LocalDensity itself.
+        InputMode.Gurmukhi -> sharpGurmukhi(GurmukhiSmallStyle, density = LocalDensity.current)
+        InputMode.Latin -> MaterialTheme.typography.bodyLarge
+    }
     // The field keeps its own text and cursor, so the cursor starts after
     // the last letter (coming back from a shabad it used to sit at the
     // start). Changes from outside (Clear, the Gurmukhi keypad) also put it
@@ -382,12 +388,13 @@ private fun CyclingHint(mode: InputMode) {
         lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
     )
     // Gurmukhi just under the size it's typed in (21sp). Relative to the
-    // English beside it (em), so both shrink together.
+    // English beside it (em), so both shrink together. The ratio is of drawn
+    // sizes: at larger text sizes Android enlarges the two differently.
     val gurmukhi = sharpGurmukhi(GurmukhiSmallStyle.copy(fontSize = 20.sp))
     val gurmukhiSpan = SpanStyle(
         fontFamily = gurmukhi.fontFamily,
         fontWeight = gurmukhi.fontWeight,
-        fontSize = (gurmukhi.fontSize.value / style.fontSize.value).em,
+        fontSize = with(drawnDensity()) { gurmukhi.fontSize.toPx() / style.fontSize.toPx() }.em,
     )
     AnimatedContent(
         targetState = index,

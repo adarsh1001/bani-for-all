@@ -23,7 +23,6 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -98,7 +97,7 @@ fun GurbaniLine(
         if (vishraamColors) withVishraamColors(display, heavy, light) else AnnotatedString(withoutVishraams(display))
     }
     val align = if (centered) TextAlign.Center else TextAlign.Start
-    val density = LocalDensity.current
+    val density = drawnDensity()
     val sharp = remember(size, fontWeight, density) { sharpText(with(density) { size.sp.toPx() }, fontWeight) }
 
     Column(
