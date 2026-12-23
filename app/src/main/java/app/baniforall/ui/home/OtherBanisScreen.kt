@@ -59,7 +59,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.baniforall.data.db.BaniEntity
 import app.baniforall.ui.components.repository
-import app.baniforall.ui.theme.GurmukhiSmallStyle
+import app.baniforall.ui.theme.GurmukhiNameStyle
 
 /**
  * Every bani not in Nitnem (from the home page's More banis tile): Asa Ki Var,
@@ -212,7 +212,7 @@ private fun BaniRow(entry: BaniEntry, onOpen: () -> Unit, onTogglePin: () -> Uni
             BaniNames(
                 englishSize = MaterialTheme.typography.bodyMedium.fontSize,
                 modifier = Modifier.weight(1f).padding(start = 16.dp, top = 12.dp, bottom = 12.dp),
-                gurmukhi = { Text(bani.nameGuru, style = sharpGurmukhi(GurmukhiSmallStyle)) },
+                gurmukhi = { Text(bani.nameGuru, style = sharpGurmukhi(GurmukhiNameStyle)) },
                 english = {
                     Text(
                         bani.nameLatn,
@@ -277,7 +277,7 @@ private fun NitnemContents(banis: List<BaniEntity>, onOpenBani: (String) -> Unit
             ) {
                 Text(
                     gurmukhiNumber(i + 1),
-                    style = GurmukhiSmallStyle,
+                    style = GurmukhiNameStyle,
                     color = MaterialTheme.colorScheme.primary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.widthIn(min = 24.dp),
@@ -285,7 +285,7 @@ private fun NitnemContents(banis: List<BaniEntity>, onOpenBani: (String) -> Unit
                 BaniNames(
                     englishSize = MaterialTheme.typography.bodyMedium.fontSize,
                     modifier = Modifier.weight(1f),
-                    gurmukhi = { Text(bani.nameGuru, style = sharpGurmukhi(GurmukhiSmallStyle)) },
+                    gurmukhi = { Text(bani.nameGuru, style = sharpGurmukhi(GurmukhiNameStyle)) },
                     english = {
                         Text(
                             bani.nameLatn,

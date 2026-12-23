@@ -146,9 +146,12 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   one size, **21sp** (`GurmukhiSmallStyle`), for all Gurmukhi outside the
   reader's text and search results: Recent, an Ang result's line, the search
   box, home's Recent searches,
-  Nitnem and More banis (names and numbers), the reader's bani title,
+  the reader's bani title,
   Track's pankti and its wheel, the bookmark long-press menu, and the
-  translation's name on Reader settings' Translation page. Exceptions: home's
+  translation's name on Reader settings' Translation page. Exceptions: the
+  Nitnem and More banis pages (names and numbers), **25sp**
+  (`GurmukhiNameStyle`; owner, after 1.9.6: the English under them is only
+  helper text and must look clearly smaller, also at Large app text), home's
   bookmark cards (19) and the Gurmukhi in the search hint (20; both
   owner, after 1.9.4), the translation's name
   in Settings > Translations and in the Reader settings menu (18) and home's new-user tip (14, inside an

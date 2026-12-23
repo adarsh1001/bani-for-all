@@ -50,9 +50,9 @@ val GurbaniTextStyle = TextStyle(
 )
 
 /**
- * Gurmukhi everywhere outside the reader's text and search results: bani
- * names and titles, home's lists, Track, the search box. One size for all of
- * them, 21sp (17 to 19 until 1.9.3: Sant Lipi's letters are smaller than
+ * Gurmukhi everywhere outside the reader's text and search results: the
+ * reader's bani title, home's lists, Track, the search box. One size for all of
+ * them (but [GurmukhiNameStyle]), 21sp (17 to 19 until 1.9.3: Sant Lipi's letters are smaller than
  * Noto's were).
  */
 val GurmukhiSmallStyle = TextStyle(
@@ -61,3 +61,11 @@ val GurmukhiSmallStyle = TextStyle(
     fontSize = 21.sp,
     lineHeight = 33.sp,
 )
+
+/**
+ * The names (and Nitnem's numbers) on the Nitnem and More banis pages: 25sp,
+ * so the English under them (14sp) clearly reads as the helper text. At Large
+ * app text Android enlarges the English more than the Gurmukhi, and at 21sp
+ * the two looked the same size.
+ */
+val GurmukhiNameStyle = GurmukhiSmallStyle.copy(fontSize = 25.sp, lineHeight = 39.sp)
