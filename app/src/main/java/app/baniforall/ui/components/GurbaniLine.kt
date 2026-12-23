@@ -14,8 +14,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.LastBaseline
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.Color
@@ -38,6 +41,7 @@ import app.baniforall.data.db.SearchHit
 import app.baniforall.data.TextColor
 import app.baniforall.ui.theme.BaniTheme
 import app.baniforall.ui.theme.GurbaniTextStyle
+import app.baniforall.ui.theme.GurmukhiSmallStyle
 import app.baniforall.ui.theme.isLightTheme
 import app.baniforall.ui.theme.gurmukhiFont
 
@@ -249,24 +253,51 @@ fun HitText(
     showSource: Boolean = true,
     fontWeight: Int = ReaderSettings.DEFAULT_WEIGHT,
 ) {
-    Column(modifier) {
-        GurbaniLine(
-            gurmukhi = hit.gurmukhi,
-            translit = hit.translit,
-            size = ReaderSettings.DEFAULT_SIZE * sizeFactor,
-            fontWeight = fontWeight,
-            centered = false,
-        )
-        if (showSource) {
-            Text(
-                text = hit.sourceAndAng,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(horizontal = 16.dp),
+    Layout(
+        content = {
+            GurbaniLine(
+                gurmukhi = hit.gurmukhi,
+                translit = hit.translit,
+                size = ReaderSettings.DEFAULT_SIZE * sizeFactor,
+                fontWeight = fontWeight,
+                centered = false,
             )
+            if (showSource) {
+                Text(
+                    text = hit.sourceAndAng,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+        },
+        modifier = modifier,
+    ) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val line = measurables[0].measure(loose)
+        val source = measurables.getOrNull(1)?.measure(loose)
+        val baseline = line[LastBaseline].let { if (it == AlignmentLine.Unspecified) line.height else it }
+        val sourceTop = baseline + sourceGap().roundToInt()
+        val height = if (source == null) line.height else maxOf(line.height, sourceTop + source.height)
+        layout(
+            constraints.constrainWidth(maxOf(line.width, source?.width ?: 0)),
+            constraints.constrainHeight(height),
+        ) {
+            // The line last, so a vowel sign below it is never covered.
+            source?.place(0, sourceTop)
+            line.place(0, 0)
         }
     }
 }
+
+/**
+ * From a shabad's last baseline to its source's text box, in pixels: as in
+ * home's Recent searches, where the space is the font's own descent at
+ * [GurmukhiSmallStyle]'s size. Measured from the baseline because a line's own
+ * space ([evenLines]) left too little, and less still at larger app text
+ * sizes: Android enlarges the line height less than the small English text.
+ */
+private fun Density.sourceGap(): Float = GurmukhiSmallStyle.fontSize.toPx() * FONT_DESCENT
 
 /**
  * A vishraam's color: a step of the wallpaper's own tonal palette (Android

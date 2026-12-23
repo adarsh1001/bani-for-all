@@ -159,6 +159,13 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   (`BaniNames`; owner, after 1.9.5; 12dp in 1.9.5, before that ~16, ~20 in Sukhmani): from the
   bottom of the Gurmukhi letters to the top of the English capitals, placed
   by baselines, not line boxes.
+- **Search results and bookmarked shabads: the source sits as far under the
+  gurbani as in home's Recent searches** (`HitText`, `sourceGap`; owner,
+  after 1.9.6), measured from the last baseline, at every app text size.
+  Before, it shrank at Medium and Large: when laying out text Compose skips
+  `AppTextScale`'s proportional conversion for Android's non-linear one, so
+  big text (gurbani) and its line height barely grow. Owner: gurbani's
+  size there is right as it is, don't make it grow the full 1.15x / 1.3x.
 - Bani display-name overrides are in `GurbaniRepository.display()`: "Rehras Sahib"
   (no "(S.)"), "Japji Sahib", "Tav Prasad Savaiye" (no "(Sravag Sudh)"), and BNCP
   as "Chaupai Sahib" / ਚੌਪਈ ਸਾਹਿਬ (owner: as in gutkas and other apps; was
