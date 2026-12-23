@@ -34,7 +34,7 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 // Opening and the back button move the pages themselves, by fractions of a
 // pixel ([NavSlide]). Compose's own slides move in whole pixels, and in the
 // slow end of the emphasized curve that showed: steps of 4, 4, 2, 2, 2, 1 px
-// a frame at 120 Hz made text sliding in look jittery as it settled (owner,
+// a frame at 120 Hz made text sliding in look jittery as it settled (seen
 // Dec 2026). Going back the slow end happens off the right edge, unseen.
 
 private const val DURATION = 300

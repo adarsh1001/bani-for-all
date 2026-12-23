@@ -9,6 +9,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.InputStream
 import java.security.MessageDigest
+import java.util.Locale
 
 /*
  * Teekas and translations, as add-on files (our spec, Dec 2026). The app
@@ -118,9 +119,6 @@ class TranslationsRepository(
             found
         }
 
-    /** What Reader settings > Translation offers for a page from [sourceIds] (see [TranslationChoice]). */
-    fun choiceFor(sourceIds: Set<String>): TranslationChoice = translationChoice(sourceIds, installed.value.keys, catalog)
-
     suspend fun delete(translation: Translation) = withContext(Dispatchers.IO) {
         file(translation).delete()
         _installed.value = scan()
@@ -173,8 +171,12 @@ sealed interface TranslationChoice {
     data class Choose(val options: List<Translation>, val uncovered: Set<String>) : TranslationChoice
     data object Download : TranslationChoice
     data class Unavailable(val sourceIds: Set<String>) : TranslationChoice
+
+    /** The translation picked ([id]), if it's on offer here. */
+    fun picked(id: String?): Translation? = (this as? Choose)?.options?.firstOrNull { it.id == id }
 }
 
+/** The [TranslationChoice] for text from [sourceIds], given the IDs [installed] and all we publish ([catalog]). */
 fun translationChoice(sourceIds: Set<String>, installed: Set<String>, catalog: List<Translation>): TranslationChoice {
     val options = catalog.filter { it.id in installed && it.sources.any { s -> s in sourceIds } }
     if (options.isNotEmpty()) {
@@ -186,4 +188,4 @@ fun translationChoice(sourceIds: Set<String>, installed: Set<String>, catalog: L
 }
 
 /** "15.6 MB", as the release page gives sizes. */
-fun fileSize(bytes: Long): String = "%.1f MB".format(java.util.Locale.ENGLISH, bytes / 1_000_000.0)
+fun fileSize(bytes: Long): String = "%.1f MB".format(Locale.ENGLISH, bytes / 1_000_000.0)

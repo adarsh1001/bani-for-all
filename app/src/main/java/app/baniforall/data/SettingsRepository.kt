@@ -65,7 +65,7 @@ data class ReaderSettings(
 }
 
 /**
- * Gurbani text color in the reader and search. Each is a Material You color
+ * Gurbani text color in the reader (never in search). Each is a Material You color
  * role, so it has a light and a dark version and follows the wallpaper:
  * STANDARD = onSurface (highest contrast, the default), SOFT = onSurfaceVariant,
  * TINTED = onPrimaryContainer (a deep, or in dark mode pale, shade of the
@@ -121,10 +121,39 @@ class SettingsRepository(private val context: Context) {
         val translationBanis = stringPreferencesKey("translation_banis")
     }
 
-    private fun translationKey(scope: TranslationScope) = when (scope) {
-        TranslationScope.SHABADS -> Keys.translationShabads
-        TranslationScope.BANIS -> Keys.translationBanis
+    // --- Reader -----------------------------------------------------------------
+
+    /**
+     * Emits the current settings, then again whenever they change. Numbers are
+     * kept in range: an edited backup file could hold any (a line spacing of
+     * 0, say, which text can't be laid out with).
+     */
+    val reader: Flow<ReaderSettings> = context.dataStore.data.map { prefs ->
+        ReaderSettings(
+            gurmukhiSize = (prefs[Keys.gurmukhiSize] ?: ReaderSettings.DEFAULT_SIZE)
+                .coerceIn(ReaderSettings.MIN_SIZE, ReaderSettings.MAX_SIZE),
+            vishraamColors = prefs[Keys.vishraamColors] ?: ReaderSettings.DEFAULT_VISHRAAM_COLORS,
+            fontWeight = (prefs[Keys.fontWeight] ?: ReaderSettings.DEFAULT_WEIGHT)
+                .coerceIn(ReaderSettings.MIN_WEIGHT, ReaderSettings.MAX_WEIGHT),
+            lineSpacing = (prefs[Keys.lineSpacing] ?: ReaderSettings.DEFAULT_LINE_SPACING)
+                .coerceIn(ReaderSettings.MIN_LINE_SPACING, ReaderSettings.MAX_LINE_SPACING),
+            textColor = prefs.choice(Keys.textColor) ?: TextColor.STANDARD,
+            scrollSpeed = (prefs[Keys.scrollSpeed] ?: ReaderSettings.DEFAULT_SCROLL_SPEED)
+                .coerceIn(ReaderSettings.SCROLL_SPEEDS.indices),
+        )
     }
+
+    suspend fun setGurmukhiSize(size: Float) = set(Keys.gurmukhiSize, size)
+
+    suspend fun setFontWeight(weight: Int) = set(Keys.fontWeight, weight)
+
+    suspend fun setLineSpacing(spacing: Float) = set(Keys.lineSpacing, spacing)
+
+    suspend fun setTextColor(color: TextColor) = set(Keys.textColor, color.name)
+
+    suspend fun setVishraamColors(enabled: Boolean) = set(Keys.vishraamColors, enabled)
+
+    suspend fun setScrollSpeed(step: Int) = set(Keys.scrollSpeed, step.coerceIn(ReaderSettings.SCROLL_SPEEDS.indices))
 
     /** The translation shown in [scope] (its ID, see TranslationsRepository), or null for none. */
     fun translation(scope: TranslationScope): Flow<String?> =
@@ -136,23 +165,9 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
-    /** Emits the current settings, then again whenever they change. */
-    val reader: Flow<ReaderSettings> = context.dataStore.data.map { prefs ->
-        ReaderSettings(
-            gurmukhiSize = prefs[Keys.gurmukhiSize] ?: ReaderSettings.DEFAULT_SIZE,
-            vishraamColors = prefs[Keys.vishraamColors] ?: ReaderSettings.DEFAULT_VISHRAAM_COLORS,
-            fontWeight = prefs[Keys.fontWeight] ?: ReaderSettings.DEFAULT_WEIGHT,
-            lineSpacing = prefs[Keys.lineSpacing] ?: ReaderSettings.DEFAULT_LINE_SPACING,
-            textColor = prefs[Keys.textColor]?.let { saved -> TextColor.entries.firstOrNull { it.name == saved } }
-                ?: TextColor.STANDARD,
-            scrollSpeed = (prefs[Keys.scrollSpeed] ?: ReaderSettings.DEFAULT_SCROLL_SPEED)
-                .coerceIn(ReaderSettings.SCROLL_SPEEDS.indices),
-        )
-    }
-
-    /** Light, dark or the phone's setting (the default). */
-    val themeMode: Flow<ThemeMode> = context.dataStore.data.map { prefs ->
-        prefs[Keys.themeMode]?.let { saved -> ThemeMode.entries.firstOrNull { it.name == saved } } ?: ThemeMode.AUTO
+    private fun translationKey(scope: TranslationScope) = when (scope) {
+        TranslationScope.SHABADS -> Keys.translationShabads
+        TranslationScope.BANIS -> Keys.translationBanis
     }
 
     /**
@@ -161,9 +176,26 @@ class SettingsRepository(private val context: Context) {
      */
     val sukhmaniAshtpadi: Flow<Int> = context.dataStore.data.map { it[Keys.sukhmaniAshtpadi] ?: 1 }
 
-    suspend fun setSukhmaniAshtpadi(ashtpadi: Int) {
-        context.dataStore.edit { it[Keys.sukhmaniAshtpadi] = ashtpadi }
-    }
+    suspend fun setSukhmaniAshtpadi(ashtpadi: Int) = set(Keys.sukhmaniAshtpadi, ashtpadi)
+
+    // --- Appearance -------------------------------------------------------------
+
+    /** Light, dark or the phone's setting (the default). */
+    val themeMode: Flow<ThemeMode> = context.dataStore.data.map { it.choice(Keys.themeMode) ?: ThemeMode.AUTO }
+
+    suspend fun setThemeMode(mode: ThemeMode) = set(Keys.themeMode, mode.name)
+
+    /** Pure black background in dark mode, for AMOLED screens. */
+    val amoledBlack: Flow<Boolean> = context.dataStore.data.map { it[Keys.amoledBlack] ?: false }
+
+    suspend fun setAmoledBlack(enabled: Boolean) = set(Keys.amoledBlack, enabled)
+
+    /** Text size outside the reader. */
+    val appTextSize: Flow<AppTextSize> = context.dataStore.data.map { it.choice(Keys.appTextSize) ?: AppTextSize.DEFAULT }
+
+    suspend fun setAppTextSize(size: AppTextSize) = set(Keys.appTextSize, size.name)
+
+    // --- Home, search and the maala ---------------------------------------------
 
     /**
      * The banis pinned to the top of More banis (Shabad OS IDs), in the order
@@ -193,31 +225,13 @@ class SettingsRepository(private val context: Context) {
         pinnedBanisCache = pinnedIn(saved)
     }
 
-    /** Text size outside the reader. */
-    val appTextSize: Flow<AppTextSize> = context.dataStore.data.map { prefs ->
-        prefs[Keys.appTextSize]?.let { saved -> AppTextSize.entries.firstOrNull { it.name == saved } } ?: AppTextSize.DEFAULT
-    }
-
-    suspend fun setAppTextSize(size: AppTextSize) {
-        context.dataStore.edit { it[Keys.appTextSize] = size.name }
-    }
-
-    suspend fun setThemeMode(mode: ThemeMode) {
-        context.dataStore.edit { it[Keys.themeMode] = mode.name }
-    }
-
-    /** Pure black background in dark mode, for AMOLED screens. */
-    val amoledBlack: Flow<Boolean> = context.dataStore.data.map { it[Keys.amoledBlack] ?: false }
-
     /**
      * The search input last used ("Gurmukhi" or "Latin"), so search reopens in the
      * same mode. Null until the user has switched modes at least once.
      */
     val searchMode: Flow<String?> = context.dataStore.data.map { it[Keys.searchMode] }
 
-    suspend fun setSearchMode(mode: String) {
-        context.dataStore.edit { it[Keys.searchMode] = mode }
-    }
+    suspend fun setSearchMode(mode: String) = set(Keys.searchMode, mode)
 
     /**
      * The simran maala's bead sound (its speaker button): the tick by
@@ -225,8 +239,7 @@ class SettingsRepository(private val context: Context) {
      * anyone who turned the sound off before there was a choice keeps it off.
      */
     val maalaSound: Flow<MaalaSound?> = context.dataStore.data.map { prefs ->
-        if (prefs[Keys.maalaSound] == false) null
-        else prefs[Keys.maalaSoundChoice]?.let { saved -> MaalaSound.entries.firstOrNull { it.name == saved } } ?: MaalaSound.TICK
+        if (prefs[Keys.maalaSound] == false) null else prefs.choice(Keys.maalaSoundChoice) ?: MaalaSound.TICK
     }
 
     /** Picks the bead sound; null turns it off. */
@@ -240,37 +253,17 @@ class SettingsRepository(private val context: Context) {
     /** The simran maala for the left thumb (strip left of the maala); off by default. */
     val maalaLeftHand: Flow<Boolean> = context.dataStore.data.map { it[Keys.maalaLeftHand] ?: false }
 
-    suspend fun setMaalaLeftHand(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.maalaLeftHand] = enabled }
+    suspend fun setMaalaLeftHand(enabled: Boolean) = set(Keys.maalaLeftHand, enabled)
+
+    // --- Reading and writing ----------------------------------------------------
+
+    private suspend fun <T> set(key: Preferences.Key<T>, value: T) {
+        context.dataStore.edit { it[key] = value }
     }
 
-    suspend fun setAmoledBlack(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.amoledBlack] = enabled }
-    }
-
-    suspend fun setGurmukhiSize(size: Float) {
-        context.dataStore.edit { it[Keys.gurmukhiSize] = size }
-    }
-
-    suspend fun setLineSpacing(spacing: Float) {
-        context.dataStore.edit { it[Keys.lineSpacing] = spacing }
-    }
-
-    suspend fun setFontWeight(weight: Int) {
-        context.dataStore.edit { it[Keys.fontWeight] = weight }
-    }
-
-    suspend fun setTextColor(color: TextColor) {
-        context.dataStore.edit { it[Keys.textColor] = color.name }
-    }
-
-    suspend fun setScrollSpeed(step: Int) {
-        context.dataStore.edit { it[Keys.scrollSpeed] = step.coerceIn(ReaderSettings.SCROLL_SPEEDS.indices) }
-    }
-
-    suspend fun setVishraamColors(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.vishraamColors] = enabled }
-    }
+    /** A choice stored by its enum name; null if never made, or if it's one we no longer have. */
+    private inline fun <reified E : Enum<E>> Preferences.choice(key: Preferences.Key<String>): E? =
+        this[key]?.let { saved -> enumValues<E>().firstOrNull { it.name == saved } }
 
     // --- Backup ---------------------------------------------------------------
 
@@ -279,7 +272,7 @@ class SettingsRepository(private val context: Context) {
 
     /**
      * Every setting, by its stored name: the backup's "settings" section.
-     * A new setting must be added here too (SettingsBackupTest checks).
+     * A new setting must be added here too (BackupTest checks).
      */
     internal val backupKinds: Map<Preferences.Key<*>, Kind> = mapOf(
         Keys.gurmukhiSize to Kind.FLOAT,
@@ -302,7 +295,8 @@ class SettingsRepository(private val context: Context) {
     )
 
     /** How many keys [Keys] declares, for the test that [backupKinds] has them all. */
-    internal val declaredKeyCount: Int get() = Keys::class.java.declaredFields.count { Preferences.Key::class.java.isAssignableFrom(it.type) }
+    internal val declaredKeyCount: Int
+        get() = Keys::class.java.declaredFields.count { Preferences.Key::class.java.isAssignableFrom(it.type) }
 
     /** The settings that have been changed from their defaults (the rest aren't stored). */
     suspend fun backupValues(): Map<String, Any> {

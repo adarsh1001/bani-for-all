@@ -3,7 +3,6 @@ package app.baniforall.ui.reader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -14,7 +13,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
@@ -86,12 +84,7 @@ fun SukhmaniScreen(onBack: () -> Unit, onOpenTranslations: () -> Unit = {}) {
     val repo = repository()
     val settings = settingsRepository()
     val scope = rememberCoroutineScope()
-    val vm = viewModel {
-        ReaderViewModel {
-            val bani = repo.bani(SUKHMANI_ID) ?: return@ReaderViewModel null
-            ReaderContent(bani.nameGuru, bani.nameLatn, repo.baniLines(SUKHMANI_ID), sourceIds = repo.baniSourceIds(SUKHMANI_ID))
-        }
-    }
+    val vm = viewModel { ReaderViewModel { repo.baniContent(SUKHMANI_ID) } }
     val state by vm.state.collectAsStateWithLifecycle()
 
     // Outside key(page), so turning the page doesn't flash the status bar.
@@ -179,9 +172,9 @@ fun SukhmaniScreen(onBack: () -> Unit, onOpenTranslations: () -> Unit = {}) {
             highlightLineId = null,
             onBack = onBack,
             // After the last line: Previous and Next ashtpadi; on the last one,
-            // "Ashtpadi 1", without an arrow, as it goes back. Only buttons: no sentences of ours in
-            // the reader, so finishing (which resets to 1 for next time) isn't
-            // announced.
+            // "Ashtpadi 1", without an arrow, as it goes back. Only buttons: no
+            // sentences of ours in the reader, so finishing (which resets to 1
+            // for next time) isn't announced.
             footer = {
                 PageTurnButtons(
                     previous = if (page > 1) "Ashtpadi ${page - 1}" else null,
@@ -193,7 +186,7 @@ fun SukhmaniScreen(onBack: () -> Unit, onOpenTranslations: () -> Unit = {}) {
             },
             // "Sukhmani Sahib  [Ashtpadi 9 ▾]" (design A, "Sukhmani Sahib: the
             // ashtpadi as the Go to button" on the keypad canvas): the ashtpadi
-            // is the Go to button. A separate Go to icon, with Play and Aa,
+            // is the Go to button. A separate Go to icon, with Play and ⋮,
             // pushed "Ashtpadi 9" onto a second line. No "of 24": everyone knows.
             titleAction = { AshtpadiButton(page) { showJump = true } },
             translationScope = TranslationScope.BANIS,
@@ -220,15 +213,6 @@ fun SukhmaniScreen(onBack: () -> Unit, onOpenTranslations: () -> Unit = {}) {
         )
     }
 }
-
-/**
- * Material's padding for a button with an icon ([PageTurnButtons]): 16dp
- * on the icon's side instead of 24, which leaves "Ashtpadi 23" room for one
- * line (with 24dp both sides, the left button, whose arrow comes first,
- * wrapped it to two).
- */
-internal val ICON_START_PADDING = ButtonDefaults.ButtonWithIconContentPadding
-internal val ICON_END_PADDING = PaddingValues(start = 24.dp, top = 8.dp, end = 16.dp, bottom = 8.dp)
 
 /** Go to any ashtpadi: all of them in a grid, six to a row, the current one filled. */
 @OptIn(ExperimentalMaterial3Api::class)

@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import app.baniforall.data.Backup
 import app.baniforall.data.BackupRepository
+import app.baniforall.ui.components.MenuRow
 import app.baniforall.ui.components.PageScaffold
 import app.baniforall.ui.components.backupRepository
 import app.baniforall.ui.components.fileImporter
@@ -70,14 +71,14 @@ fun BackupScreen(onBack: () -> Unit) {
             modifier = Modifier.padding(horizontal = 4.dp),
         )
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            SettingsLink(
+            MenuRow(
                 icon = Icons.Outlined.FileUpload,
                 title = "Export",
                 summary = "Save everything to a file",
                 shape = groupShape(0, 2),
                 onClick = { exporter.launch(BackupRepository.fileName()) },
             )
-            SettingsLink(
+            MenuRow(
                 icon = Icons.Outlined.FileDownload,
                 title = "Import",
                 summary = "Replace with a saved backup",

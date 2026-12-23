@@ -23,7 +23,7 @@ import app.baniforall.ui.theme.BaniTheme
  * Everything inside it is drawn by Compose; screens are just @Composable functions.
  */
 class MainActivity : ComponentActivity() {
-    /** A file opened with the app from elsewhere (a chat), until Bookmarks has imported it. */
+    /** A file opened with the app from elsewhere (a chat, the browser), until its page has imported it. */
     private var openedFile by mutableStateOf<Uri?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {

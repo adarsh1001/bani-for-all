@@ -13,7 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The Aa sheet's Color vishraams: its explanation shows only when (?) is tapped. */
+/** Reader settings' Color vishraams: its explanation shows only when (?) is tapped. */
 @RunWith(RobolectricTestRunner::class)
 class HelpTipTest {
     @get:Rule
@@ -21,7 +21,7 @@ class HelpTipTest {
 
     @Test
     fun `the vishraam explanation shows when (?) is tapped`() {
-        compose.setContent { MaterialTheme { HelpTip(VISHRAAM_HELP) } }
+        compose.setContent { MaterialTheme { HelpTip("color vishraams", VISHRAAM_HELP) } }
         compose.onNodeWithText(VISHRAAM_HELP).assertDoesNotExist()
         compose.onNodeWithContentDescription("About color vishraams").performClick()
         compose.waitForIdle()

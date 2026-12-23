@@ -52,7 +52,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -390,8 +392,8 @@ private fun DrawScope.drawPullStrip(center: Offset, halfWidth: Float, radius: Fl
             startY = center.y - h / 2, endY = center.y + h / 2,
         ),
         topLeft = Offset(center.x - w, center.y - h / 2),
-        size = androidx.compose.ui.geometry.Size(w * 2, h),
-        cornerRadius = androidx.compose.ui.geometry.CornerRadius(w, w),
+        size = Size(w * 2, h),
+        cornerRadius = CornerRadius(w, w),
     )
     val s = 8.dp.toPx()
     listOf(-22.dp to 0.15f, -6.dp to 0.3f, 10.dp to 0.5f).forEach { (dy, a) ->

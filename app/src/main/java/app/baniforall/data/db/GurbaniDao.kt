@@ -10,7 +10,6 @@ data class SearchHit(
     val gurmukhi: String,
     val translit: String?,
     val page: Int?,
-    val sourceNameGuru: String?,
     val sourceNameLatn: String?,
 ) {
     /** Where it's from, as far as known: "Sri Guru Granth Sahib · Ang 1194". */
@@ -75,7 +74,7 @@ interface GurbaniDao {
     @Query(
         """
         SELECT l.id, l.shabad_id AS shabadId, l.gurmukhi, l.translit, l.page,
-               src.name_guru AS sourceNameGuru, src.name_latn AS sourceNameLatn
+               src.name_latn AS sourceNameLatn
         FROM lines l
         LEFT JOIN shabads sh ON sh.id = l.shabad_id
         LEFT JOIN sections sec ON sec.id = sh.section_id
@@ -93,7 +92,7 @@ interface GurbaniDao {
     @Query(
         """
         SELECT l.id, l.shabad_id AS shabadId, l.gurmukhi, l.translit, l.page,
-               src.name_guru AS sourceNameGuru, src.name_latn AS sourceNameLatn
+               src.name_latn AS sourceNameLatn
         FROM lines l
         LEFT JOIN shabads sh ON sh.id = l.shabad_id
         LEFT JOIN sections sec ON sec.id = sh.section_id
@@ -116,7 +115,7 @@ interface GurbaniDao {
     @Query(
         """
         SELECT l.id, l.shabad_id AS shabadId, l.gurmukhi, l.translit, l.page,
-               src.name_guru AS sourceNameGuru, src.name_latn AS sourceNameLatn
+               src.name_latn AS sourceNameLatn
         FROM lines l
         LEFT JOIN shabads sh ON sh.id = l.shabad_id
         LEFT JOIN sections sec ON sec.id = sh.section_id

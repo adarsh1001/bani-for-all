@@ -185,6 +185,19 @@ class BackupTest {
     }
 
     @Test
+    fun `a file with numbers out of range can't break the reader`() = runBlocking<Unit> {
+        val edited = JSONObject(backup.export()).apply {
+            put("settings", JSONObject().put("gurmukhi_size", 900).put("font_weight", 5000).put("line_spacing", 0).put("scroll_speed", 99))
+        }
+        backup.import(backup.parse(edited.toString()))
+        val reader = settings.reader.first()
+        assertEquals(48f, reader.gurmukhiSize)
+        assertEquals(800, reader.fontWeight)
+        assertEquals(1.2f, reader.lineSpacing)
+        assertEquals(9, reader.scrollSpeed)
+    }
+
+    @Test
     fun `every setting the app stores is in the backup`() {
         assertEquals(settings.declaredKeyCount, settings.backupKinds.size)
     }

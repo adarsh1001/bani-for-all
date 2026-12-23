@@ -5,9 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,12 +13,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,7 +47,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.baniforall.data.GurbaniRepository
 import app.baniforall.data.TextColor
-import app.baniforall.data.TranslationChoice
 import app.baniforall.data.TranslationScope
 import app.baniforall.data.translationChoice
 import app.baniforall.ui.bookmarks.WithBookmark
@@ -90,12 +83,7 @@ fun BaniReaderScreen(baniId: String, onBack: () -> Unit, onOpenTranslations: () 
     var currentId by rememberSaveable { mutableStateOf(baniId) }
     // A copy, so a page turn can't change which bani this ViewModel loads.
     val id = currentId
-    val vm = viewModel(key = "bani-$id") {
-        ReaderViewModel {
-            val bani = repo.bani(id) ?: return@ReaderViewModel null
-            ReaderContent(bani.nameGuru, bani.nameLatn, repo.baniLines(id), sourceIds = repo.baniSourceIds(id))
-        }
-    }
+    val vm = viewModel(key = "bani-$id") { ReaderViewModel { repo.baniContent(id) } }
     val state by vm.state.collectAsStateWithLifecycle()
     val nextId = GurbaniRepository.nextInMorningNitnem(id)
     val nextName by produceState<String?>(null, nextId) { value = nextId?.let { repo.bani(it)?.nameLatn } }
@@ -118,19 +106,10 @@ fun BaniReaderScreen(baniId: String, onBack: () -> Unit, onOpenTranslations: () 
     }
 }
 
-/** After the last line of a morning Nitnem bani: Next, to the following one. */
-@Composable
-private fun NextBaniButton(name: String, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
-        horizontalArrangement = Arrangement.End,
-    ) {
-        FilledTonalButton(onClick = onClick, contentPadding = ICON_END_PADDING) {
-            Text(name)
-            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-        }
-    }
+/** A whole bani as the reader shows it; null if the data doesn't have it. */
+internal suspend fun GurbaniRepository.baniContent(id: String): ReaderContent? {
+    val bani = bani(id) ?: return null
+    return ReaderContent(bani.nameGuru, bani.nameLatn, baniLines(id), sourceIds = baniSourceIds(id))
 }
 
 /**
@@ -240,78 +219,6 @@ fun AngScreen(sourceId: String, startAng: Int, onBack: () -> Unit, onOpenTransla
 }
 
 /**
- * Previous and Next after the last line of a page (Ang pages, Sukhmani
- * Sahib's ashtpadis), each half of the row; a null label leaves its half
- * empty. With [nextArrow] false, Next is a plain button (Sukhmani Sahib's
- * "Ashtpadi 1" on its last page).
- */
-@Composable
-internal fun PageTurnButtons(
-    previous: String?,
-    onPrevious: () -> Unit,
-    next: String?,
-    onNext: () -> Unit,
-    nextArrow: Boolean = true,
-) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (previous != null) {
-            FilledTonalButton(onClick = onPrevious, contentPadding = ICON_START_PADDING, modifier = Modifier.weight(1f)) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null)
-                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                Text(previous)
-            }
-        } else {
-            Spacer(Modifier.weight(1f))
-        }
-        if (next != null) {
-            FilledTonalButton(
-                onClick = onNext,
-                contentPadding = if (nextArrow) ICON_END_PADDING else ButtonDefaults.ContentPadding,
-                modifier = Modifier.weight(1f),
-            ) {
-                Text(next)
-                if (nextArrow) {
-                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                }
-            }
-        } else {
-            Spacer(Modifier.weight(1f))
-        }
-    }
-}
-
-/**
- * Previous and Next after a shabad: arrows only, each at its own end, the
- * same tonal buttons as the Ang pages'. No words of ours under gurbani
- * (Ang pages name the Ang, Nitnem the next bani; a shabad has no short
- * name). The words are for TalkBack only. A null side shows nothing.
- */
-@Composable
-internal fun ShabadTurnButtons(onPrevious: (() -> Unit)?, onNext: (() -> Unit)?) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        if (onPrevious != null) {
-            FilledTonalButton(onClick = onPrevious) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Previous shabad")
-            }
-        } else {
-            Spacer(Modifier.size(1.dp))
-        }
-        if (onNext != null) {
-            FilledTonalButton(onClick = onNext) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Next shabad")
-            }
-        }
-    }
-}
-
-/**
  * The reader. Each screen that uses it also calls [HideStatusBar], outside any
  * key() that rebuilds this per page, so turning a page doesn't flash the bar.
  *
@@ -321,8 +228,8 @@ internal fun ShabadTurnButtons(onPrevious: (() -> Unit)?, onNext: (() -> Unit)?)
  *   and Bookmark in the top bar too.
  * @param snackbarHostState for short notices at the bottom.
  * @param onReachedEnd called once the last line has been fully on screen.
- * @param autoScroll banis only: a Play button left of Aa that scrolls the page
- *   by itself, and a Scroll speed setting in the Aa sheet (see AutoScroll.kt).
+ * @param autoScroll banis only: a Play button left of ⋮ that scrolls the page
+ *   by itself, and Scroll speed in Reader settings (see AutoScroll.kt).
  * @param titleAction a button beside a bani's English title (Sukhmani Sahib's
  *   ashtpadi, which opens Go to).
  * @param translationScope which translation choice applies: banis, or
@@ -366,7 +273,7 @@ internal fun ReaderContentScreen(
     val content = (state as? ReaderState.Loaded)?.content
     val sourceIds = content?.sourceIds.orEmpty()
     val choice = remember(sourceIds, installed) { translationChoice(sourceIds, installed.keys, translations.catalog) }
-    val active = (choice as? TranslationChoice.Choose)?.options?.firstOrNull { it.id == activeId }
+    val active = choice.picked(activeId)
     // Turning a translation on or off mid-paath keeps your place (our spec,
     // Dec 2026): the top-most line showing when it was picked comes back to
     // the top once the text has changed, instead of drifting as the lines
@@ -411,7 +318,6 @@ internal fun ReaderContentScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    val content = (state as? ReaderState.Loaded)?.content
                     when {
                         // A bani: Gurmukhi name, English name underneath.
                         content?.titleGuru != null -> BaniNames(
@@ -446,7 +352,7 @@ internal fun ReaderContentScreen(
                     shabadMenu?.let { BookmarkButton(it) }
                     ReaderMenuButton(isShabad = shabadMenu != null) { showSettings = true }
                 },
-                // The title, back arrow and Aa icon follow the text color setting,
+                // The title, back arrow and icons follow the text color setting,
                 // so the whole page reads in one color.
                 colors = (settings?.textColor ?: TextColor.STANDARD).color().let { c ->
                     val band = readerBarColor(listState)

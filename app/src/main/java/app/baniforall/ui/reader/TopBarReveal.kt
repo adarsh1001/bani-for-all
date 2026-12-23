@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
  * How far the text must be pulled down before a hidden title bar starts to
  * come back. Material's own behavior brings it back on any downward movement,
  * so the small slip of a finger landing to stop a scroll (or starting one)
- * showed the bottom edges of the back arrow, Play and Aa for a moment, before
+ * showed the bottom edges of the back arrow, Play and ⋮ for a moment, before
  * the bar snapped hidden again.
  */
 val REVEAL_PULL: Dp = 24.dp

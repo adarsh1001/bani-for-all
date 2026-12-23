@@ -119,6 +119,8 @@ fun SehajPaathSheet(
         value = ang to gurbani.angLines(SEHAJ_SOURCE, ang)
     }
     val lines = loaded?.takeIf { it.first == ang }?.second
+    // The line chosen; until the wheel is turned, the saved one (or the first).
+    val chosen = lines?.let { l -> if (lineIndex >= 0) lineIndex else l.indexOfFirst { it.id == initial?.lineId }.coerceAtLeast(0) }
 
     // Rows tall enough for a line of Gurmukhi at the app's text size.
     val rowHeight = max(44.dp, with(LocalDensity.current) { GurmukhiSmallStyle.lineHeight.toDp() } + 16.dp)
@@ -161,14 +163,11 @@ fun SehajPaathSheet(
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     WheelLabel("Start from pankti", Modifier.padding(start = 14.dp))
-                    if (lines != null) {
-                        // Opening on the saved Ang: start at the saved line.
-                        val start = if (lineIndex >= 0) lineIndex
-                        else lines.indexOfFirst { it.id == initial?.lineId }.coerceAtLeast(0)
+                    if (lines != null && chosen != null) {
                         key(ang) {
                             WheelPicker(
                                 count = lines.size,
-                                initial = start,
+                                initial = chosen,
                                 onSelected = { lineIndex = it },
                                 rowHeight = rowHeight,
                             ) { i ->
@@ -189,11 +188,7 @@ fun SehajPaathSheet(
                 enabled = clean.isNotEmpty() && lines != null,
                 onCancel = onDismiss,
             ) {
-                val chosen = lines?.let { l ->
-                    val i = if (lineIndex >= 0) lineIndex else l.indexOfFirst { it.id == initial?.lineId }.coerceAtLeast(0)
-                    l.getOrNull(i)?.id
-                }
-                onSave(clean, ang, chosen)
+                onSave(clean, ang, chosen?.let { lines.getOrNull(it) }?.id)
             }
         }
     }

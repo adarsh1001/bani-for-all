@@ -16,10 +16,14 @@ import androidx.compose.ui.unit.dp
  * screen except the reader, which has its own text settings.
  *
  * Every text size in Compose is in sp, and sp becomes pixels through
- * LocalDensity. Swapping in a density whose sp are [scale] times bigger scales
- * all text on a screen proportionally (headings, buttons, chips, gurbani)
- * without touching each screen. Sizes in dp (icons, padding, the Gurmukhi
- * keypad's keys) don't change.
+ * LocalDensity. Swapping in a density whose sp are bigger scales all text on
+ * a screen (headings, buttons, chips, gurbani) without touching each screen.
+ * Sizes in dp (icons, padding, the Gurmukhi keypad's keys) don't change.
+ *
+ * Not quite in proportion: ScaledTextDensity's own conversion is, but Text
+ * takes only its density and font scale, and enlarges big text less than small
+ * text, as Android does at larger font sizes. See drawnDensity (SharpText.kt)
+ * for the size really drawn.
  */
 
 /** The density outside [AppTextScale], so a part of the screen can opt out. */

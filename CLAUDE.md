@@ -787,7 +787,17 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   `FileImport.kt` (`fileImporter`: file picker, reading, error dialog),
   `Groups.kt` (`groupShape`, `TintedIcon`), `Rainbow.kt` (the VIBGYOR
   palette: `rainbowColors`, `rainbowColor`, `ColorChoice`). Light/dark
-  is `isLightTheme()` in `ui/theme`.
+  is `isLightTheme()` in `ui/theme`. Since the review before 1.9.7 also:
+  `MenuRow.kt` (`MenuRow`, `IconBadge`: the rows of Settings, Backup and
+  Reader settings), `GurbaniText.kt` (what we do to gurbani's text for
+  display: vishraams, markers) and `HitText.kt`, both out of `GurbaniLine.kt`.
+- One screen per file (`NitnemScreen`, `FolderScreen`), and big screens keep
+  their parts beside them (`TrackViewModel`, `DailyGrid`, `TrackSheets`; the
+  reader's `PageTurnButtons`). In `BaniNavHost`, `page<Route>` is a screen
+  that follows the app text size, plain `entry<Route>` one that doesn't.
+- `SettingsRepository` keeps the reader's numbers in range when reading them
+  (an edited backup file can hold anything): do the same for new ones.
+- Imports are sorted as Android Studio does it; keep them so.
 
 ## Gotchas
 
@@ -894,7 +904,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   (the search box passes it). A sheet has its own density: call
   `sharpGurmukhi` inside it, never pass in a style made outside.
 - Verse-number markers (॥੪॥੨॥ at any depth, and Dasam Granth's
-  ॥੧॥੪੮॥ਅਫਜੂੰ॥) never wrap halfway: `keepMarkersTogether` in `GurbaniLine.kt`
+  ॥੧॥੪੮॥ਅਫਜੂੰ॥) never wrap halfway: `keepMarkersTogether` in `GurbaniText.kt`
   adds an invisible U+2060 word joiner after each ॥ followed by a digit, or
   closing a number and followed directly by letters. Display only (the DB is
   untouched). Owner's rules: a lone ॥, a ॥ between plain words
@@ -1065,7 +1075,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
    checklist for the saroop: https://claude.ai/artifact/GunskRNcEFnsgsyDxpWCvm
    (Dec 14, 2026). Technical notes: display only (join words, the DB stays
    padd chhed), an invisible U+200B between words so lines still break at
-   word ends, alongside `keepMarkersTogether` in `GurbaniLine.kt`; open
+   word ends, alongside `keepMarkersTogether` in `GurbaniText.kt`; open
    questions include spacing of ॥ and verse numbers, headings, a "Larivaar
    Assist", and vishraam colors. Don't build until the owner has answers.
 6. **Missing banis: Shabad OS said yes, PRs welcome** (owner's ticket on

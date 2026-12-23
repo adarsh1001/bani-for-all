@@ -45,6 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.baniforall.data.Translation
 import app.baniforall.data.TranslationException
 import app.baniforall.data.fileSize
+import app.baniforall.ui.components.IconBadge
 import app.baniforall.ui.components.PageScaffold
 import app.baniforall.ui.components.SquircleShape
 import app.baniforall.ui.components.groupShape
@@ -61,7 +62,7 @@ import kotlinx.coroutines.launch
  * our release in the browser, and Import (Android's file picker, no
  * permission) brings it in. Opening the downloaded file with the app does the
  * same at once. Only our exact released files are accepted: see
- * TranslationsRepository. Showing them in the reader comes later.
+ * TranslationsRepository. Turning one on is in the reader (Reader settings).
  */
 
 /**

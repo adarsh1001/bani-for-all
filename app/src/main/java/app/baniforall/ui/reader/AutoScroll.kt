@@ -20,8 +20,8 @@ import kotlinx.coroutines.isActive
 
 /*
  * Auto-scroll for banis (our spec, mockups "Banis: auto-scroll" on the
- * keypad canvas): a Play button left of Aa scrolls the page at the reading
- * speed set in the Aa sheet, and turns to Pause while it runs. Banis only
+ * keypad canvas): a Play button left of ⋮ scrolls the page at the reading
+ * speed set in Reader settings, and turns to Pause while it runs. Banis only
  * (Nitnem, More banis, Sukhmani Sahib), never shabads or Angs.
  *
  * - The page still works as usual: while a finger is on it (or a fling it

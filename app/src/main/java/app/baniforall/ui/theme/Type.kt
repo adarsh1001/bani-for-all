@@ -10,6 +10,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import app.baniforall.R
 
+/** The Gurmukhi thickness outside the reader's own setting and search results. */
+const val DEFAULT_GURMUKHI_WEIGHT = 500
+
 /**
  * Sant Lipi: Shabad OS's Gurmukhi typeface (SIL Open Font License), made for
  * their gurbani text, which we store exactly as they write it: its marks
@@ -19,12 +22,10 @@ import app.baniforall.R
  * can be drawn at any weight from thin to black, which is what the reader's
  * "Thickness" setting adjusts. It has no Latin letters; Android draws any
  * English in mixed text with the system font.
+ *
+ * This is the font at a given weight (100 thin, 400 regular, 700 bold, 900
+ * black). Each weight is made once and kept.
  */
-const val DEFAULT_GURMUKHI_WEIGHT = 500
-
-private val families = mutableMapOf<Int, FontFamily>()
-
-/** The Gurmukhi font at a given weight (100 thin, 400 regular, 700 bold, 900 black). */
 @OptIn(ExperimentalTextApi::class)
 fun gurmukhiFont(weight: Int): FontFamily = families.getOrPut(weight) {
     FontFamily(
@@ -36,6 +37,9 @@ fun gurmukhiFont(weight: Int): FontFamily = families.getOrPut(weight) {
     )
 }
 
+private val families = mutableMapOf<Int, FontFamily>()
+
+/** Sant Lipi at the usual weight. */
 val GurmukhiFont = gurmukhiFont(DEFAULT_GURMUKHI_WEIGHT)
 
 /** The default Material 3 type scale; Gurmukhi styles are below. */
@@ -51,9 +55,9 @@ val GurbaniTextStyle = TextStyle(
 
 /**
  * Gurmukhi everywhere outside the reader's text and search results: the
- * reader's bani title, home's lists, Track, the search box. One size for all of
- * them (but [GurmukhiNameStyle]), 21sp (17 to 19 until 1.9.3: Sant Lipi's letters are smaller than
- * Noto's were).
+ * reader's bani title, home's lists, Track, the search box. One size for all
+ * of them (but [GurmukhiNameStyle]), 21sp (17 to 19 until 1.9.3: Sant Lipi's
+ * letters are smaller than Noto's were).
  */
 val GurmukhiSmallStyle = TextStyle(
     fontFamily = GurmukhiFont,

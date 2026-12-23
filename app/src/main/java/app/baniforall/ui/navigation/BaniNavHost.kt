@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -80,9 +81,15 @@ fun BaniNavHost(
         }
     }
 
+    val back: () -> Unit = { backStack.removeLastOrNull() }
+    val openBani: (String) -> Unit = { backStack.add(BaniRoute(it)) }
+    val openShabad: (String, String) -> Unit = { shabadId, lineId -> backStack.add(ShabadRoute(shabadId, lineId)) }
+    val openSearch: () -> Unit = { backStack.add(SearchRoute) }
+    val openTranslations: () -> Unit = { backStack.add(TranslationsRoute) }
+
     NavDisplay(
         backStack = backStack,
-        onBack = { backStack.removeLastOrNull() },
+        onBack = back,
         // Decorators give each screen its own saved UI state and its own
         // ViewModels, which are cleared when the screen leaves the back stack.
         entryDecorators = listOf(
@@ -108,142 +115,124 @@ fun BaniNavHost(
             predictiveBackTransition(darkTheme)
         },
         entryProvider = entryProvider {
-            // Every screen but the readers follows the app text size.
-            entry<HomeRoute> {
-                AppTextScale(appTextScale) {
-                    HomeScreen(
-                        HomeActions(
-                            openBani = { backStack.add(BaniRoute(it)) },
-                            openNitnem = { backStack.add(NitnemRoute) },
-                            openOtherBanis = { backStack.add(OtherBanisRoute) },
-                            openBookmarks = { backStack.add(BookmarksRoute) },
-                            openProgress = { backStack.add(ProgressRoute) },
-                            openSearch = { backStack.add(SearchRoute) },
-                            openShabad = { shabadId, lineId -> backStack.add(ShabadRoute(shabadId, lineId)) },
-                            openSettings = { backStack.add(SettingsRoute) },
-                            openMaala = { backStack.add(MaalaRoute) },
-                        )
+            // Every screen but the readers (and the maala) follows the app text size.
+            page<HomeRoute>(appTextScale) {
+                HomeScreen(
+                    HomeActions(
+                        openBani = openBani,
+                        openNitnem = { backStack.add(NitnemRoute) },
+                        openOtherBanis = { backStack.add(OtherBanisRoute) },
+                        openBookmarks = { backStack.add(BookmarksRoute) },
+                        openProgress = { backStack.add(ProgressRoute) },
+                        openSearch = openSearch,
+                        openShabad = openShabad,
+                        openSettings = { backStack.add(SettingsRoute) },
+                        openMaala = { backStack.add(MaalaRoute) },
                     )
-                }
+                )
             }
-            entry<NitnemRoute> {
-                AppTextScale(appTextScale) {
-                    NitnemScreen(
-                        onOpenBani = { backStack.add(BaniRoute(it)) },
-                        onBack = { backStack.removeLastOrNull() },
-                    )
-                }
+            page<NitnemRoute>(appTextScale) {
+                NitnemScreen(
+                    onOpenBani = openBani,
+                    onBack = back,
+                )
             }
-            entry<OtherBanisRoute> {
-                AppTextScale(appTextScale) {
-                    OtherBanisScreen(
-                        onOpenBani = { backStack.add(BaniRoute(it)) },
-                        onBack = { backStack.removeLastOrNull() },
-                    )
-                }
+            page<OtherBanisRoute>(appTextScale) {
+                OtherBanisScreen(
+                    onOpenBani = openBani,
+                    onBack = back,
+                )
             }
-            entry<BookmarksRoute> {
-                AppTextScale(appTextScale) {
-                    BookmarksScreen(
-                        onOpenFolder = { backStack.add(FolderRoute(it.id, it.name)) },
-                        onOpenSearch = { backStack.add(SearchRoute) },
-                        onBack = { backStack.removeLastOrNull() },
-                        openedFile = fileForBookmarks,
-                        onOpenedFileDone = openedFileDone,
-                    )
-                }
+            page<BookmarksRoute>(appTextScale) {
+                BookmarksScreen(
+                    onOpenFolder = { backStack.add(FolderRoute(it.id, it.name)) },
+                    onOpenSearch = openSearch,
+                    onBack = back,
+                    openedFile = fileForBookmarks,
+                    onOpenedFileDone = openedFileDone,
+                )
             }
-            entry<FolderRoute> { route ->
-                AppTextScale(appTextScale) {
-                    FolderScreen(
-                        folderId = route.folderId,
-                        initialName = route.name,
-                        onOpenShabad = { shabadId, lineId -> backStack.add(ShabadRoute(shabadId, lineId)) },
-                        onBack = { backStack.removeLastOrNull() },
-                    )
-                }
+            page<FolderRoute>(appTextScale) { route ->
+                FolderScreen(
+                    folderId = route.folderId,
+                    initialName = route.name,
+                    onOpenShabad = openShabad,
+                    onBack = back,
+                )
             }
-            entry<ProgressRoute> {
-                AppTextScale(appTextScale) {
-                    TrackScreen(onBack = { backStack.removeLastOrNull() })
-                }
+            page<ProgressRoute>(appTextScale) {
+                TrackScreen(onBack = back)
             }
             // Its own fixed sizes, like the readers: not scaled by the app text size.
             entry<MaalaRoute> {
-                MaalaScreen(onBack = { backStack.removeLastOrNull() })
+                MaalaScreen(onBack = back)
             }
-            entry<SettingsRoute> {
-                AppTextScale(appTextScale) {
-                    SettingsScreen(
-                        onBack = { backStack.removeLastOrNull() },
-                        onOpenAppearance = { backStack.add(AppearanceRoute) },
-                        onOpenTranslations = { backStack.add(TranslationsRoute) },
-                        onOpenBackup = { backStack.add(BackupRoute) },
-                        onOpenAbout = { backStack.add(AboutRoute) },
-                    )
-                }
+            page<SettingsRoute>(appTextScale) {
+                SettingsScreen(
+                    onBack = back,
+                    onOpenAppearance = { backStack.add(AppearanceRoute) },
+                    onOpenTranslations = openTranslations,
+                    onOpenBackup = { backStack.add(BackupRoute) },
+                    onOpenAbout = { backStack.add(AboutRoute) },
+                )
             }
-            entry<AppearanceRoute> {
-                AppTextScale(appTextScale) {
-                    AppearanceScreen(onBack = { backStack.removeLastOrNull() })
-                }
+            page<AppearanceRoute>(appTextScale) {
+                AppearanceScreen(onBack = back)
             }
-            entry<BackupRoute> {
-                AppTextScale(appTextScale) {
-                    BackupScreen(onBack = { backStack.removeLastOrNull() })
-                }
+            page<BackupRoute>(appTextScale) {
+                BackupScreen(onBack = back)
             }
-            entry<TranslationsRoute> {
-                AppTextScale(appTextScale) {
-                    TranslationsScreen(
-                        onBack = { backStack.removeLastOrNull() },
-                        openedFile = fileForTranslations,
-                        onOpenedFileDone = openedFileDone,
-                    )
-                }
+            page<TranslationsRoute>(appTextScale) {
+                TranslationsScreen(
+                    onBack = back,
+                    openedFile = fileForTranslations,
+                    onOpenedFileDone = openedFileDone,
+                )
             }
-            entry<AboutRoute> {
-                AppTextScale(appTextScale) {
-                    AboutScreen(onBack = { backStack.removeLastOrNull() })
-                }
+            page<AboutRoute>(appTextScale) {
+                AboutScreen(onBack = back)
             }
-            entry<SearchRoute> {
-                AppTextScale(appTextScale) {
-                    SearchScreen(
-                        onBack = { backStack.removeLastOrNull() },
-                        onOpenShabad = { shabadId, lineId -> backStack.add(ShabadRoute(shabadId, lineId)) },
-                        onOpenAng = { sourceId, ang -> backStack.add(AngRoute(sourceId, ang)) },
-                    )
-                }
+            page<SearchRoute>(appTextScale) {
+                SearchScreen(
+                    onBack = back,
+                    onOpenShabad = openShabad,
+                    onOpenAng = { sourceId, ang -> backStack.add(AngRoute(sourceId, ang)) },
+                )
             }
             // The readers (Ang, bani, shabad) are left at 1x: their text follows
-            // the reader's own settings (Aa) only.
+            // the reader's own settings (⋮) only.
             entry<AngRoute> { route ->
                 AngScreen(
                     sourceId = route.sourceId,
                     startAng = route.ang,
-                    onBack = { backStack.removeLastOrNull() },
-                    onOpenTranslations = { backStack.add(TranslationsRoute) },
+                    onBack = back,
+                    onOpenTranslations = openTranslations,
                 )
             }
             entry<BaniRoute> { route ->
                 BaniReaderScreen(
                     baniId = route.baniId,
-                    onBack = { backStack.removeLastOrNull() },
-                    onOpenTranslations = { backStack.add(TranslationsRoute) },
+                    onBack = back,
+                    onOpenTranslations = openTranslations,
                 )
             }
             entry<ShabadRoute> { route ->
                 ShabadScreen(
                     shabadId = route.shabadId,
                     highlightLineId = route.highlightLineId,
-                    onBack = { backStack.removeLastOrNull() },
-                    onOpenTranslations = { backStack.add(TranslationsRoute) },
+                    onBack = back,
+                    onOpenTranslations = openTranslations,
                 )
             }
         },
     )
 }
+
+/** A screen whose text follows the app text size ([scale]). */
+private inline fun <reified T : NavKey> EntryProviderScope<NavKey>.page(
+    scale: Float,
+    noinline content: @Composable (T) -> Unit,
+) = entry<T> { route -> AppTextScale(scale) { content(route) } }
 
 /**
  * Back to [route] if it's open already (a page can't be in the stack twice),
@@ -254,8 +243,6 @@ internal fun MutableList<NavKey>.goTo(route: NavKey) {
     if (open < 0) add(route)
     else while (lastIndex > open) removeAt(lastIndex)
 }
-
-internal fun MutableList<NavKey>.goToBookmarks() = goTo(BookmarksRoute)
 
 /**
  * Whether an opened file is for Translations rather than Bookmarks. Shared

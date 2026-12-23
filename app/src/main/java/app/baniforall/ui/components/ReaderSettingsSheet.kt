@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -56,7 +55,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -137,7 +135,7 @@ data class TranslationMenu(
     val onOpenTranslations: () -> Unit,
 ) {
     /** The translation showing now, if any: picked, and on offer here. */
-    val active: Translation? get() = (choice as? TranslationChoice.Choose)?.options?.firstOrNull { it.id == activeId }
+    val active: Translation? get() = choice.picked(activeId)
 
     fun names(ids: Set<String>): String = ids.map { sourceNames[it] ?: it }.sorted().joinToString(" and ")
 }
@@ -185,67 +183,6 @@ private fun SettingsMenu(
     }
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         rows.forEachIndexed { i, row -> row(groupShape(i, rows.size)) }
-    }
-}
-
-/** A row of the menu; [onClick] null draws it grayed out and not tappable. */
-@Composable
-private fun MenuRow(
-    icon: ImageVector,
-    title: String,
-    summary: String,
-    shape: Shape,
-    gurmukhiSummary: Boolean = false,
-    onClick: (() -> Unit)?,
-) {
-    val enabled = onClick != null
-    val dim = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-    Surface(
-        onClick = onClick ?: {},
-        enabled = enabled,
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) {
-        Row(
-            Modifier.fillMaxWidth().padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Box(
-                Modifier.size(40.dp).background(
-                    if (enabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-                    CircleShape,
-                ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    icon,
-                    contentDescription = null,
-                    tint = if (enabled) MaterialTheme.colorScheme.onPrimaryContainer else dim,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge, color = if (enabled) Color.Unspecified else dim)
-                Text(
-                    summary,
-                    // Smaller than other Gurmukhi (21sp): it sits under a 16sp title.
-                    style = if (gurmukhiSummary) {
-                        sharpGurmukhi(GurmukhiSmallStyle.copy(fontSize = 18.sp, lineHeight = 27.sp))
-                    } else {
-                        MaterialTheme.typography.bodyMedium
-                    },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (enabled) {
-                Icon(
-                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = null, // the row is the button
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
     }
 }
 
@@ -336,7 +273,7 @@ private fun TextSettings(settings: ReaderSettings) {
         // The explanation hides behind (?) beside the title (it took 3 lines).
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             Text("Color vishraams", style = MaterialTheme.typography.titleMedium)
-            HelpTip(VISHRAAM_HELP)
+            HelpTip("color vishraams", VISHRAAM_HELP)
         }
         Spacer(Modifier.width(16.dp))
         Switch(
@@ -426,12 +363,7 @@ private fun TranslationSettings(menu: TranslationMenu) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Box(
-                    Modifier.size(56.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.AutoMirrored.Outlined.MenuBook, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                }
+                IconBadge(Icons.AutoMirrored.Outlined.MenuBook, 56.dp)
                 Text("Add a translation", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                 Text(
                     "Translations come as files: download one in Settings › Translations, import it there, then turn it on here.",
@@ -552,12 +484,12 @@ internal const val VISHRAAM_HELP =
     "Highlight the word before each pause: heavy pauses in one color, lighter pauses in another."
 
 /**
- * A (?) that shows [text] in a tooltip when tapped; it stays until the next
- * tap anywhere.
+ * A (?) that shows [text], about [subject], in a tooltip when tapped; it
+ * stays until the next tap anywhere.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun HelpTip(text: String) {
+internal fun HelpTip(subject: String, text: String) {
     val state = rememberTooltipState(isPersistent = true)
     val scope = rememberCoroutineScope()
     TooltipBox(
@@ -568,7 +500,7 @@ internal fun HelpTip(text: String) {
         IconButton(onClick = { scope.launch { state.show() } }) {
             Icon(
                 Icons.AutoMirrored.Outlined.HelpOutline,
-                contentDescription = "About color vishraams",
+                contentDescription = "About $subject",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),
             )

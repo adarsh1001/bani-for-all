@@ -36,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.baniforall.BuildConfig
 import app.baniforall.R
+import app.baniforall.ui.components.IconBadge
 import app.baniforall.ui.components.PageScaffold
 import app.baniforall.ui.components.SquircleShape
 import java.time.OffsetDateTime

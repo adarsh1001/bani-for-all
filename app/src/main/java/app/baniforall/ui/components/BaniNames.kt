@@ -6,6 +6,7 @@ import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
@@ -28,7 +29,7 @@ fun BaniNames(
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val name = top.first().measure(loose)
         val under = bottom.first().measure(loose)
-        val nameBaseline = name[LastBaseline].let { if (it == AlignmentLine.Unspecified) name.height else it }
+        val nameBaseline = name.lastBaseline()
         val underBaseline = under[FirstBaseline].let { if (it == AlignmentLine.Unspecified) 0 else it }
         val apart = (NAMES_GAP.toPx() + englishSize.toPx() * CAP_HEIGHT).roundToInt()
         val y = nameBaseline + apart - underBaseline
@@ -48,3 +49,6 @@ internal val NAMES_GAP = 14.dp
 
 /** Height of Roboto's capitals, as a fraction of the text size. */
 internal const val CAP_HEIGHT = 0.711f
+
+/** The last baseline of what was measured, or its bottom if it has none. */
+internal fun Placeable.lastBaseline(): Int = this[LastBaseline].let { if (it == AlignmentLine.Unspecified) height else it }

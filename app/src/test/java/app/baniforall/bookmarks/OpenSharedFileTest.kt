@@ -16,7 +16,7 @@ import app.baniforall.ui.navigation.BaniRoute
 import app.baniforall.ui.navigation.BookmarksRoute
 import app.baniforall.ui.navigation.FolderRoute
 import app.baniforall.ui.navigation.HomeRoute
-import app.baniforall.ui.navigation.goToBookmarks
+import app.baniforall.ui.navigation.goTo
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -73,7 +73,7 @@ class OpenSharedFileTest {
 
     @Test
     fun `it goes to Bookmarks from any page, never twice in the stack`() {
-        fun from(vararg pages: NavKey) = pages.toMutableList().apply { goToBookmarks() }
+        fun from(vararg pages: NavKey) = pages.toMutableList().apply { goTo(BookmarksRoute) }
         assertEquals(listOf(HomeRoute, BookmarksRoute), from(HomeRoute))
         // Back returns to the bani being read.
         assertEquals(listOf(HomeRoute, BaniRoute("JAPJ"), BookmarksRoute), from(HomeRoute, BaniRoute("JAPJ")))

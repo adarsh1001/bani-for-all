@@ -130,8 +130,9 @@ fun SearchScreen(
 
     // Whether the keyboard (the system one in English, the keypad in Gurmukhi)
     // is up. It opens with the screen, closes when the user scrolls the list
-    // (or taps the keypad's hide key), and stays closed, even after a trip to a shabad and back, until the search
-    // field is tapped, the input mode is switched or the query is cleared.
+    // (or taps the keypad's hide key), and stays closed, even after a trip to a
+    // shabad and back, until the search field is tapped, the input mode is
+    // switched or the query is cleared.
     var showKeyboard by rememberSaveable { mutableStateOf(true) }
     val focusManager = LocalFocusManager.current
     LaunchedEffect(showKeyboard) {
@@ -196,7 +197,7 @@ fun SearchScreen(
                     recent?.let { RecentList(it, open, vm::clearHistory) }
                 } else {
                     val filterName = sources.firstOrNull { it.id == sourceFilter }?.nameLatn
-                    ResultsList(results, filterName, SEARCH_TEXT, open, onOpenAng)
+                    ResultsList(results, filterName, open, onOpenAng)
                 }
             }
 
@@ -362,10 +363,10 @@ internal fun QueryField(
 }
 
 /**
- * The empty box's hint, cycling every 2 s: first letters, an
- * example, Ang, an example. Short steps, so each fits beside the switch at
- * the default text size (2 longer hints barely did). Always one line: it shrinks to fit, down to
- * [HINT_MIN_SIZE], and only then ends in "…". Gurmukhi mode shows its
+ * The empty box's hint, cycling every 2 s: first letters, an example, Ang, an
+ * example. Short steps, so each fits beside the switch at the default text
+ * size (2 longer hints barely did). Always one line: it shrinks to fit, down
+ * to [HINT_MIN_SIZE], and only then ends in "…". Gurmukhi mode shows its
  * examples in Gurmukhi, as typed on the keypad. The English example `ncr` is
  * the same as the home page's tip and README.md.
  */
@@ -514,7 +515,6 @@ private fun SourceFilter(sources: List<SourceEntity>, selected: String?, onSelec
 private fun ResultsList(
     result: SearchResult,
     filterName: String?, // the scripture letter results are limited to, if any
-    settings: ReaderSettings,
     onOpen: (SearchHit) -> Unit,
     onOpenAng: (sourceId: String, ang: Int) -> Unit,
 ) {
@@ -545,7 +545,7 @@ private fun ResultsList(
                 HorizontalDivider()
             }
             is SearchResult.Angs -> items(result.hits, key = { it.sourceId }) { hit ->
-                AngRow(hit, settings) { onOpenAng(hit.sourceId, hit.ang) }
+                AngRow(hit) { onOpenAng(hit.sourceId, hit.ang) }
                 HorizontalDivider()
             }
             else -> {}
@@ -558,7 +558,7 @@ private fun ResultsList(
  * first line under it as a preview. Opens the whole Ang.
  */
 @Composable
-private fun AngRow(hit: AngHit, settings: ReaderSettings, onOpen: () -> Unit) {
+private fun AngRow(hit: AngHit, onOpen: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -581,10 +581,7 @@ private fun AngRow(hit: AngHit, settings: ReaderSettings, onOpen: () -> Unit) {
             GurbaniLine(
                 gurmukhi = hit.firstLine,
                 translit = hit.firstLineTranslit,
-                size = settings.gurmukhiSize * RECENT_SIZE,
-                vishraamColors = settings.vishraamColors,
-                fontWeight = settings.fontWeight,
-                lineSpacing = settings.lineSpacing,
+                size = ReaderSettings.DEFAULT_SIZE * RECENT_SIZE,
                 centered = false,
             )
         }
@@ -638,9 +635,8 @@ private fun RecentList(
 }
 
 // Search never follows the reader's settings (size, thickness, spacing, vishraam
-// colors, text color): those belong to the reader alone. It always uses the
-// reader's defaults.
-private val SEARCH_TEXT = ReaderSettings()
+// colors, text color): those belong to the reader alone. It always uses
+// GurbaniLine's defaults, at its own sizes.
 
 // The Gurmukhi text size of Recent and of an Ang result's first line, as a
 // fraction of the reader's default size: 21sp, as in the app's other lists

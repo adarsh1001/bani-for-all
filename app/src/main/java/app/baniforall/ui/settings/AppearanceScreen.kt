@@ -135,7 +135,8 @@ fun AppearanceScreen(onBack: () -> Unit) {
             }
         }
         Text(
-            "Makes text bigger on the home, search and settings screens. Gurbani in the reader has its own size, in the reader’s Aa settings.",
+            "Makes text bigger on the home, search and settings screens. " +
+                "Gurbani in the reader has its own size, under ⋮ in the reader.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp),

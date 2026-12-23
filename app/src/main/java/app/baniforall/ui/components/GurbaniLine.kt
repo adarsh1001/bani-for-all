@@ -16,40 +16,25 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.LastBaseline
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.constrainHeight
-import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.baniforall.data.ReaderSettings
 import app.baniforall.data.TextColor
-import app.baniforall.data.db.SearchHit
 import app.baniforall.ui.theme.BaniTheme
 import app.baniforall.ui.theme.GurbaniTextStyle
-import app.baniforall.ui.theme.GurmukhiSmallStyle
 import app.baniforall.ui.theme.gurmukhiFont
 import app.baniforall.ui.theme.isLightTheme
 import kotlin.math.ceil
 import kotlin.math.roundToInt
-
-/**
- * Gurmukhi text size of search results and a bookmark folder's shabads, as a
- * fraction of the reader's default size (38): 24.7sp. They are lists to scan,
- * so smaller than the reader.
- */
-const val RESULT_SIZE = 0.65f
 
 /**
  * A translation's text size as a fraction of the gurbani's (our spec, Dec
@@ -60,9 +45,6 @@ const val TRANSLATION_SIZE = 0.7f
 
 /** Line height of a translation, as a multiple of its size (1.5 until 1.6.1: a little loose). */
 private const val TRANSLATION_LINE_HEIGHT = 1.35f
-
-/** Shabad OS's mark where a teeka moves on to introduce what follows; shown as a line break (display only). */
-private const val TEEKA_BREAK = '☬'
 
 /**
  * One line of gurbani with its transliteration underneath.
@@ -178,7 +160,7 @@ fun GurbaniLine(
  * than Noto's 1.30x, because its marks reach above and below the letters.
  */
 private const val FONT_ASCENT = 1.130f
-private const val FONT_DESCENT = 0.532f
+internal const val FONT_DESCENT = 0.532f
 
 private val EVEN_LINES = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None)
 
@@ -237,68 +219,6 @@ private const val TRANSLATION_WEIGHT = 400
 private const val TRANSLATION_ALPHA = 0.78f
 
 /**
- * A shabad in a list: its line, left-aligned, then (if [showSource]) its
- * source and Ang. Search results and bookmark folders share it, so they
- * always look the same. Never follows the reader's settings: those belong to
- * the reader alone, so this is always [GurbaniLine]'s defaults, at [sizeFactor]
- * of the default size and, for search's Recent, its own [fontWeight]. Has
- * 16dp on each side.
- */
-@Composable
-fun HitText(
-    hit: SearchHit,
-    modifier: Modifier = Modifier,
-    sizeFactor: Float = RESULT_SIZE,
-    showSource: Boolean = true,
-    fontWeight: Int = ReaderSettings.DEFAULT_WEIGHT,
-) {
-    Layout(
-        content = {
-            GurbaniLine(
-                gurmukhi = hit.gurmukhi,
-                translit = hit.translit,
-                size = ReaderSettings.DEFAULT_SIZE * sizeFactor,
-                fontWeight = fontWeight,
-                centered = false,
-            )
-            if (showSource) {
-                Text(
-                    text = hit.sourceAndAng,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                )
-            }
-        },
-        modifier = modifier,
-    ) { measurables, constraints ->
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val line = measurables[0].measure(loose)
-        val source = measurables.getOrNull(1)?.measure(loose)
-        val baseline = line[LastBaseline].let { if (it == AlignmentLine.Unspecified) line.height else it }
-        val sourceTop = baseline + sourceGap().roundToInt()
-        val height = if (source == null) line.height else maxOf(line.height, sourceTop + source.height)
-        layout(
-            constraints.constrainWidth(maxOf(line.width, source?.width ?: 0)),
-            constraints.constrainHeight(height),
-        ) {
-            // The line last, so a vowel sign below it is never covered.
-            source?.place(0, sourceTop)
-            line.place(0, 0)
-        }
-    }
-}
-
-/**
- * From a shabad's last baseline to its source's text box, in pixels: as in
- * home's Recent searches, where the space is the font's own descent at
- * [GurmukhiSmallStyle]'s size. Measured from the baseline because a line's own
- * space ([evenLines]) left too little, and less still at larger app text
- * sizes: Android enlarges the line height less than the small English text.
- */
-private fun Density.sourceGap(): Float = GurmukhiSmallStyle.fontSize.toPx() * FONT_DESCENT
-
-/**
  * A vishraam's color: a step of the wallpaper's own tonal palette (Android
  * 12+), primary for heavy pauses, tertiary for lighter ones. Not Material's
  * primary and tertiary roles: in dark mode those are tone 80, close to the
@@ -316,63 +236,13 @@ internal fun vishraamColor(heavy: Boolean): Color = colorResource(
     }
 )
 
-/** Removes vishraam marks and colors the word before each one. */
-fun withVishraamColors(line: String, heavy: Color, light: Color): AnnotatedString = buildAnnotatedString {
-    line.split(' ').forEachIndexed { index, word ->
-        if (index > 0) append(' ')
-        when (word.lastOrNull()) {
-            ';' -> withStyle(SpanStyle(color = heavy)) { append(word.dropLast(1)) }
-            ',', '.' -> withStyle(SpanStyle(color = light)) { append(word.dropLast(1)) }
-            else -> append(word)
-        }
-    }
+/** The Material You role behind each [TextColor] choice, in the current light or dark scheme. */
+@Composable
+fun TextColor.color(): Color = when (this) {
+    TextColor.STANDARD -> MaterialTheme.colorScheme.onSurface
+    TextColor.SOFT -> MaterialTheme.colorScheme.onSurfaceVariant
+    TextColor.TINTED -> MaterialTheme.colorScheme.onPrimaryContainer
 }
-
-/** U+2060 WORD JOINER: invisible, takes no space, and forbids a line break where it sits. */
-private const val WORD_JOINER = '\u2060'
-private const val DOUBLE_DANDA = '\u0965' // ॥
-
-private fun isGurmukhiDigit(c: Char) = c in '\u0A66'..'\u0A6F' // ੦-੯
-
-/**
- * Keeps verse-number markers whole when a line wraps: ॥੪॥੨॥ at any depth, and
- * Dasam Granth's chapter endings like ॥੧॥੪੮॥ਅਫਜੂੰ॥. Android may break a line
- * after any ॥, which could leave "॥" at the end of one line and "੨॥" on the
- * next. So an invisible word joiner goes after each ॥ that continues a marker:
- * one followed by a digit, or one that closes a number and is followed directly
- * by letters (no space). A lone ॥ (followed by a space or the end of the line)
- * and a ॥ between plain words are left alone, so they still wrap as before.
- *
- * Display only: the stored gurbani is never changed. A marker wider than the
- * whole line still breaks; Android has no other choice.
- */
-fun keepMarkersTogether(line: String): String {
-    if (DOUBLE_DANDA !in line) return line
-    val out = StringBuilder(line.length + 8)
-    for (i in line.indices) {
-        val ch = line[i]
-        out.append(ch)
-        if (ch != DOUBLE_DANDA || i + 1 >= line.length) continue
-        val next = line[i + 1]
-        val closesNumber = i > 0 && isGurmukhiDigit(line[i - 1])
-        if (isGurmukhiDigit(next) || (closesNumber && !next.isWhitespace())) out.append(WORD_JOINER)
-    }
-    return out.toString()
-}
-
-/**
- * A translation as shown (display only, the file is never changed): each
- * [TEEKA_BREAK] a line break, and verse numbers kept whole as in gurbani
- * ([keepMarkersTogether]). In the Faridkot Teeka the number is stuck to the
- * last word ("ਹੈ॥੨੧॥"), so the word moves with it.
- */
-internal fun translationText(text: String): String = keepMarkersTogether(text.replace(TEEKA_BREAK, '\n').trim())
-
-/** Removes vishraam marks, leaving plain text. */
-fun withoutVishraams(line: String): String =
-    line.split(' ').joinToString(" ") { word ->
-        if (word.lastOrNull() in setOf(';', ',', '.')) word.dropLast(1) else word
-    }
 
 // A @Preview renders in Android Studio's design pane without running the app.
 // Open this file in Android Studio and choose the "Split" view to see it.
@@ -385,12 +255,4 @@ private fun GurbaniLinePreview() {
             GurbaniLine(gurmukhi = "ਆਦਿ ਸਚੁ; ਜੁਗਾਦਿ ਸਚੁ ॥", translit = null, vishraamColors = false)
         }
     }
-}
-
-/** The Material You role behind each [TextColor] choice, in the current light or dark scheme. */
-@Composable
-fun TextColor.color(): Color = when (this) {
-    TextColor.STANDARD -> MaterialTheme.colorScheme.onSurface
-    TextColor.SOFT -> MaterialTheme.colorScheme.onSurfaceVariant
-    TextColor.TINTED -> MaterialTheme.colorScheme.onPrimaryContainer
 }

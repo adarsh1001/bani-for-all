@@ -1,0 +1,111 @@
+package app.baniforall.ui.home
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material.icons.outlined.WbTwilight
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import app.baniforall.data.db.BaniEntity
+import app.baniforall.ui.components.BaniNames
+import app.baniforall.ui.components.PageScaffold
+import app.baniforall.ui.components.repository
+import app.baniforall.ui.components.sharpGurmukhi
+import app.baniforall.ui.theme.GurmukhiNameStyle
+
+/**
+ * Nitnem's banis, in reading order (from the home page's Nitnem tile), like
+ * the contents page of a gutka (mockup D, "Nitnem page: banis, not
+ * folders" on the keypad canvas): each row is its place in Nitnem (੧-੮), the
+ * Gurmukhi name over the English one, and a time-of-day icon at the end, with
+ * thin lines between and no cards (tiles looked like folders that open to
+ * more).
+ */
+@Composable
+fun NitnemScreen(onOpenBani: (String) -> Unit, onBack: () -> Unit) {
+    val repo = repository()
+    // Ready on the first frame: home has already read it (for the tile).
+    val banis by produceState(repo.cachedNitnemBanis()) { value = repo.nitnemBanis() }
+    PageScaffold("Nitnem", onBack) {
+        banis?.let { NitnemContents(it, onOpenBani) }
+    }
+}
+
+/** Each Nitnem bani's icon: when it's read (morning, evening, night), and Ardaas. */
+private fun nitnemIcon(id: String): ImageVector = when (id) {
+    "RHRS" -> Icons.Outlined.WbTwilight
+    "SHLA" -> Icons.Outlined.DarkMode
+    "ARDS" -> PrayingHands
+    else -> Icons.Outlined.WbSunny
+}
+
+@Composable
+private fun NitnemContents(banis: List<BaniEntity>, onOpenBani: (String) -> Unit) {
+    Column {
+        banis.forEachIndexed { i, bani ->
+            if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 64.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable { onOpenBani(bani.id) }
+                    .padding(horizontal = 8.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text(
+                    gurmukhiNumber(i + 1),
+                    style = GurmukhiNameStyle,
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.widthIn(min = 24.dp),
+                )
+                BaniListNames(bani, Modifier.weight(1f))
+                Icon(
+                    nitnemIcon(bani.id),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+        }
+    }
+}
+
+/** [n] in Gurmukhi digits (੧, ੨, ...). */
+private fun gurmukhiNumber(n: Int): String = n.toString().map { '੦' + (it - '0') }.joinToString("")
+
+/** A bani's names in the lists here and in More banis: the Gurmukhi, then the English as helper text. */
+@Composable
+internal fun BaniListNames(bani: BaniEntity, modifier: Modifier) {
+    val english = MaterialTheme.typography.bodyMedium
+    BaniNames(
+        englishSize = english.fontSize,
+        modifier = modifier,
+        gurmukhi = { Text(bani.nameGuru, style = sharpGurmukhi(GurmukhiNameStyle)) },
+        english = { Text(bani.nameLatn, style = english, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+    )
+}
