@@ -22,6 +22,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -145,7 +147,7 @@ fun SearchScreen(
     }
 
     // Design B (keypad canvas, "Search: a rounder search bar"): the back
-    // arrow, the search box and the ਗੁਰਮੁਖੀ / ABC switch share one pill at the
+    // arrow, the search box and the ੳਅੲ / ABC switch share one pill at the
     // top, in place of a title bar.
     Scaffold(
         topBar = {
@@ -430,7 +432,11 @@ private val HINT_MIN_SIZE = 12.sp
 // Room for Sant Lipi at 20sp (it asks for 1.66x its size).
 private val HINT_LINE_HEIGHT = 36.sp
 
-/** ਗੁਰਮੁਖੀ / ABC, a small two-way switch at the end of the search pill. */
+/**
+ * ੳਅੲ / ABC, a small two-way switch at the end of the search pill: the first
+ * three letters of each alphabet (ਗੁਰਮੁਖੀ until 1.9.6). TalkBack says the
+ * languages' names.
+ */
 @Composable
 internal fun ModeSwitch(mode: InputMode, onSelect: (InputMode) -> Unit) {
     // A tick you feel when the mode changes; none for tapping the one already on.
@@ -459,13 +465,14 @@ internal fun ModeSwitch(mode: InputMode, onSelect: (InputMode) -> Unit) {
                         },
                         role = Role.RadioButton,
                     )
+                    .semantics { contentDescription = if (m == InputMode.Gurmukhi) "Gurmukhi" else "English" }
                     .padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    if (m == InputMode.Gurmukhi) "ਗੁਰਮੁਖੀ" else "ABC",
+                    if (m == InputMode.Gurmukhi) "ੳਅੲ" else "ABC",
                     style = if (m == InputMode.Gurmukhi) {
-                        sharpGurmukhi(MaterialTheme.typography.labelLarge)
+                        sharpGurmukhi(MaterialTheme.typography.labelLarge.copy(fontSize = MODE_GURMUKHI_SIZE))
                     } else {
                         MaterialTheme.typography.labelLarge
                     },
@@ -476,6 +483,10 @@ internal fun ModeSwitch(mode: InputMode, onSelect: (InputMode) -> Unit) {
         }
     }
 }
+
+// Sant Lipi's letters are 0.587x their size tall, Roboto's capitals 0.711x: at
+// 17sp ੳਅੲ is as tall as ABC at labelLarge's 14sp (at 14sp it looked smaller).
+private val MODE_GURMUKHI_SIZE = 17.sp
 
 /** A row of pills, "All" then each scripture, that limits results to one scripture. */
 @Composable

@@ -19,7 +19,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The search bar's ਗੁਰਮੁਖੀ / ABC switch clicks when the mode changes. */
+/** The search bar's ੳਅੲ / ABC switch clicks when the mode changes. */
 @RunWith(RobolectricTestRunner::class)
 class SearchHapticsTest {
     @get:Rule
@@ -43,7 +43,7 @@ class SearchHapticsTest {
         compose.onNodeWithText("ABC").performClick()
         assertEquals(InputMode.Latin, mode)
         compose.onNodeWithText("ABC").performClick() // already on
-        compose.onNodeWithText("ਗੁਰਮੁਖੀ").performClick()
+        compose.onNodeWithText("ੳਅੲ").performClick()
         assertEquals(InputMode.Gurmukhi, mode)
         assertEquals(List(2) { HapticFeedbackType.VirtualKey }, performed)
     }

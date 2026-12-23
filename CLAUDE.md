@@ -572,7 +572,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   0.1.23).
 - Search bar (owner's design B, mockup "Search: a rounder search bar" on
   the keypad canvas, 0.1.20): one `surfaceContainerHigh` pill at the top
-  with back, the box, Clear and a small ਗੁਰਮੁਖੀ / ABC switch; no title bar,
+  with back, the box, Clear and a small ੳਅੲ / ABC switch; no title bar,
   no separate mode row; scripture filter pills fully round. Always one
   line: it grows taller with text size, never to 2 lines. The empty box's
   hint cycles every 2 s (owner's copy): "First letters" -> "E.g. ncr" ->
@@ -580,7 +580,10 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   0.1.22's two longer hints ("First letters, e.g. ncr") barely fit
   beside the switch at the default text size. Each step shrinks to fit
   (min 12sp) before it ellipsizes (`CyclingHint`).
-  The ਗੁਰਮੁਖੀ / ABC switch clicks (`VirtualKey` haptic, the same as
+  The switch said ਗੁਰਮੁਖੀ until 1.9.6; ੳਅੲ is Gurmukhi's "ABC", drawn at
+  17sp so its letters are as tall as ABC's at 14sp (owner: they must look
+  the same size).
+  The ੳਅੲ / ABC switch clicks (`VirtualKey` haptic, the same as
   ticking a daily paath, owner; `SegmentTick` until 1.9.2) when the mode
   changes, not when the side already on is tapped (owner).
 - English search example is `ncr` (ਨਹੀ ਛੋਡਉ ਰੇ ਬਾਬਾ; shows c = ਛ), in the
