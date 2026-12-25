@@ -51,7 +51,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 - **Feature tests** in `app/src/test` (since 0.1.33), one or more per main
   feature: search (first letters, ranking, filters, Angs, Recent), banis
   (Nitnem, More banis, morning Next), readers (a shabad's ⋮ and what Share sends, marker joining, vishraams, the top line on whole pixels, a shabad's Previous/Next,
-  Sukhmani's 24 pages, reader defaults, auto-scroll speeds), bookmarks
+  Sukhmani's 24 pages, reader defaults, auto-scroll speeds, the screen staying on), bookmarks
   (and sharing a folder, and opening a shared file), Track (and its haptics), backup (export/import),
   translations (import only our exact files, delete, opening a file; the
   reader's two choices, what each scripture offers, the settings sheet), the search mode switch's haptic, the simran maala (its rules, and
@@ -430,6 +430,9 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   keep the status bar's height while it's hidden, so the reader's title stays
   clear of the notch and pages seen during a back swipe don't shift when it
   returns. Use `TopBarInsets` on any new top bar.
+- **The screen stays on in every reader**, scrolling or not (owner, after
+  1.9.8; until then only while auto-scroll ran): `Modifier.keepScreenOn()`
+  in `ReaderContentScreen`, so all readers have it. No permission needed.
 - **Morning Nitnem, Next** (owner, 0.1.27): Japji, Jaap, Tav Prasad
   Savaiye and Chaupai Sahib end with a Next button to the following bani
   (`GurbaniRepository.MORNING_NITNEM`, `nextInMorningNitnem`); Anand Sahib,
@@ -446,7 +449,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   there. Moves the list with `dispatchRawDelta` (no scroll lock: a touch
   always wins; doesn't show the scroll handle or hide the title bar). Stops
   at the end; Sukhmani Sahib stops at the end of each ashtpadi, never turns
-  the page itself (owner). Screen kept on while playing. Not saved: every
+  the page itself (owner). Not saved: every
   opening starts still. **Speed** (Aa sheet, "Scroll speed", banis only):
   words a minute, turned into pixels from the lines on screen, so one speed
   fits every bani, text size and spacing (owner: no per-bani speeds). 10

@@ -8,13 +8,11 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.platform.LocalView
 import app.baniforall.data.db.LineEntity
 import kotlinx.coroutines.isActive
 
@@ -30,7 +28,6 @@ import kotlinx.coroutines.isActive
  *   so it holds at any text size, thickness or line spacing.
  * - It stops at the end (Sukhmani Sahib: the end of the ashtpadi; it never
  *   turns the page by itself) and the button goes back to Play.
- * - The screen stays on while it runs, so the phone doesn't lock mid-paath.
  */
 
 /** Play, or Pause in a tinted circle while scrolling. */
@@ -59,13 +56,6 @@ internal fun AutoScrollEffect(
     wordsPerMinute: Float,
     onFinished: () -> Unit,
 ) {
-    // Keep the screen on only while scrolling.
-    val view = LocalView.current
-    DisposableEffect(playing) {
-        view.keepScreenOn = playing
-        onDispose { view.keepScreenOn = false }
-    }
-
     val words = remember(lines) { lines.map { wordCount(it.gurmukhi) } }
     val speed by rememberUpdatedState(wordsPerMinute)
     val finished by rememberUpdatedState(onFinished)
