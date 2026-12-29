@@ -1,10 +1,12 @@
 package app.baniforall.reader
 
+import androidx.compose.ui.graphics.Color
 import app.baniforall.TestData
 import app.baniforall.data.ReaderSettings
 import app.baniforall.data.db.LineEntity
 import app.baniforall.ui.components.keepMarkersTogether
 import app.baniforall.ui.components.translationText
+import app.baniforall.ui.components.withVishraamColors
 import app.baniforall.ui.components.withoutVishraams
 import app.baniforall.ui.reader.SUKHMANI_ID
 import app.baniforall.ui.reader.ashtpadiStarts
@@ -52,9 +54,37 @@ class ReaderTest {
     @Test
     fun `display rules leave the Sant Lipi marks alone`() {
         // Hiding vishraams drops only ; , . and keeps the marks for the font.
-        assertEquals("ਸਗਲਂ\u200Dੀ ਸਉਦਂ\u200Dੀ ਤੋਟਾ ਆਵੈ ॥", withoutVishraams("ਸਗਲਂ\u200Dੀ ਸਉਦਂ\u200Dੀ; ਤੋਟਾ ਆਵੈ ॥"))
+        assertEquals("ਦਿਸਾ ਗਈਂ\uFE00 ਸਭ ਭੂਲਿ ॥", withoutVishraams("ਦਿਸਾ ਗਈਂ\uFE00; ਸਭ ਭੂਲਿ ॥"))
         assertEquals("ਕਬ ਸ\uFE01ਯਾਮ ਕਥ\uFE01ਯੋ ॥", keepMarkersTogether("ਕਬ ਸ\uFE01ਯਾਮ ਕਥ\uFE01ਯੋ ॥"))
         assertEquals("ਗਉੜੀ₂ ਮਹਲਾ ੫ ॥", keepMarkersTogether("ਗਉੜੀ₂ ਮਹਲਾ ੫ ॥"))
+    }
+
+    @Test
+    fun `bindi before bihari is shown in the form Android can draw`() {
+        // Bihari, bindi, VS1 instead of bindi, joiner, bihari: with the joiner
+        // Android draws a dotted circle.
+        val stored = "ਸਗਲ\u0A02\u200D\u0A40 ਸਉਦ\u0A02\u200D\u0A40; ਤੋਟਾ ਆਵੈ ॥"
+        val shown = "ਸਗਲ\u0A40\u0A02\uFE00 ਸਉਦ\u0A40\u0A02\uFE00 ਤੋਟਾ ਆਵੈ ॥"
+        assertEquals(shown, withoutVishraams(stored))
+        val colored = withVishraamColors(stored, heavy = Color.Red, light = Color.Blue)
+        assertEquals(shown, colored.text)
+        val span = colored.spanStyles.single()
+        assertEquals("ਸਉਦ\u0A40\u0A02\uFE00", colored.text.substring(span.start, span.end))
+    }
+
+    @Test
+    fun `no line of gurbani is shown with a joiner`() {
+        val db = TestData.gurbaniDatabase().openHelper.readableDatabase
+        val lines = db.query("SELECT gurmukhi FROM lines WHERE instr(gurmukhi, char(8205)) > 0").use { c ->
+            buildList { while (c.moveToNext()) add(c.getString(0)) }
+        }
+        assertTrue(lines.isNotEmpty())
+        for (line in lines) {
+            val shown = withoutVishraams(line)
+            assertFalse(line, '\u200D' in shown)
+            // VS1 right before a yayya would turn it into a half yayya.
+            assertFalse(line, "\u0A40\u0A02\uFE00\u0A2F" in shown)
+        }
     }
 
     @Test

@@ -8,15 +8,31 @@ import androidx.compose.ui.text.withStyle
 
 /*
  * Gurbani text as we show it: vishraam marks hidden or turned into colors,
- * verse numbers kept whole. Display only: the stored text is never changed.
+ * verse numbers kept whole, bindi before bihari in the form Android can draw.
+ * Display only: the stored text is never changed.
  */
 
 /** Shabad OS's mark where a teeka moves on to introduce what follows; shown as a line break (display only). */
 private const val TEEKA_BREAK = '☬'
 
+/** Bindi before bihari as Shabad OS stores it: ਂ, a joiner (U+200D), ੀ. */
+private const val BINDI_BIHARI_STORED = "\u0A02\u200D\u0A40"
+
+/** The same as Sant Lipi draws it on Android: ੀ, ਂ, VS1 (U+FE00), which moves the bindi first. */
+private const val BINDI_BIHARI_DRAWN = "\u0A40\u0A02\uFE00"
+
+/**
+ * Writes bindi before bihari (ਤੁਹਂ‍ੀ, Ang 695) the way Android can draw it.
+ * Its text engine, HarfBuzz, ends the syllable at the joiner, so the bihari has
+ * no letter to sit on and gets a dotted circle (seen in 1.9.9). Sant Lipi's
+ * README gives this second form for HarfBuzz, and shabados.com uses it too:
+ * the bindi still shows before the bihari. 67 lines, all in SGGS.
+ */
+private fun drawableBindi(line: String): String = line.replace(BINDI_BIHARI_STORED, BINDI_BIHARI_DRAWN)
+
 /** Removes vishraam marks and colors the word before each one. */
 fun withVishraamColors(line: String, heavy: Color, light: Color): AnnotatedString = buildAnnotatedString {
-    line.split(' ').forEachIndexed { index, word ->
+    drawableBindi(line).split(' ').forEachIndexed { index, word ->
         if (index > 0) append(' ')
         when (word.lastOrNull()) {
             ';' -> withStyle(SpanStyle(color = heavy)) { append(word.dropLast(1)) }
@@ -68,6 +84,6 @@ internal fun translationText(text: String): String = keepMarkersTogether(text.re
 
 /** Removes vishraam marks, leaving plain text. */
 fun withoutVishraams(line: String): String =
-    line.split(' ').joinToString(" ") { word ->
+    drawableBindi(line).split(' ').joinToString(" ") { word ->
         if (word.lastOrNull() in setOf(';', ',', '.')) word.dropLast(1) else word
     }

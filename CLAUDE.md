@@ -132,7 +132,8 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   results, Recent, hint and keypad, home, bookmarks, Track, settings), via
   `gurmukhiFont()` / `GurmukhiFont` in `ui/theme/Type.kt`: never draw
   gurbani in another font, as only Sant Lipi knows Shabad OS's marks (see
-  Data pipeline). Its FE00/FE01/200D are real glyphs its GSUB acts on (no
+  Data pipeline). Its FE00/FE01 are real glyphs its GSUB acts on (200D doesn't
+  work on Android before a bihari, see Gotchas; no
   cmap 14); Shabad OS's own Android app (Compose) loads it the same way. It
   has no Latin letters: English in mixed text (the search hint) falls back
   to the system font. It draws the subscript numerals as small ੨ under the
@@ -910,6 +911,18 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   out for a size never drawn. A text field does use `LocalDensity` itself
   (the search box passes it). A sheet has its own density: call
   `sharpGurmukhi` inside it, never pass in a style made outside.
+- **Bindi before bihari is swapped for display** (`drawableBindi` in
+  `GurbaniText.kt`, after 1.9.9): Shabad OS stores ਂ + U+200D + ੀ (67
+  lines, all SGGS, e.g. 7CM5, Ang 695), but Android's text engine
+  (HarfBuzz) ends the syllable at the joiner and draws a dotted circle
+  under the ੀ. We show ੀ + ਂ + U+FE00 instead, Sant Lipi's own form for
+  HarfBuzz (its README, "Bihari Nasals"; shabados.com uses it too); it
+  looks the same as intended, bindi first. The database keeps the joiner. So
+  any gurbani line shown must go through `withoutVishraams` or
+  `withVishraamColors`. Not in the Faridkot Teeka (checked). `hb-shape`
+  with the font shows such problems on the computer (look for `uni25CC`).
+  Four other lines get a dotted circle from Shabad OS's own text, a mark
+  right after a space (WC1E, PFJE, DWKA, Q51Y): left as is, to report to them.
 - Verse-number markers (॥੪॥੨॥ at any depth, and Dasam Granth's
   ॥੧॥੪੮॥ਅਫਜੂੰ॥) never wrap halfway: `keepMarkersTogether` in `GurbaniText.kt`
   adds an invisible U+2060 word joiner after each ॥ followed by a digit, or

@@ -17,7 +17,8 @@ const val DEFAULT_GURMUKHI_WEIGHT = 500
  * Sant Lipi: Shabad OS's Gurmukhi typeface (SIL Open Font License), made for
  * their gurbani text, which we store exactly as they write it: its marks
  * (variation selectors on yayya, a joiner where bindi comes before bihari,
- * subscript numerals in headings) are drawn by this font alone, so every
+ * subscript numerals in headings) are drawn by this font alone (the joiner in
+ * another form on Android, see GurbaniText.kt), so every
  * Gurmukhi text in the app uses it. It is a *variable* font: one file that
  * can be drawn at any weight from thin to black, which is what the reader's
  * "Thickness" setting adjusts. It has no Latin letters; Android draws any
