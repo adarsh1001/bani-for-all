@@ -922,7 +922,7 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   `withVishraamColors`. Not in the Faridkot Teeka (checked). `hb-shape`
   with the font shows such problems on the computer (look for `uni25CC`).
   Four other lines get a dotted circle from Shabad OS's own text, a mark
-  right after a space (WC1E, PFJE, DWKA, Q51Y): left as is, to report to them.
+  right after a space: left as is, see Known issues.
 - Verse-number markers (॥੪॥੨॥ at any depth, and Dasam Granth's
   ॥੧॥੪੮॥ਅਫਜੂੰ॥) never wrap halfway: `keepMarkersTogether` in `GurbaniText.kt`
   adds an invisible U+2060 word joiner after each ॥ followed by a digit, or
@@ -986,6 +986,27 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   recording of Samsung's Settings (which records every 8.3 ms while
   moving); the analysis approach from Dec 14 (match each frame to the
   settled page shifted sideways) gives the page's position per frame.
+
+- **Four lines show a dotted circle because of the text itself** (found Dec
+  30, 2026): a vowel sign or bindi right after a space, with no letter to
+  sit on. The only four such lines in the data:
+  - WC1E, shabad F25, Sri Dasam Granth Ang 77, Chandi Charittar Ukat Bilas,
+    the dohra after ॥੨੭॥: `ਚੰਡ ਕੋਪ ਕਰਿ ਚੰਡਿਕ ਾ; ਏ ਆਯੁਧ ਕਰਿ ਲੀਨ ॥`
+    (Shabad OS's source: SGPC's Das Granthi, July 2014).
+  - PFJE, shabad 27A, Divan-i-Goya, Rubaiyia, in the verse ending ॥੫॥:
+    `ਮਾਣ ਜਾਨਿਬਿ ਗ਼ੈਰ ਚੂੰ ਂਨਿਗਾਹ ਬਿਕੁਨੇਮ ॥`
+  - DWKA, shabad 948, Zindagi Nama ॥੩੬੨॥: `ਜਾਂ ਬ-ਜਾਨਾਂ ਦਿਹ ਕਿ ਤਾ ਜਾਨਾਂ ਂਸ਼ਵੀ ॥੩੬੨॥`
+  - Q51Y, shabad 948, Zindagi Nama ॥੪੮੭॥: `ਯਾ ਇਲਾਹੀ ਦੂਰ ਦਾਰ ਅਜ਼ ਂਚਸ਼ਮਿ ਬਦ ॥੪੮੭॥`
+    (source of these three: Shabad OS's GSNL; their README lists Bhai Nand
+    Lal Granthavali, ed. Ganda Singh, 2009, on archive.org).
+
+  shabados.com shows the circle too (WC1E, owner checked). BaniDB, which
+  Sikhi To The Max uses, has the same spacing in WC1E and Q51Y (the other
+  two not checked), so the two may share an older digital text (not
+  confirmed). **Typo or deliberate: not known**, no print checked yet.
+  Owner: **no change in our app**; later, ask Shabad OS neutrally to confirm
+  from printed saroops whether it's deliberate or a typo. Don't suggest an
+  answer or a corrected spelling: we don't want to influence their decision.
 
 ## Fixed (kept for the record)
 
