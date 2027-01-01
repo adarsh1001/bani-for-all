@@ -687,9 +687,10 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   an open book on a deep blue sky (neela, `#14286B` to `#4A8AD8`, golden sun;
   owner's pick "A" of "App icon: new background colors", Jan 2027; until
   1.9.11 navy to plum to kesri, which looked muddy), ੴ across the spread, ੧
-  on the left page, 1.26 units off the fold, and the onkar on the right, 2.5
-  off (owner halved the ੧'s distance with the new colors), over faint lines
-  of text. Owner's tuning: ੴ as one unit, not two separate
+  on the left page and the onkar on the right, each 1.26 units off the fold
+  (owner halved both with the new colors), over faint lines of text that run
+  parallel to the book's top and bottom edges (`text_lines`; owner noticed
+  the old ones didn't). Owner's tuning: ੴ as one unit, not two separate
   letters; the ੧ about 20% taller than inside ੴ (full onkar height was too
   big), taken from a lighter weight (500) so its strokes match the onkar's.
   All three adaptive layers (`ic_launcher_background/foreground/monochrome`)

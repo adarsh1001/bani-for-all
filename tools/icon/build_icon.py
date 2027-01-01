@@ -50,17 +50,47 @@ SPREAD = ("M28 49.5 C36 49 45 50 54 54 C63 50 72 49 80 49.5 L80 76 "
 SUN = "M43 46 A11 11 0 1 0 65 46 A11 11 0 1 0 43 46 Z"
 RAYS = "M54 30 V25.5 M42 35 L39 32 M66 35 L69 32 M38 46 H33.5 M70 46 H74.5"
 FOLD_LINE = "M54 54.5 V79.5"
-LINES = " ".join(
-    f"M32 {y} C39 {y - 0.3} 46 {y + 0.4} 51.5 {y + 1.6} "
-    f"M56.5 {y + 1.6} C62 {y + 0.4} 69 {y - 0.3} 76 {y}"
-    for y in (56.5, 61, 65.5, 70, 74)
-)
 
-# ੴ: 14 units tall, centred on y 64.5; its onkar 2.5 units off the fold and
-# its ੧ half as far (our choice: it looked too far left at 2.5). The ੧ is drawn about 20% taller than it is inside ੴ (760 of
+
+def text_lines(count=5, start=32.0, end=51.5):
+    """Faint lines of text that follow the book: each is a blend of the left
+    page's top and bottom edges (the curves in SPREAD), evenly spaced between
+    them, cut to x start..end and mirrored onto the right page."""
+    top = [(28, 49.5), (36, 49), (45, 50), (54, 54)]
+    bottom = [(28, 76), (36, 75.5), (45, 77), (54, 80)]
+
+    def blossom(points, *ts):
+        for t in ts:
+            points = [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+                      for a, b in zip(points, points[1:])]
+        return points[0]
+
+    def t_at(x):  # both edges have the same x positions, left to right
+        low, high = 0.0, 1.0
+        for _ in range(40):
+            mid = (low + high) / 2
+            low, high = (mid, high) if blossom(top, mid, mid, mid)[0] < x else (low, mid)
+        return low
+
+    a, b = t_at(start), t_at(end)
+    parts = []
+    for i in range(1, count + 1):
+        k = i / (count + 1)
+        line = [(p[0], p[1] + (q[1] - p[1]) * k) for p, q in zip(top, bottom)]
+        cut = [blossom(line, *ts) for ts in ((a, a, a), (a, a, b), (a, b, b), (b, b, b))]
+        for page in (cut, [(108 - x, y) for x, y in cut]):
+            m, c1, c2, e = (f"{x:.2f} {y:.2f}" for x, y in page)
+            parts.append(f"M{m} C{c1} {c2} {e}")
+    return " ".join(parts)
+
+
+LINES = text_lines()
+
+# ੴ: 14 units tall, centred on y 64.5; its ੧ and its onkar each 1.26
+# units off the fold (our choice; 2.52 until 1.9.11 was too far apart). The ੧ is drawn about 20% taller than it is inside ੴ (760 of
 # the onkar's 883 font units, our choice) and comes from the font's weight
 # 500 so its scaled-up strokes match the onkar's weight-600 strokes.
-SIZE, CENTER_Y, GAP, IK_GAP = 14.0, 64.5, 2.5, 1.26
+SIZE, CENTER_Y, GAP = 14.0, 64.5, 1.26
 IK_HEIGHT, IK_WEIGHT, ONKAR_WEIGHT = 760, 500, 600
 
 
@@ -108,16 +138,16 @@ def path_data(path):
 
 def onkar_path():
     s = SIZE / 889                      # ੴ's height in font units: -6 to 883
-    tx = 54 - 525.5 * s                 # its ੧ / onkar gap (x 524-527) on the fold
     ty = CENTER_Y + (883 - 6) / 2 * s   # baseline
     regular = glyph_contours(ONKAR_WEIGHT)
     onkar = [c for c in regular if c[1][0] > 525]       # ਓ with its arc, and the bar
+    tx = 54 + GAP - min(c[1][0] for c in onkar) * s     # left edge just off the fold
     lighter = glyph_contours(IK_WEIGHT)
     ik = min(lighter, key=lambda c: c[1][0])            # the ੧: leftmost contour
     b = ik[1]
     k = IK_HEIGHT / (b[3] - b[1]) * s
-    ik_tx = (54 - IK_GAP) - b[2] * k                    # right edge just off the fold
-    letters = to_path(onkar, (s, 0, 0, -s, tx + GAP, ty))
+    ik_tx = (54 - GAP) - b[2] * k                    # right edge just off the fold
+    letters = to_path(onkar, (s, 0, 0, -s, tx, ty))
     letters = pathops.op(letters, to_path([ik], (k, 0, 0, -k, ik_tx, ty)), pathops.PathOp.UNION)
     return letters
 
