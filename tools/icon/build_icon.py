@@ -3,14 +3,15 @@
 Builds the app icon's three adaptive-icon layers from Noto Sans Gurmukhi.
 
 The design is our pick "K" from the keypad canvas ("Sunrise B: ੴ as
-one unit"): a sun rising behind an open book on a dawn sky; ੴ printed across
+one unit"), in its colors "A", neela (the row "App icon: new background
+colors"): a golden sun rising behind an open book on a deep blue sky; ੴ printed across
 the book, ੧ on the left page and the onkar on the right, over faint lines of
 text. The letters are the real outlines of Noto Sans Gurmukhi (OFL), kept
 here only for the icon (the app itself draws gurbani in Sant Lipi since Dec
 2026); the icon carries the outlines, not the font.
 
 Writes, in app/src/main/res/drawable/:
-  ic_launcher_background.xml   the dawn sky
+  ic_launcher_background.xml   the blue sky
   ic_launcher_foreground.xml   sun, rays, book, fold, lines and ੴ
   ic_launcher_monochrome.xml   one-color version for Android's themed icons:
                                sun and book as one silhouette, the letters cut
@@ -39,8 +40,9 @@ ROOT = Path(__file__).resolve().parents[2]
 FONT = ROOT / "tools/icon/NotoSansGurmukhi.ttf"
 OUT = ROOT / "app/src/main/res/drawable"
 
-NAVY, PLUM, KESRI = "#1B2A55", "#6B3F6E", "#E8892B"
-CREAM, GOLD, FOLD = "#FFF4E0", "#FFC65C", "#D9C4A0"
+# The sky, top to bottom over the visible part (18..90); NAVY is also the ink.
+NAVY, BLUE, SKY = "#14286B", "#2450A4", "#4A8AD8"
+CREAM, GOLD, FOLD = "#FFF4E0", "#FFC233", "#D9C4A0"
 
 # The open book as one spread, meeting at a soft fold on x = 54.
 SPREAD = ("M28 49.5 C36 49 45 50 54 54 C63 50 72 49 80 49.5 L80 76 "
@@ -54,11 +56,11 @@ LINES = " ".join(
     for y in (56.5, 61, 65.5, 70, 74)
 )
 
-# ੴ: 14 units tall, centred on y 64.5; its ੧ and its onkar each 2.5 units
-# off the fold. The ੧ is drawn about 20% taller than it is inside ੴ (760 of
+# ੴ: 14 units tall, centred on y 64.5; its onkar 2.5 units off the fold and
+# its ੧ half as far (our choice: it looked too far left at 2.5). The ੧ is drawn about 20% taller than it is inside ੴ (760 of
 # the onkar's 883 font units, our choice) and comes from the font's weight
 # 500 so its scaled-up strokes match the onkar's weight-600 strokes.
-SIZE, CENTER_Y, GAP = 14.0, 64.5, 2.5
+SIZE, CENTER_Y, GAP, IK_GAP = 14.0, 64.5, 2.5, 1.26
 IK_HEIGHT, IK_WEIGHT, ONKAR_WEIGHT = 760, 500, 600
 
 
@@ -114,7 +116,7 @@ def onkar_path():
     ik = min(lighter, key=lambda c: c[1][0])            # the ੧: leftmost contour
     b = ik[1]
     k = IK_HEIGHT / (b[3] - b[1]) * s
-    ik_tx = (54 - GAP - 1.5 * s) - b[2] * k            # right edge just off the fold
+    ik_tx = (54 - IK_GAP) - b[2] * k                    # right edge just off the fold
     letters = to_path(onkar, (s, 0, 0, -s, tx + GAP, ty))
     letters = pathops.op(letters, to_path([ik], (k, 0, 0, -k, ik_tx, ty)), pathops.PathOp.UNION)
     return letters
@@ -155,7 +157,7 @@ def main():
 
     background = vector(
         '    <path android:pathData="M0,0h108v108h-108z">\n'
-        + gradient((0, 0), (0, 108), [(0, "#FF" + NAVY[1:]), (0.55, "#FF" + PLUM[1:]), (1, "#FF" + KESRI[1:])])
+        + gradient((0, 18), (0, 90), [(0, "#FF" + NAVY[1:]), (0.55, "#FF" + BLUE[1:]), (1, "#FF" + SKY[1:])])
         + "    </path>\n",
         aapt=True,
     )

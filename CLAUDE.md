@@ -684,9 +684,12 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 
 - **App icon** (owner's pick "K", 0.1.26; mockups "App icon: 5 new ideas"
   and "Sunrise B: ੴ as one unit" on the keypad canvas): a sun rising behind
-  an open book on a dawn sky (neela to kesri), ੴ across the spread, ੧ on the
-  left page and the onkar on the right, each 2.5 units off the fold, over
-  faint lines of text. Owner's tuning: ੴ as one unit, not two separate
+  an open book on a deep blue sky (neela, `#14286B` to `#4A8AD8`, golden sun;
+  owner's pick "A" of "App icon: new background colors", Jan 2027; until
+  1.9.11 navy to plum to kesri, which looked muddy), ੴ across the spread, ੧
+  on the left page, 1.26 units off the fold, and the onkar on the right, 2.5
+  off (owner halved the ੧'s distance with the new colors), over faint lines
+  of text. Owner's tuning: ੴ as one unit, not two separate
   letters; the ੧ about 20% taller than inside ੴ (full onkar height was too
   big), taken from a lighter weight (500) so its strokes match the onkar's.
   All three adaptive layers (`ic_launcher_background/foreground/monochrome`)
