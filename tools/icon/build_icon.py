@@ -4,7 +4,7 @@ Builds the app icon's three adaptive-icon layers from Noto Sans Gurmukhi.
 
 The design is our pick "K" from the keypad canvas ("Sunrise B: ੴ as
 one unit"), in its colors "A", neela (the row "App icon: new background
-colors"): a golden sun rising behind an open book on a deep blue sky; ੴ printed across
+colors"): a basanti sun rising behind an open book on a deep blue sky; ੴ printed across
 the book, ੧ on the left page and the onkar on the right, over faint lines of
 text. The letters are the real outlines of Noto Sans Gurmukhi (OFL), kept
 here only for the icon (the app itself draws gurbani in Sant Lipi since Dec
@@ -40,9 +40,11 @@ ROOT = Path(__file__).resolve().parents[2]
 FONT = ROOT / "tools/icon/NotoSansGurmukhi.ttf"
 OUT = ROOT / "app/src/main/res/drawable"
 
-# The sky, top to bottom over the visible part (18..90); NAVY is also the ink.
+# The sky, top to bottom over the visible part (18..90).
 NAVY, BLUE, SKY = "#14286B", "#2450A4", "#4A8AD8"
-CREAM, GOLD, FOLD = "#FFF4E0", "#FFC233", "#D9C4A0"
+# The Nishan Sahib's two colors: basanti for the sun, surmai for the ink.
+BASANTI, SURMAI = "#F4C430", "#0E3759"
+CREAM, FOLD = "#FFF4E0", "#D9C4A0"
 
 # The open book as one spread, meeting at a soft fold on x = 54.
 SPREAD = ("M28 49.5 C36 49 45 50 54 54 C63 50 72 49 80 49.5 L80 76 "
@@ -193,18 +195,18 @@ def main():
     )
 
     foreground = vector(
-        f'    <path android:fillColor="{GOLD}" android:pathData="{SUN}" />\n'
-        f'    <path android:strokeColor="{GOLD}" android:strokeWidth="2.4" android:strokeLineCap="round"\n'
+        f'    <path android:fillColor="{BASANTI}" android:pathData="{SUN}" />\n'
+        f'    <path android:strokeColor="{BASANTI}" android:strokeWidth="2.4" android:strokeLineCap="round"\n'
         f'        android:pathData="{RAYS}" />\n'
         f'    <path android:fillColor="{CREAM}" android:pathData="{SPREAD}" />\n'
         f'    <path android:pathData="{SPREAD}">\n'
         + gradient((28, 0), (80, 0), [(0.38, "#008A5A2B"), (0.5, "#298A5A2B"), (0.62, "#008A5A2B")])
         + "    </path>\n"
         f'    <path android:strokeColor="{FOLD}" android:strokeWidth="0.7" android:pathData="{FOLD_LINE}" />\n'
-        # Faint lines of text: navy at 12% (0x1F).
-        f'    <path android:strokeColor="#1F{NAVY[1:]}" android:strokeWidth="1.1" android:strokeLineCap="round"\n'
+        # Faint lines of text: surmai at 12% (0x1F).
+        f'    <path android:strokeColor="#1F{SURMAI[1:]}" android:strokeWidth="1.1" android:strokeLineCap="round"\n'
         f'        android:pathData="{LINES}" />\n'
-        f'    <path android:fillColor="{NAVY}" android:pathData="{letters}" />\n',
+        f'    <path android:fillColor="{SURMAI}" android:pathData="{letters}" />\n',
         aapt=True,
     )
 

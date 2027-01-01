@@ -684,14 +684,17 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
 
 - **App icon** (owner's pick "K", 0.1.26; mockups "App icon: 5 new ideas"
   and "Sunrise B: ੴ as one unit" on the keypad canvas): a sun rising behind
-  an open book on a deep blue sky (neela, `#14286B` to `#4A8AD8`, golden sun;
+  an open book on a deep blue sky (neela, `#14286B` to `#4A8AD8`;
   owner's pick "A" of "App icon: new background colors", Jan 2027; until
   1.9.11 navy to plum to kesri, which looked muddy), ੴ across the spread, ੧
   on the left page and the onkar on the right, each 1.26 units off the fold
   (owner halved both with the new colors), over faint lines of text that run
   parallel to the book's top and bottom edges (`text_lines`; owner noticed
-  the old ones didn't). Owner's tuning: ੴ as one unit, not two separate
-  letters; the ੧ about 20% taller than inside ੴ (full onkar height was too
+  the old ones didn't). **The sun is basanti `#F4C430` and ੴ surmai (navy)
+  `#0E3759`, the Nishan Sahib's colors** (owner's idea, 1.9.13; taken from
+  the flag image the owner shared). Dark sky on top, light at the horizon,
+  as at dawn: flipping it was mocked up and dropped. Owner's tuning: ੴ as
+  one unit, not two separate letters; the ੧ about 20% taller than inside ੴ (full onkar height was too
   big), taken from a lighter weight (500) so its strokes match the onkar's.
   All three adaptive layers (`ic_launcher_background/foreground/monochrome`)
   are **generated** by `tools/icon/build_icon.py` from Noto Sans Gurmukhi
@@ -973,6 +976,14 @@ Room, Navigation 3, DataStore. minSdk 31 (Android 12). v1 is feature-complete
   groups. Don't re-optimize without a measured problem.
 
 ## Known issues
+
+- **One test fails now and then**: `TranslationsTest`, "a file opened with
+  the app that isn't ours is refused with a message", times out after 10 s
+  waiting for the import to finish (twice on Jan 1, 2027, each time in the
+  first full run after a code or resource change). Cause not found: it
+  passed 15 other full runs, 7 of them under heavy CPU load, and with a file
+  that took 3 s to read, so a slow file isn't it. If it fails again, keep
+  that run's report before rerunning (a rerun overwrites it).
 
 - **Jitter at the end of opening a page is still there** (owner, Dec 14,
   2026), less than before 0.1.38's fractional slides but visible. Tried in
